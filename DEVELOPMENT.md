@@ -211,7 +211,9 @@ python -m seedstake $N api proxy --model Qwen2.5-0.5B-Instruct   # OpenAI 兼容
 
 **视频**：已用真实站点录制 `seedstake-demo.mp4`（28 秒，首页→dApp→路由报告页）。X 帖文案和四链接清单见 `SUBMISSION_LINKS.md`。
 
-**仍待办**：代码仓库未公开、X 帖未发布、视频未上传、HackQuest 未提交；BscScan 验证待队列完成；网页版私密调用页、暗桩抽查、Greenfield 上传仍是 P1。
+**仍待办**：X 帖未发布、视频未上传、HackQuest 未提交；网页版私密调用页、暗桩抽查、Greenfield 上传仍是 P1。
+
+**公开仓库与网站**：<https://github.com/richard7463/seedstake>（main 分支代码，gh-pages 分支发布静态站），<https://richard7463.github.io/seedstake/>。提交物料清单与 X 帖文案见 `SUBMISSION_LINKS.md`。
 
 ## 11. 打包说明
 压缩包里没有：`node_modules`、编译产物（`contracts/out`、`cache`）、`__pycache__`、`deploy/deployments`、任何 `*.key`。拿到后按第 4 节安装依赖即可。

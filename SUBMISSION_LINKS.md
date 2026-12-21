@@ -6,8 +6,8 @@
 
 | 项目 | 链接 | 状态 |
 |---|---|---|
-| 代码仓库 | 待创建/填写公开仓库 URL | 本地代码在 `seedstake-mvp-v5/`，尚未推送到公开仓库 |
-| 网站 | http://43.133.140.70:8080 | 已上线（IP:端口直连，建议后续绑域名） |
+| 代码仓库 | https://github.com/richard7463/seedstake | 已公开推送（`main` 分支；`gh-pages` 分支发布静态站） |
+| 网站 | https://richard7463.github.io/seedstake/ | GitHub Pages 已上线；备用 http://43.133.140.70:8080 |
 | 介绍产品的 X 帖 | 待发布，文案见下 | 未发布 |
 | 视频 | 本地 `seedstake-demo.mp4`（28 秒） | 未上传到公开平台 |
 

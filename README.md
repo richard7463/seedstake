@@ -30,7 +30,7 @@ The [whitepaper](web/whitepaper/index.en.md) has the full design, the economics 
 
 ## Live (BNB Smart Chain testnet, chain 97)
 
-- Website: <http://43.133.140.70:8080> · dApp: <http://43.133.140.70:8080/app.html> · routing evidence: <http://43.133.140.70:8080/routing/>
+- Website: <https://richard7463.github.io/seedstake/> · dApp: <https://richard7463.github.io/seedstake/app.html> · routing evidence: <https://richard7463.github.io/seedstake/routing/> (mirror: <http://43.133.140.70:8080>)
 - `SeedstakeHub` `0x6eCFE83E0543c7EE201B0EB1482776F51C242109` · `CreditVault` `0xfa13202a0e5912ed2E97aA808795509426c8cb9f` · `InferenceRegistry` `0x3A7E48175AAB78e1Bc003c51b96461328aB46C75` (all sources verified on BscScan)
 - [Routing report](ROUTING_REPORT.md) generated from a real Nym run: 80 flows through the mixnet, 0 direct, 0 blocked.
 - [Demo video](media/demo.mp4) — landing page, dApp with a live bounty, routing page.
