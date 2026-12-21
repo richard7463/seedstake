@@ -90,5 +90,7 @@ jobs:
       - run: pip install markdown
       - name: Rebuild generated pages and llms.txt
         run: python tools/build_site.py
+      - name: Reapply the deployment CSP (written by deploy.py)
+        run: python -c "import json,sys;from pathlib import Path;sys.path.insert(0,'tools');from build_site import apply_csp;apply_csp(Path('web'), json.loads(Path('web/config.json').read_text()))"
       - name: Fail if generated files were not committed
         run: git diff --exit-code -- web
