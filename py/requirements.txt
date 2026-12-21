@@ -1,7 +1,7 @@
 web3>=7,<9
 eth-account>=0.13
 libtorrent>=2.0.9
-pytest>=8
+pytest>=9.2.0
 kyber-py==1.2.0
 PySocks>=1.7
 cryptography>=42
