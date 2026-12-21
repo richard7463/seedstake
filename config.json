@@ -1,0 +1,12 @@
+{
+ "name": "BSC testnet",
+ "chainId": 97,
+ "rpc": "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+ "hub": "0x6eCFE83E0543c7EE201B0EB1482776F51C242109",
+ "testnet": true,
+ "fromBlock": 149696934,
+ "forwarder": "0xC150c39273CecCa643ABb582EC1897358760c166",
+ "vault": "0xfa13202a0e5912ed2E97aA808795509426c8cb9f",
+ "registry": "0x3A7E48175AAB78e1Bc003c51b96461328aB46C75",
+ "explorer": "https://testnet.bscscan.com"
+}

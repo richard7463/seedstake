@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Changelog · Seedstake" data-title-zh="更新日志 · Seedstake">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var l="en";try{l=localStorage.getItem("seedstake.lang")||((navigator.language||"").toLowerCase().indexOf("zh")===0?"zh":"en")}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seedstake">
+<meta property="og:image" content="../og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C2036">
+
+<title>Changelog · Seedstake</title>
+<meta name="description" content="Every Seedstake release and what changed, from the first bounty contract to sealed endpoints, Nym routing, relayed transactions and the website.">
+<meta property="og:title" content="Changelog">
+<meta property="og:description" content="Every Seedstake release and what changed, from the first bounty contract to sealed endpoints, Nym routing, relayed transactions and the website.">
+</head>
+<body>
+<a class="skip" href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="sh" id="sh"><div class="sh-in">
+  <a class="sh-brand" href="../" aria-label="Seedstake home">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0C2036"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
+    Seedstake
+  </a>
+  <nav class="sh-nav" id="shNav" aria-label="Main">
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Product</span><span data-l="zh">产品</span></button>
+      <div class="dd-p">
+        <a href="../app.html"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><b><span data-l="en">App</span><span data-l="zh">应用</span></b><small><span data-l="en">Post bounties, take slots, run a verifier</span><span data-l="zh">挂悬赏、接单、跑验证节点</span></small></a>
+        <a href="../network/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Network</span><span data-l="zh">网络概况</span></b><small><span data-l="en">Live bounties, copies and settlements on chain</span><span data-l="zh">链上实时的悬赏、副本和结算</span></small></a>
+        <a href="../docs/#/private-api"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></b><small><span data-l="en">Use open models; nobody can tie a prompt to you</span><span data-l="zh">用开源模型，没人能把提问和你连起来</span></small></a>
+        <a href="../docs/#/private-download"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Private download</span><span data-l="zh">私密下载</span></b><small><span data-l="en">Get a model without revealing which one</span><span data-l="zh">下载模型，不暴露你下了哪个</span></small></a>
+        <a href="../app.html#index"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i><b><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></b><small><span data-l="en">Independent copies of each open model</span><span data-l="zh">每个开源模型还有几份独立副本</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Developers</span><span data-l="zh">开发者</span></button>
+      <div class="dd-p">
+        <a href="../docs/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></i><b><span data-l="en">Documentation</span><span data-l="zh">文档</span></b><small><span data-l="en">Guides for sponsors, miners and verifiers</span><span data-l="zh">赞助方、矿工、验证节点指南</span></small></a>
+        <a href="../docs/#/quickstart"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Quick start</span><span data-l="zh">快速开始</span></b><small><span data-l="en">A local chain and a full bounty in 5 minutes</span><span data-l="zh">5 分钟跑通本地链和一份完整悬赏</span></small></a>
+        <a href="../docs/#/contracts"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></i><b><span data-l="en">Contracts</span><span data-l="zh">合约</span></b><small><span data-l="en">Functions, events and parameters</span><span data-l="zh">函数、事件和参数</span></small></a>
+        <a href="../docs/#/cli"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></i><b><span data-l="en">Command line</span><span data-l="zh">命令行</span></b><small><span data-l="en">Miner, verifier, relayer and deploy tools</span><span data-l="zh">矿工、验证节点、中继和部署工具</span></small></a>
+        <a href="../llms.txt"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></i><b>llms.txt</b><small><span data-l="en">The whole project, readable by AI agents</span><span data-l="zh">给 AI 读的整站说明</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Learn</span><span data-l="zh">了解</span></button>
+      <div class="dd-p">
+        <a href="../whitepaper/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg></i><b><span data-l="en">Whitepaper</span><span data-l="zh">白皮书</span></b><small><span data-l="en">Design, economics and security analysis</span><span data-l="zh">设计、经济模型和安全分析</span></small></a>
+        <a href="../docs/#/how-it-works"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4l6-6M11 12l6 6"/></svg></i><b><span data-l="en">How it works</span><span data-l="zh">工作原理</span></b><small><span data-l="en">Bounties, committees, probes and proofs</span><span data-l="zh">悬赏、委员会、抽查和证明</span></small></a>
+        <a href="../docs/#/privacy"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Privacy</span><span data-l="zh">隐私</span></b><small><span data-l="en">Sealed addresses and Nym, with the limits</span><span data-l="zh">加密地址和 Nym，以及局限</span></small></a>
+        <a href="../routing/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Routing report</span><span data-l="zh">路由报告</span></b><small><span data-l="en">Every network flow, and live Nym evidence</span><span data-l="zh">每条网络流量，以及真实 Nym 取证</span></small></a>
+        <a href="../docs/#/faq"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></i><b><span data-l="en">FAQ</span><span data-l="zh">常见问题</span></b><small><span data-l="en">Tokens, Filecoin, licensing and more</span><span data-l="zh">代币、Filecoin、许可证等</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Project</span><span data-l="zh">项目</span></button>
+      <div class="dd-p">
+        <a href="../roadmap/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></i><b><span data-l="en">Roadmap</span><span data-l="zh">路线图</span></b><small><span data-l="en">What is built, what is next, what blocks mainnet</span><span data-l="zh">做完了什么、下一步、上主网前要解决什么</span></small></a>
+        <a href="../security/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><b><span data-l="en">Security</span><span data-l="zh">安全</span></b><small><span data-l="en">Audit status, analysis results, disclosure</span><span data-l="zh">审计状态、分析结果、漏洞报告</span></small></a>
+        <a href="../changelog/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></i><b><span data-l="en">Changelog</span><span data-l="zh">更新日志</span></b><small><span data-l="en">Every release and what changed</span><span data-l="zh">每个版本改了什么</span></small></a>
+        <a href="../brand/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/></svg></i><b><span data-l="en">Brand</span><span data-l="zh">品牌资源</span></b><small><span data-l="en">Logo, colors and type</span><span data-l="zh">标志、颜色和字体</span></small></a>
+      </div></div>
+  </nav>
+  <div class="sh-r">
+    
+    <button class="sh-lang" type="button" data-lang-toggle><span data-l="en">中文</span><span data-l="zh">EN</span></button>
+    <a class="btn sh-cta" href="../app.html"><span data-l="en">Open app</span><span data-l="zh">打开应用</span></a>
+    <button class="sh-menu" id="shMenu" type="button" aria-label="Menu" aria-controls="shNav" aria-expanded="false"><span></span></button>
+  </div>
+</div></header>
+
+<main id="main"><div class="wrap">
+  <header class="ph">
+    <div data-l="en"><div class="kicker">Changelog</div><h1>Changelog</h1><p class="lead">All releases so far are prototypes for testnets. Version numbers follow the order the work was done.</p></div><div data-l="zh"><div class="kicker">更新日志</div><h1>更新日志</h1><p class="lead">到目前为止的所有版本都是测试网原型。版本号按开发先后顺序编排。</p></div>
+    
+  </header>
+  <div class="page wide">
+    <div>
+      <article class="prose" data-l="en"><h2 id="s0-7">0.7 · Privacy for the people who use the models</h2>
+<ul>
+<li>Private inference: CreditVault (deposit, issuer keys, on-chain redemption of Chaum RSA blind-signature tokens with the modexp precompile), InferenceRegistry, token issuer, inference node, client, and an OpenAI-compatible local proxy. Prompts sealed with ML-KEM-768 and sent through Nym.</li>
+<li>Private download (<code>seedstake get</code>): torrent, trackers and peer connections through Nym; DHT, uTP and UPnP off; fail-closed.</li>
+<li>Bypass tripwire: with <code>--nym</code>, any connection, UDP datagram or DNS lookup that is not addressed to the proxy is blocked and logged.</li>
+<li>Browser request guard and Content Security Policy: with Nym on, page requests that would bypass mixFetch are blocked and counted.</li>
+<li>Routing report in the four parts the Nym track asks for, a flow inventory, a /routing/ page, and <code>tools/go_live.py</code> for a one-command testnet run.</li>
+<li>BNB Greenfield <code>gnfd://</code> addresses for torrents; BscScan verification in the deploy script.</li>
+<li>Fix: a sealed seeder no longer stays paused.</li>
+</ul>
+<h2 id="s0-6">0.6 · Website, whitepaper and engineering</h2>
+<ul>
+<li>New website: landing page, network page with live on-chain data, roadmap, security page, brand kit, terms and privacy policy.</li>
+<li>Documentation site with 13 pages in English and Chinese, including a Nym setup guide and a glossary, with search and an outline for every page.</li>
+<li>Whitepaper in English and Chinese, on the web and as PDF, including a quantitative security analysis.</li>
+<li><code>llms.txt</code> and <code>llms-full.txt</code> so AI agents can read the whole project.</li>
+<li>Repository: MIT license, security policy, contribution guide, continuous integration for contracts, node software and the web app, and a triaged Slither report.</li>
+</ul>
+<h2 id="s0-5">0.5 · Private transactions and English</h2>
+<ul>
+<li>Transactions from the web app no longer come from the user's address: the wallet signs EIP-712 requests offline, they travel through Nym to a relayer, and an ERC-2771 forwarder submits them. Approvals use EIP-2612 permits. Users need no gas.</li>
+<li>Relayer service with a function allowlist, gas and deadline limits, simulation before sending and rate limiting.</li>
+<li>Full English interface, with the language following the browser and shared across the site.</li>
+<li>Hackathon submission document and a demo video.</li>
+</ul>
+<h2 id="s0-4">0.4 · Privacy layer</h2>
+<ul>
+<li>Sealed endpoints: miner addresses committed on chain and sealed each epoch to the committee with ML-KEM-768, HKDF-SHA256 and AES-256-GCM.</li>
+<li>Verifiers register ML-KEM public keys; reports name sealed slots only by commitment.</li>
+<li>Nym routing for miners and verifiers through the SOCKS5 client, fail-closed, with a connection ledger; UDP trackers skipped.</li>
+<li>Nym switch in the web app, reading the chain through <code>mixFetch</code>.</li>
+<li><code>tools/nym_evidence.py</code> for live-mixnet evidence.</li>
+</ul>
+<h2 id="s0-3">0.3 · Per-file bounties and the web app</h2>
+<ul>
+<li>Bounties can protect a single file, covering every torrent that contains it.</li>
+<li>Web app for posting bounties (torrent parsing and content commitments in the browser), taking slots, claiming, verifier registration and the availability index.</li>
+<li>Deployment tooling for testnets, with Docker Compose for verifiers.</li>
+<li>Redesigned interface built around the replica grid.</li>
+</ul>
+<h2 id="s0-2">0.2 · Open verification</h2>
+<ul>
+<li>Anyone can join the verifier set by staking; five-member committees are drawn at random per bounty and epoch.</li>
+<li>Commit–reveal voting, missed-reveal penalties and a verifier share of protocol fees.</li>
+<li>On-chain storage proofs with soft and hard strikes, so a dishonest committee cannot take an honest miner's stake.</li>
+<li>Timing test against miners who fetch data on demand.</li>
+</ul>
+<h2 id="s0-1">0.1 · First working version</h2>
+<ul>
+<li>Bounty contract with per-copy, per-epoch payments and refunds.</li>
+<li>Verifier that probes miners over BitTorrent with random blocks.</li>
+<li>Miner command line and the availability index.</li>
+</ul></article>
+      <article class="prose" data-l="zh"><h2 id="s0-7-zh">0.7 · 使用模型的人也有隐私</h2>
+<ul>
+<li>私密调用：CreditVault（充值、签发公钥、用 modexp 预编译在链上兑现 Chaum RSA 盲签名券）、InferenceRegistry、签发服务、推理节点、客户端，以及 OpenAI 兼容的本地代理。提示词用 ML-KEM-768 加密并经 Nym 发出。</li>
+<li>私密下载（<code>seedstake get</code>）：种子、tracker、节点连接都经 Nym；关闭 DHT、uTP、UPnP；失败即关闭。</li>
+<li>绕过拦截：加 <code>--nym</code> 后，任何不发往代理的连接、UDP 包或 DNS 查询都会被拦下并记录。</li>
+<li>浏览器请求守卫和内容安全策略：打开 Nym 后，绕过 mixFetch 的页面请求会被拦下并计数。</li>
+<li>按 Nym 赛道要求的四部分生成路由报告、流量清单、/routing/ 页面，以及一键上测试网的 <code>tools/go_live.py</code>。</li>
+<li>种子支持 BNB Greenfield 的 <code>gnfd://</code> 地址；部署脚本支持 BscScan 合约验证。</li>
+<li>修复：加密做种不再一直处于暂停状态。</li>
+</ul>
+<h2 id="s0-6-zh">0.6 · 网站、白皮书和工程化</h2>
+<ul>
+<li>新网站：落地页、读链上实时数据的网络概况页、路线图、安全页、品牌资源、使用条款和隐私政策。</li>
+<li>文档站：中英各 13 页，含 Nym 设置指南和术语表，带搜索和每页目录。</li>
+<li>中英文白皮书，网页版和 PDF，含量化的安全分析。</li>
+<li><code>llms.txt</code> 和 <code>llms-full.txt</code>，让 AI 智能体能读懂整个项目。</li>
+<li>仓库：MIT 许可证、安全政策、贡献指南、覆盖合约、节点软件和网页应用的持续集成，以及逐项评估过的 Slither 报告。</li>
+</ul>
+<h2 id="s0-5-zh">0.5 · 隐私交易和英文版</h2>
+<ul>
+<li>网页应用的交易不再从用户地址发出：钱包离线签 EIP-712 请求，经 Nym 发给中继，由 ERC-2771 转发合约提交。授权用 EIP-2612 permit。用户不需要 gas。</li>
+<li>中继服务：函数白名单、gas 和截止时间限制、发送前模拟、限流。</li>
+<li>完整的英文界面，语言跟随浏览器，全站共用。</li>
+<li>黑客松提交文档和演示视频。</li>
+</ul>
+<h2 id="s0-4-zh">0.4 · 隐私层</h2>
+<ul>
+<li>加密地址：矿工地址链上只存承诺，每期用 ML-KEM-768、HKDF-SHA256 和 AES-256-GCM 加密给委员会。</li>
+<li>验证节点登记 ML-KEM 公钥；报告里加密席位只写承诺。</li>
+<li>矿工和验证节点经 SOCKS5 客户端走 Nym，失败即关闭，带连接账本；跳过 UDP tracker。</li>
+<li>网页应用的 Nym 开关，经 <code>mixFetch</code> 读链。</li>
+<li><code>tools/nym_evidence.py</code>，用于在真实混淆网络上取证。</li>
+</ul>
+<h2 id="s0-3-zh">0.3 · 按文件悬赏和网页应用</h2>
+<ul>
+<li>悬赏可以只保护一个文件，覆盖所有包含它的种子。</li>
+<li>网页应用：挂悬赏（在浏览器里解析种子、算内容承诺）、接单、提款、注册验证节点、可用性指数。</li>
+<li>测试网部署工具，验证节点用 Docker Compose。</li>
+<li>围绕"保种格"重新设计的界面。</li>
+</ul>
+<h2 id="s0-2-zh">0.2 · 开放验证</h2>
+<ul>
+<li>任何人押钱都能加入验证节点池；每个悬赏每期随机抽 5 人委员会。</li>
+<li>先提交后揭示的投票、不揭示的惩罚、验证节点分得协议费。</li>
+<li>链上存储证明，区分软失败和硬失败，不诚实的委员会拿不走诚实矿工的押金。</li>
+<li>针对临时转取数据的矿工的计时测试。</li>
+</ul>
+<h2 id="s0-1-zh">0.1 · 第一个可运行版本</h2>
+<ul>
+<li>按副本、按周期付款并退款的悬赏合约。</li>
+<li>用随机数据块通过 BitTorrent 抽查矿工的验证节点。</li>
+<li>矿工命令行和可用性指数。</li>
+</ul></article>
+    </div>
+    
+  </div>
+</div></main>
+<footer class="sf"><div class="wrap">
+  <div class="sf-top">
+    <div class="sf-brand">
+      <a class="sh-brand" href="../"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#16314F"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>Seedstake</a>
+      <p><span data-l="en">Stablecoin bounties that keep open AI models seeded, verified every epoch, with seeders kept off the record.</span><span data-l="zh">用稳定币悬赏让开源大模型一直有人做种，每期验证，做种人不留记录。</span></p>
+      <a class="sf-status" href="../security/"><i></i><span data-l="en">Testnet · contracts unaudited</span><span data-l="zh">测试网 · 合约未审计</span></a>
+      
+    </div>
+    <div><h4><span data-l="en">Product</span><span data-l="zh">产品</span></h4><ul>
+      <li><a href="../app.html"><span data-l="en">App</span><span data-l="zh">应用</span></a></li>
+      <li><a href="../network/"><span data-l="en">Network</span><span data-l="zh">网络概况</span></a></li>
+      <li><a href="../docs/#/private-api"><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></a></li>
+      <li><a href="../docs/#/private-download"><span data-l="en">Private download</span><span data-l="zh">私密下载</span></a></li>
+      <li><a href="../app.html#index"><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></a></li>
+      <li><a href="../app.html#create"><span data-l="en">Post a bounty</span><span data-l="zh">挂悬赏</span></a></li></ul></div>
+    <div><h4><span data-l="en">Developers</span><span data-l="zh">开发者</span></h4><ul>
+      <li><a href="../docs/"><span data-l="en">Docs</span><span data-l="zh">文档</span></a></li>
+      <li><a href="../docs/#/quickstart"><span data-l="en">Quick start</span><span data-l="zh">快速开始</span></a></li>
+      <li><a href="../docs/#/contracts"><span data-l="en">Contracts</span><span data-l="zh">合约</span></a></li>
+      <li><a href="../docs/#/cli"><span data-l="en">Command line</span><span data-l="zh">命令行</span></a></li>
+      <li><a href="../llms.txt">llms.txt</a></li></ul></div>
+    <div><h4><span data-l="en">Learn</span><span data-l="zh">了解</span></h4><ul>
+      <li><a href="../whitepaper/"><span data-l="en">Whitepaper</span><span data-l="zh">白皮书</span></a></li>
+      <li><a href="../docs/#/how-it-works"><span data-l="en">How it works</span><span data-l="zh">工作原理</span></a></li>
+      <li><a href="../docs/#/privacy"><span data-l="en">Privacy model</span><span data-l="zh">隐私设计</span></a></li>
+      <li><a href="../routing/"><span data-l="en">Routing report</span><span data-l="zh">路由报告</span></a></li>
+      <li><a href="../docs/#/economics"><span data-l="en">Economics</span><span data-l="zh">经济参数</span></a></li>
+      <li><a href="../docs/#/faq"><span data-l="en">FAQ</span><span data-l="zh">常见问题</span></a></li></ul></div>
+    <div><h4><span data-l="en">Project</span><span data-l="zh">项目</span></h4><ul>
+      <li><a href="../roadmap/"><span data-l="en">Roadmap</span><span data-l="zh">路线图</span></a></li>
+      <li><a href="../security/"><span data-l="en">Security</span><span data-l="zh">安全</span></a></li>
+      <li><a href="../changelog/"><span data-l="en">Changelog</span><span data-l="zh">更新日志</span></a></li>
+      <li><a href="../brand/"><span data-l="en">Brand</span><span data-l="zh">品牌资源</span></a></li></ul></div>
+    <div><h4><span data-l="en">Legal</span><span data-l="zh">法律</span></h4><ul>
+      <li><a href="../terms/"><span data-l="en">Terms of use</span><span data-l="zh">使用条款</span></a></li>
+      <li><a href="../privacy-policy/"><span data-l="en">Privacy policy</span><span data-l="zh">隐私政策</span></a></li>
+      <li><a href="../security/#disclosure"><span data-l="en">Report a vulnerability</span><span data-l="zh">报告漏洞</span></a></li></ul></div>
+  </div>
+  <div class="sf-bot">
+    <span><span data-l="en">© 2026 Seedstake contributors. Code under the MIT license. “Seedstake” is a working name.</span><span data-l="zh">© 2026 Seedstake 贡献者。代码以 MIT 许可证开源。“Seedstake”是暂定名。</span></span>
+    <span><span data-l="en">Built for the BNB Chain Privacy Hackathon, Nym track.</span><span data-l="zh">为 BNB Chain 隐私黑客松 Nym 赛道而做。</span></span>
+  </div>
+</div></footer>
+<script src="../assets/site.js"></script>
+
+</body>
+</html>

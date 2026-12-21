@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self' https://data-seed-prebsc-1-s1.bnbchain.org:8545 https://validator.nymtech.net https://*.nymtech.net wss:">
+<title>Seedstake 保种悬赏</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230C2036'/%3E%3Cg fill='%232E8BD8'%3E%3Crect x='5' y='5' width='4' height='4'/%3E%3Crect x='10' y='5' width='4' height='4'/%3E%3Crect x='15' y='5' width='4' height='4'/%3E%3Crect x='5' y='10' width='4' height='4'/%3E%3Crect x='10' y='10' width='4' height='4'/%3E%3Crect x='5' y='15' width='4' height='4'/%3E%3C/g%3E%3Crect x='15' y='10' width='4' height='4' fill='%23E2336B'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Archivo";src:url(fonts/archivo-wdth.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{
+  --frost:#EDF1F3;--paper:#FFFFFF;--ink:#0C2036;--slate:#5A6B7C;--faint:#8695A3;--rule:#D3DCE2;--rule2:#E4EAEE;
+  --seed:#2E8BD8;--seed-ink:#1468AE;--seed-tint:#CFE6F8;--flare:#E2336B;--flare-tint:#FBE1E9;--void:#B9C5CF;
+  --sans:"Archivo","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --r-s:6px;--r-m:10px;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--frost);color:var(--ink);font:15px/1.55 var(--sans);font-feature-settings:"tnum" 1;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:650;letter-spacing:-.005em;text-wrap:balance}
+a{color:var(--seed-ink);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+code,.mono{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere;font-feature-settings:normal}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:clamp(16px,3.2vw,40px)}
+.slate{color:var(--slate)}
+.small{font-size:13px}
+.num{font-stretch:118%;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--seed);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* buttons and fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-s);border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s}
+.btn:hover{background:#1B3554}
+.btn.big{min-height:48px;padding:0 22px;font-size:16px}
+.btn.line{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn.line:hover{border-color:var(--ink);background:var(--paper)}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--seed-ink);padding:0 8px}
+.btn.quiet:hover{background:rgba(46,139,216,.08)}
+.btn.danger{background:transparent;color:var(--flare);border-color:#F1B4C6}
+.btn.danger:hover{border-color:var(--flare)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn .spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.field{display:grid;gap:6px}
+.field>span{font-size:13px;font-weight:600}
+.field>small{font-size:12.5px;color:var(--slate);line-height:1.45}
+input,select{width:100%;min-height:42px;padding:8px 12px;border-radius:var(--r-s);border:1px solid var(--rule);background:var(--paper);font-size:15px}
+input:hover,select:hover{border-color:#B6C3CD}
+input:focus,select:focus{outline:none;border-color:var(--seed);box-shadow:0 0 0 3px rgba(46,139,216,.18)}
+input[type=number]{font-stretch:110%}
+.unit{position:relative}
+.unit input{padding-right:58px}
+.unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--faint);pointer-events:none}
+
+/* header */
+.bar{background:var(--paper);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.bar-in{display:flex;align-items:center;gap:22px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:17px;font-stretch:110%;flex:none}
+.brand svg{display:block}
+#tabs{display:flex;align-self:stretch;gap:2px;overflow-x:auto;scrollbar-width:none}
+#tabs a{display:flex;align-items:center;padding:0 12px;color:var(--slate);text-decoration:none;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;flex:none}
+#tabs a:hover{color:var(--ink)}
+#tabs a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.acct{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.net{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--slate);padding:0 10px;height:30px;border-radius:15px;background:var(--frost)}
+.net i{width:8px;height:8px;border-radius:50%;background:var(--flare)}
+.net i.on{background:#2DB37A}
+#acctInfo{font-size:13px;color:var(--slate)}
+#acctInfo:empty{display:none}
+.shortl{display:none}
+@media(max-width:1480px){.net span{display:none}.net{padding:0 9px}#acctInfo{display:none}}
+@media(max-width:640px){
+  #acctInfo,.net{display:none}
+  .long{display:none}.shortl{display:inline}
+  .acct{gap:4px}
+  .brand{font-size:16px}
+}
+@media(max-width:980px){
+  .bar-in{flex-wrap:wrap;height:auto;padding-block:10px 0;row-gap:4px}
+  #tabs{order:3;width:100%;height:44px}
+  .net span{display:none}
+}
+
+/* layout */
+main{padding-bottom:80px}
+.view{display:none}
+.view.on{display:block}
+.pagehead{padding:40px 0 28px;display:grid;gap:10px;max-width:760px}
+.pagehead h1{font-size:clamp(26px,3vw,34px);line-height:1.2}
+.pagehead p{color:var(--slate);max-width:62ch}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
+@media(max-width:1020px){.split{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-m)}
+.panel-h{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--rule2)}
+.panel-h h2{font-size:16px}
+.panel-b{padding:22px}
+.sticky{position:sticky;top:84px}
+.copyline{display:flex;align-items:stretch;border:1px solid var(--rule);border-radius:var(--r-s);background:#F6F8F9;overflow:hidden}
+.copyline pre{flex:1;margin:0;padding:10px 12px;font:12.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.copyline button{border:0;border-left:1px solid var(--rule);background:transparent;padding:0 14px;font-size:13px;font-weight:600;color:var(--seed-ink);cursor:pointer}
+.copyline button:hover{background:#EBF1F5}
+
+/* replica grid */
+.rg{display:block;overflow:visible}
+.rg rect{shape-rendering:crispEdges}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--slate)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+/* bounty list view */
+.lede{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;padding:44px 0 34px;border-bottom:1px solid var(--rule)}
+.lede h1{font-size:clamp(28px,3.6vw,46px);line-height:1.12;font-weight:600;max-width:26ch}
+.lede h1 .num{font-weight:300;font-size:1.28em;line-height:1;letter-spacing:-.02em}
+.lede p{margin-top:12px;color:var(--slate);max-width:56ch}
+.facts{display:flex;gap:36px}
+.facts div{display:grid;gap:2px}
+.facts b{font-size:26px;font-weight:400;font-stretch:118%;line-height:1.1}
+.facts span{font-size:13px;color:var(--slate)}
+@media(max-width:860px){.lede{grid-template-columns:1fr}.facts{gap:28px}}
+.toolbar{display:flex;align-items:center;gap:12px;padding:18px 0 12px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#E1E7EB;border-radius:8px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:6px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--slate);cursor:pointer;display:inline-flex;gap:6px}
+.seg button em{font-style:normal;font-weight:400;color:var(--faint);font-stretch:110%}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(12,32,54,.12)}
+.toolbar .btn{margin-left:auto}
+.cols,.bounty{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(150px,1fr) minmax(140px,.8fr) 120px 120px;gap:20px;align-items:center}
+.cols{padding:8px 18px;font-size:12.5px;color:var(--faint)}
+.cols span:nth-child(n+4){text-align:right}
+#bountyList{display:grid;gap:8px}
+.bounty{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-m);padding:16px 18px;cursor:pointer;text-align:left;width:100%;transition:border-color .15s,box-shadow .15s}
+.bounty:hover{border-color:#AFC0CC}
+.bounty.done .t,.bounty.done .money b{color:var(--slate)}
+.bounty.done .rg{opacity:.55}
+.bounty.sel{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.bounty .t{font-weight:650;font-size:16px;overflow-wrap:anywhere;line-height:1.3}
+.bounty .sub{font-size:13px;color:var(--slate);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.bounty .money{text-align:right}
+.bounty .money b{display:block;font-size:20px;font-weight:450;font-stretch:118%;line-height:1.15}
+.bounty .money span{font-size:12px;color:var(--slate)}
+.bounty .gridcell{display:flex;align-items:center;gap:12px}
+.bounty .gridcell small{font-size:13px;color:var(--slate);white-space:nowrap}
+.ep b{font-weight:600}
+.ep div{font-size:13px;color:var(--slate);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--seed);flex:none}
+.dot.w{background:#E3A008}.dot.r{background:var(--flare)}.dot.g{background:var(--void)}
+.chip{display:inline-flex;align-items:center;font-size:12px;line-height:1;padding:4px 7px;border-radius:4px;background:var(--frost);color:var(--slate);white-space:nowrap;font-weight:500}
+.chip.ink{background:var(--ink);color:#fff}
+.chip.flare{background:var(--flare-tint);color:#B3164A}
+.chip.seed{background:#E2EFFA;color:var(--seed-ink)}
+.chip.line{background:transparent;box-shadow:inset 0 0 0 1px var(--rule)}
+@media(max-width:1020px){
+  .cols{display:none}
+  .bounty{grid-template-columns:minmax(0,1fr) auto;gap:14px 16px}
+  .bounty .gridcell{grid-column:1/-1;order:3}
+  .bounty .ep{order:4}
+  .bounty .money.bal{display:none}
+  .bounty .money.rw{grid-row:1;grid-column:2}
+}
+.empty{background:var(--paper);border:1px dashed #BFCBD4;border-radius:var(--r-m);padding:44px 28px;display:grid;gap:12px;justify-items:start}
+.empty h3{font-size:18px}
+.empty p{color:var(--slate);max-width:56ch}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(12,32,54,.32);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+#detail{position:fixed;top:0;right:0;bottom:0;width:min(600px,100vw);background:var(--paper);z-index:31;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.7,.2,1);box-shadow:-12px 0 40px rgba(12,32,54,.14);visibility:hidden}
+#detail.on{transform:none;visibility:visible}
+.d-head{padding:22px 26px 18px;border-bottom:1px solid var(--rule2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.d-head h2{font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.d-head .x{grid-row:1/3;grid-column:2;width:38px;height:38px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-size:18px;line-height:1;color:var(--slate)}
+.d-head .x:hover{color:var(--ink);border-color:var(--ink)}
+.d-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.d-body{flex:1;overflow-y:auto;padding:4px 26px 26px}
+.d-sec{padding:22px 0;border-bottom:1px solid var(--rule2)}
+.d-sec:last-child{border-bottom:0}
+.d-sec>h3{font-size:14px;margin-bottom:14px;display:flex;align-items:baseline;gap:10px}
+.d-sec>h3 small{font-weight:400;color:var(--slate);font-size:13px}
+.d-foot{border-top:1px solid var(--rule);padding:16px 26px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--paper)}
+.bigrg{overflow-x:auto;padding-bottom:4px}
+.timeline{position:relative;height:10px;border-radius:5px;background:var(--rule2);margin:40px 0 12px}
+.timeline .seg1,.timeline .seg2,.timeline .seg3{position:absolute;top:0;bottom:0}
+.timeline .seg1{background:var(--seed-tint);border-radius:5px 0 0 5px}
+.timeline .seg2{background:#F6D88B}
+.timeline .seg3{background:#F4B7C9;border-radius:0 5px 5px 0}
+.timeline .now{position:absolute;top:-22px;bottom:-4px;width:2px;background:var(--ink)}
+.timeline .now span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:600;white-space:nowrap;padding-bottom:2px}
+.tl-labels{display:grid;font-size:12.5px;color:var(--slate);gap:8px}
+.tl-labels b{display:block;color:var(--ink);font-weight:600}
+.phase-note{margin-top:14px;font-size:14px}
+dl.kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px 16px;margin:0;font-size:14px}
+dl.kv dt{color:var(--slate)}
+dl.kv dd{margin:0;overflow-wrap:anywhere}
+.slots{display:grid}
+.slotrow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--rule2);align-items:center}
+.slotrow:first-child{border-top:0}
+.slotrow .i{font-stretch:118%;color:var(--faint);font-size:13px}
+.slotrow .who{font-size:13px;color:var(--slate)}
+.slotrow .st{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.committee{display:flex;flex-wrap:wrap;gap:6px}
+.topup{display:flex;gap:8px;align-items:stretch}
+.topup .unit{flex:1}
+
+/* create */
+.steps{display:grid;gap:0}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;padding:24px 22px;border-top:1px solid var(--rule2)}
+.step:first-child{border-top:0}
+.step .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:600;font-size:13px;font-stretch:115%}
+.step.done .n{background:var(--ink);color:#fff}
+.step h2{font-size:16px;line-height:28px;margin-bottom:12px}
+.step .body{display:grid;gap:16px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.row3{grid-template-columns:1fr}}
+.drop{position:relative;border:1.5px dashed #AFC0CC;border-radius:var(--r-m);padding:26px;display:grid;gap:6px;justify-items:start;background:#F8FAFB;transition:border-color .15s,background .15s}
+.drop:hover,.drop.hover{border-color:var(--seed);background:#F1F7FC}
+.drop b{font-size:15px}
+.drop span{font-size:13px;color:var(--slate)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.drop.has{border-style:solid;border-color:var(--rule);background:var(--paper)}
+.tfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:4px}
+.tfacts div{display:grid;gap:2px}
+.tfacts span{font-size:12.5px;color:var(--slate)}
+.tfacts b{font-weight:600;overflow-wrap:anywhere}
+.notice{display:flex;gap:10px;padding:12px 14px;border-radius:var(--r-s);background:#E8F2FB;font-size:13.5px;line-height:1.5}
+.notice.warn{background:#FDF3DC}
+.notice.err{background:var(--flare-tint);color:#8E1239}
+.receipt .total{padding:22px 22px 18px;border-bottom:1px solid var(--rule2)}
+.receipt .total span{font-size:13px;color:var(--slate)}
+.receipt .total b{display:block;font-size:40px;font-weight:300;font-stretch:120%;line-height:1.1;margin-top:2px;letter-spacing:-.01em}
+.receipt .total b small{font-size:15px;font-weight:500;font-stretch:100%;margin-left:6px;letter-spacing:0}
+.receipt .pv{padding:18px 22px;border-bottom:1px solid var(--rule2);display:grid;gap:12px}
+.receipt .pv p{font-size:13px;color:var(--slate)}
+.receipt dl.kv{grid-template-columns:minmax(0,1fr) auto;padding:18px 22px;gap:10px 12px}
+.receipt dl.kv dd{text-align:right;font-weight:600;font-stretch:112%}
+.receipt .go{padding:0 22px 22px;display:grid;gap:10px}
+.receipt .go p{font-size:12.5px;color:var(--slate)}
+
+/* miner / verifier */
+.earn{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px}
+.earn span{font-size:13px;color:var(--slate)}
+.earn b{display:block;font-size:40px;font-weight:300;font-stretch:120%;line-height:1.1}
+.earn b small{font-size:15px;font-weight:500;font-stretch:100%;margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;font-size:12.5px;color:var(--faint);padding:10px 22px;border-bottom:1px solid var(--rule2)}
+td{padding:14px 22px;border-bottom:1px solid var(--rule2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.rules{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--rule2);font-size:14px}
+.rules li:first-child{border-top:0}
+.rules li b{font-weight:600}
+.vstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:22px}
+.vstat span{font-size:13px;color:var(--slate)}
+.vstat b{display:block;font-size:24px;font-weight:400;font-stretch:118%;line-height:1.2;margin-top:2px}
+@media(max-width:620px){.vstat{grid-template-columns:1fr 1fr}}
+
+/* index */
+.copies{display:flex;gap:3px;align-items:center}
+.copies i{width:9px;height:18px;border-radius:2px;background:var(--seed)}
+.copies i.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--rule)}
+.copies.low i:not(.ghost){background:var(--flare)}
+.copies b{margin-left:8px;font-stretch:118%;font-weight:600;font-size:16px}
+
+/* nym */
+.nymbtn{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--slate);padding:0 12px;height:32px;border-radius:16px;background:var(--frost);border:1px solid transparent;cursor:pointer}
+.nymbtn:hover{border-color:var(--rule)}
+.nymbtn i{width:8px;height:8px;border-radius:50%;background:var(--void)}
+.nymbtn.on{background:#E9F5EE;color:#155E3B}.nymbtn.on i{background:#2DB37A}
+.nymbtn.loading i{background:#E3A008;animation:pulse 1s ease-in-out infinite}
+.nymbtn.error{background:var(--flare-tint);color:#8E1239}.nymbtn.error i{background:var(--flare)}
+@keyframes pulse{50%{opacity:.3}}
+#nymPanel{position:fixed;top:68px;right:max(16px,calc((100vw - 1280px)/2 + 40px));width:min(420px,calc(100vw - 32px));z-index:40;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-m);box-shadow:0 18px 50px rgba(12,32,54,.18);display:grid}
+#nymPanel>div{padding:18px 20px;border-top:1px solid var(--rule2)}
+#nymPanel>div:first-child{border-top:0}
+#nymPanel h3{font-size:15px}
+#nymPanel p{font-size:13px;color:var(--slate);line-height:1.5}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.switch input{appearance:none;width:44px;height:26px;min-height:0;padding:0;border-radius:13px;background:#C9D4DC;border:0;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.switch input:checked{background:#2DB37A}
+.switch input:checked::after{transform:translateX(18px)}
+.ledger{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13.5px;margin-top:10px}
+.ledger b{font-stretch:115%;text-align:right}
+.ipcheck{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-top:10px}
+.ipcheck code{font-size:12.5px}
+.sealbox{display:grid;gap:10px;padding:14px;border-radius:var(--r-s);background:#E9F5EE}
+.sealbox p{font-size:13px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;min-height:0;margin-top:2px;accent-color:var(--ink);flex:none}
+.check small{display:block;color:var(--slate);font-size:12.5px;margin-top:2px}
+.chip.pq{background:#E9F5EE;color:#155E3B}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);max-width:min(520px,calc(100vw - 32px));background:var(--ink);color:#fff;border-radius:var(--r-m);padding:12px 18px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 10px 30px rgba(12,32,54,.25);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#5E0E28}
+#toast .spin{width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap bar-in">
+  <a class="brand" href="./" aria-label="Seedstake 首页">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0C2036"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
+    Seedstake
+  </a>
+  <nav id="tabs" aria-label="主导航">
+    <a href="#bounties" data-v="bounties" data-en="Bounties">悬赏</a>
+    <a href="#create" data-v="create" data-en="Post">挂悬赏</a>
+    <a href="#miner" data-v="miner" data-en="Miners">矿工</a>
+    <a href="#verifier" data-v="verifier" data-en="Verifiers">验证节点</a>
+    <a href="#index" data-v="index" data-en="Index">可用性指数</a>
+  </nav>
+  <div class="acct">
+    <span class="net" title="网络"><i id="netDot"></i><span id="netName">连接中…</span></span>
+    <a class="btn quiet" href="docs/" data-en="Docs" style="min-height:32px">文档</a>
+    <button class="btn line" id="langBtn" type="button" style="min-height:32px;padding:0 10px;font-size:13px">EN</button>
+    <button class="nymbtn" id="nymBtn" type="button" aria-expanded="false" aria-controls="nymPanel"><i></i><span id="nymLabel">Nym 关</span></button>
+    <button id="faucetBtn" class="btn quiet" hidden><span class="long" data-en="Test USDT">领 2 万测试 USDT</span><span class="shortl">领测试币</span></button>
+    <span id="acctInfo"></span>
+    <button id="connectBtn" class="btn">连接钱包</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<section class="view" id="v-bounties">
+  <div class="lede">
+    <div>
+      <h1 id="ledeTitle">正在读取链上悬赏…</h1>
+      <p id="ledeSub">每个格子是一份副本保了一期：蓝色是验证通过、已经付钱，粉色是没通过。</p>
+    </div>
+    <div class="facts">
+      <div><b id="kLocked">–</b><span>锁定的悬赏（USDT）</span></div>
+      <div><b id="kVerifiers">–</b><span>验证节点</span></div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="seg" id="fStatus" role="group" aria-label="按状态筛选">
+      <button data-f="" class="on">全部 <em id="cAll"></em></button>
+      <button data-f="Active">进行中 <em id="cActive"></em></button>
+      <button data-f="Pending">等审核 <em id="cPending"></em></button>
+      <button data-f="Ended">已结束 <em id="cEnded"></em></button>
+    </div>
+    <button class="btn line" id="reloadBtn">刷新</button>
+  </div>
+  <div class="cols" aria-hidden="true"><span>模型</span><span>保种格（席位 × 周期）</span><span>本期</span><span>每席每期</span><span>剩余资金</span></div>
+  <div id="bountyList"><div class="empty"><p>读取链上悬赏…</p></div></div>
+</section>
+
+<section class="view" id="v-create">
+  <div class="pagehead">
+    <h1>给一个模型挂保种悬赏</h1>
+    <p>你出钱，矿工押金接单、按期做种；每期结束由随机抽出的验证节点抽查数据，只有通过的副本拿钱，没花完的钱最后退给你。</p>
+  </div>
+  <form id="createForm" class="split">
+    <div class="panel steps">
+      <div class="step" id="st1">
+        <div class="n">1</div>
+        <div><h2>选择种子文件</h2>
+          <div class="body">
+            <label class="drop" id="drop">
+              <b id="dropTitle">把 .torrent 拖到这里，或点这里选择</b>
+              <span id="dropSub">文件只在你的浏览器里读取，用来算出 infohash 和内容承诺，不会上传。</span>
+              <input type="file" id="torrentFile" accept=".torrent,application/x-bittorrent" aria-label="选择种子文件">
+            </label>
+            <div id="tInfo"></div>
+          </div></div>
+      </div>
+      <div class="step" id="st2">
+        <div class="n">2</div>
+        <div><h2>保护范围</h2>
+          <div class="body">
+            <label class="field"><span>保整个种子，还是只保其中一个文件</span>
+              <select id="cScope"><option value="">整个种子</option></select>
+              <small>只保一个文件时，矿工可以做任何包含这个文件的种子（原仓库、镜像都行），一份悬赏覆盖所有版本。</small></label>
+            <label class="field"><span>种子下载地址</span>
+              <input id="cMeta" placeholder="https://example.org/model.torrent" required inputmode="url">
+              <small>验证节点从这里下载 .torrent 再去抽查，地址要长期可访问。</small></label>
+          </div></div>
+      </div>
+      <div class="step" id="st3">
+        <div class="n">3</div>
+        <div><h2>副本和周期</h2>
+          <div class="body">
+            <div class="row3">
+              <label class="field"><span>副本数</span><div class="unit"><input id="cReplicas" type="number" min="1" max="16" value="5" required><em>份</em></div></label>
+              <label class="field"><span>周期数</span><div class="unit"><input id="cEpochs" type="number" min="1" value="12" required><em>期</em></div></label>
+              <label class="field"><span>每期长度</span><div class="unit"><input id="cDays" type="number" min="0.0417" step="any" value="30" required><em>天</em></div></label>
+            </div>
+            <small class="slate small" id="cSpan"></small>
+          </div></div>
+      </div>
+      <div class="step" id="st4">
+        <div class="n">4</div>
+        <div><h2>悬赏金额</h2>
+          <div class="body">
+            <label class="field"><span>总额</span><div class="unit"><input id="cBudget" type="number" min="1" step="any" value="10000" required><em>USDT</em></div>
+              <small>平均分到每份副本的每一期。之后随时可以追加，加的钱分到剩下的周期。</small></label>
+          </div></div>
+      </div>
+    </div>
+
+    <aside class="panel receipt sticky" aria-label="悬赏预览">
+      <div class="total"><span>你将锁定</span><b id="rTotal">10,000<small>USDT</small></b></div>
+      <div class="pv">
+        <div id="rGrid"></div>
+        <p id="rCell"></p>
+      </div>
+      <dl class="kv" id="cPreview"></dl>
+      <div class="go">
+        <button id="createBtn" class="btn big" type="submit" disabled>授权并挂出悬赏</button>
+        <p id="createHint">先在第 1 步选择种子文件。挂出后等审核员确认许可证允许再分发，席位才开放。</p>
+      </div>
+    </aside>
+  </form>
+</section>
+
+<section class="view" id="v-miner">
+  <div class="pagehead">
+    <h1>做种，按期拿 USDT</h1>
+    <p>接一个席位要交押金。每期验证节点会随机抽你几个数据块，通过就拿这一期的钱；交了链上存储证明的席位，即使被误判也不会被罚押金。</p>
+  </div>
+  <div class="split">
+    <div style="display:grid;gap:20px">
+      <div class="panel">
+        <div class="earn">
+          <div><span>可提取（做种收入和验证分成合计）</span><b id="myClaim">–</b></div>
+          <button id="claimBtn" class="btn big" disabled>提取到钱包</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>我的席位</h2></div>
+        <div id="mySlots"><div class="panel-b slate">连接钱包后，这里会列出你占的席位和每期结果。</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>每期提交存储证明</h2></div>
+        <div class="panel-b" style="display:grid;gap:12px">
+          <p class="slate small">证明要读你本地的模型文件，所以用命令行提交。在验证窗口结束前提交即可，矿工工具的守护模式会自动做。</p>
+          <div class="copyline"><pre id="proveCmd">python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file miner.key miner prove &lt;悬赏编号&gt; --dir /data/models</pre><button type="button" data-copy="proveCmd">复制</button></div>
+        </div>
+      </div>
+    </div>
+    <form id="joinForm" class="panel steps sticky" aria-label="接单">
+      <div class="step">
+        <div class="n">1</div>
+        <div><h2>选一个悬赏</h2>
+          <div class="body">
+            <div class="row3" style="grid-template-columns:1fr 1fr">
+              <label class="field"><span>悬赏编号</span><input id="jBounty" type="number" min="1" required></label>
+              <label class="field"><span>席位</span><input id="jSlot" type="number" min="0" placeholder="自动"></label>
+            </div>
+            <div id="jSummary"></div>
+          </div></div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div><h2>先自测</h2>
+          <div class="body">
+            <label class="field"><span>你的公网地址</span><input id="jEndpoint" placeholder="203.0.113.7:6881" required>
+              <small>验证节点直接连这个 host:port 抽查，必须外网可达。</small></label>
+            <label class="field" id="jTorrentWrap" hidden><span>你做种的种子地址</span><input id="jTorrent" placeholder="https://example.org/mirror.torrent">
+              <small>这是按文件悬赏：任何包含该文件的种子都可以。</small></label>
+            <div class="copyline"><pre id="jCheckCmd">python -m seedstake miner check &lt;悬赏编号&gt; --endpoint &lt;host:port&gt;</pre><button type="button" data-copy="jCheckCmd">复制</button></div>
+            <p class="small slate" id="jHint">这一步检查外网能否连上、数据是否完整、随机读是否够快，浏览器做不了，用命令行跑一次。</p>
+          </div></div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div><h2>押金接单</h2>
+          <div class="body">
+            <label class="check"><input type="checkbox" id="jSeal" checked><span>加密我的地址（推荐）<small>链上只留一个承诺。每期用抗量子算法 ML-KEM 把地址单独加密给抽中的委员会，别人查不到这个模型是谁在保。</small></span></label>
+            <button id="joinBtn" class="btn big" type="submit" disabled>交押金并接单</button>
+            <p class="small slate" id="jStake">押金在你退出且当期结算后全额退回；连续两次没通过又没交存储证明，押金会被罚进悬赏池。</p>
+            <div class="sealbox" id="jStateBox" hidden>
+              <p><b>保存好这份文件。</b>里面是你的地址和盐，每期给新委员会加密地址都要用；丢了就没法证明这个席位的地址。</p>
+              <div class="copyline"><pre id="jState"></pre><button type="button" data-copy="jState">复制</button></div>
+              <a class="btn line" id="jStateDl" download="seedstake-miner-state.json">下载 seedstake-miner-state.json</a>
+              <p>然后在做种的机器上常驻运行：</p>
+              <div class="copyline"><pre id="jSealCmd">python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file miner.key miner seal --state seedstake-miner-state.json --watch 300</pre><button type="button" data-copy="jSealCmd">复制</button></div>
+            </div>
+          </div></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="view" id="v-verifier">
+  <div class="pagehead">
+    <h1>验证节点</h1>
+    <p>押一笔 USDT 成为验证节点。每期每个悬赏随机抽 5 个节点去抽查矿工，先交加密的结果，再统一揭示；揭示的节点平分协议费的一半。</p>
+  </div>
+  <div class="split">
+    <div style="display:grid;gap:20px">
+      <div class="panel">
+        <div class="panel-h"><h2>我的节点</h2><span id="vBadge" class="chip">未连接</span></div>
+        <div class="vstat" id="vStatus">
+          <div><span>押金</span><b>–</b></div><div><span>账户可提取</span><b>–</b></div><div><span>全网节点</span><b id="vCount">–</b></div>
+        </div>
+        <div class="panel-b" style="border-top:1px solid var(--rule2);display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button id="vRegister" class="btn" disabled>押金注册</button>
+          <button id="vExit" class="btn line" disabled>退出</button>
+          <button id="vWithdraw" class="btn line" disabled>取回押金</button>
+          <span class="small slate" id="vNote"></span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>注册后常驻运行</h2></div>
+        <div class="panel-b" style="display:grid;gap:12px">
+          <p class="slate small">节点会自己发现被抽中的悬赏，完成抽查、承诺、揭示和结算。被抽中却不揭示会扣押金，所以请放在稳定的机器上跑。</p>
+          <div class="copyline"><pre id="runCmd">python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file verifier.key verifier run</pre><button type="button" data-copy="runCmd">复制</button></div>
+          <p class="slate small">第一次运行会生成抗量子密钥（ML-KEM-768）并把公钥发到链上，用来解开矿工加密给你的地址。<code>--nym</code> 让所有链上请求和种子下载都走 Nym。</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel sticky">
+      <div class="panel-h"><h2>规则</h2></div>
+      <div class="panel-b"><ul class="rules" id="vParams"><li class="slate">读取中…</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-index">
+  <div class="pagehead" style="max-width:none;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 32px">
+    <div style="display:grid;gap:10px;max-width:760px">
+      <h1>如果 Hugging Face 今天关掉，这些模型还剩几份？</h1>
+      <p id="indexMeta">数的是独立于 HF 的完整副本：每个副本都被随机抽块核对过，同一网段只算一份。少于 3 份的标红。</p>
+    </div>
+    <label class="btn line" style="position:relative">载入 index.json<input type="file" id="indexFile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0"></label>
+  </div>
+  <div class="panel" id="indexBody"><div class="panel-b slate">把 <code>seedstake index build</code> 生成的 index.json 放在本页旁边会自动显示，也可以点右上角载入。</div></div>
+</section>
+</main>
+
+<div id="nymPanel" hidden role="dialog" aria-label="Nym 隐私路由">
+  <div>
+    <label class="switch"><span><h3>链上读取和交易都经 Nym 混淆网络</h3><p>开启后本页所有链上读取都走 Nym：RPC 服务商看到的是 Nym 出口网关，看不到你的 IP。连不上 Nym 时页面会停止读取，不会偷偷直连。</p></span><input type="checkbox" id="nymToggle"></label>
+    <p id="nymStatus" style="margin-top:10px"></p>
+  </div>
+  <div>
+    <h3>本页连接记录</h3>
+    <div class="ledger" id="nymLedger"></div>
+  </div>
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3>出口 IP 对照</h3><button class="btn line" id="ipBtn" type="button">检查</button></div>
+    <div class="ipcheck" id="ipResult"><span class="slate">对比直连和经 Nym 时，外部服务看到的 IP 是否不同。直连那次是对照，会暴露一次你的 IP。</span></div>
+  </div>
+  <div><p id="nymTxNote">交易：钱包只在本地签名（不联网），签好的请求经 Nym 发给中继，由中继付 gas 上链；你的地址自己不发任何交易，授权也用离线签名（permit）。没配置中继时交易由钱包直接发出。</p></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside id="detail" role="dialog" aria-modal="true" aria-label="悬赏详情" tabindex="-1"></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="guard.js"></script>
+<script src="vendor/ethers-6.13.5.umd.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

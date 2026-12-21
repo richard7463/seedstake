@@ -1,0 +1,2 @@
+@nymproject/mix-fetch-full-fat 1.4.4, Apache-2.0, Nym Technologies SA. https://www.npmjs.com/package/@nymproject/mix-fetch-full-fat
+Loaded only when the visitor turns on Nym mode.

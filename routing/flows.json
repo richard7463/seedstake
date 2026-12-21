@@ -1,0 +1,191 @@
+[
+ {
+  "component": "miner",
+  "flow": "Chain reads and transactions (JSON-RPC)",
+  "destination": "RPC provider",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire"
+ },
+ {
+  "component": "miner",
+  "flow": ".torrent download",
+  "destination": "Torrent host or BNB Greenfield",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire"
+ },
+ {
+  "component": "miner",
+  "flow": "HTTP tracker announce",
+  "destination": "Tracker",
+  "route": "nym",
+  "reason_en": "Sealed miners do not announce at all.",
+  "reason_zh": "加密做种的矿工根本不公告。",
+  "enforced": "SOCKS5 + tripwire"
+ },
+ {
+  "component": "miner",
+  "flow": "UDP tracker, DHT, LSD, UPnP",
+  "destination": "Trackers, DHT nodes, router",
+  "route": "off",
+  "reason_en": "SOCKS5 through the mixnet carries TCP only, so these are skipped or switched off instead of leaking.",
+  "reason_zh": "混淆网络的 SOCKS5 只走 TCP，所以这些直接跳过或关闭，而不是漏到明网。",
+  "enforced": "Skipped in code; libtorrent settings"
+ },
+ {
+  "component": "miner",
+  "flow": "Serving model data to the epoch's verifiers",
+  "destination": "5 committee verifiers (they connect in)",
+  "route": "inbound",
+  "reason_en": "Bulk data plane: hundreds of GB. Only the five verifiers who can open the sealed address ever connect.",
+  "reason_zh": "数据面：几百 GB。只有能解开加密地址的 5 个验证节点会连进来。",
+  "enforced": "Sealed endpoint"
+ },
+ {
+  "component": "verifier",
+  "flow": "Chain reads, commits, reveals, settlement",
+  "destination": "RPC provider",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire"
+ },
+ {
+  "component": "verifier",
+  "flow": ".torrent download",
+  "destination": "Torrent host or BNB Greenfield",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire"
+ },
+ {
+  "component": "verifier",
+  "flow": "Timed probe of a miner (BitTorrent peer wire)",
+  "destination": "The miner being checked",
+  "route": "clearnet",
+  "reason_en": "The timing test against relaying measures real latency, which a mixnet hides on purpose. The probe reaches only an address the verifier already holds. --probe-via-nym routes it too, without the timing test.",
+  "reason_zh": "防转取的计时测试要测真实延迟，而混淆网络会故意打乱延迟。抽查只连验证节点本来就知道的地址。加 --probe-via-nym 也可以走 Nym，但不做计时。",
+  "enforced": "Declared exception (allow_direct), logged"
+ },
+ {
+  "component": "verifier",
+  "flow": "Public report server",
+  "destination": "Readers (they connect in)",
+  "route": "inbound",
+  "reason_en": "Reports name sealed slots only by commitment.",
+  "reason_zh": "报告里加密席位只写承诺。",
+  "enforced": "Report format, tested"
+ },
+ {
+  "component": "relayer",
+  "flow": "Submitting users' signed calls",
+  "destination": "RPC provider",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire (run with --nym)"
+ },
+ {
+  "component": "downloader",
+  "flow": "Finding bounties and models",
+  "destination": "RPC provider",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire"
+ },
+ {
+  "component": "downloader",
+  "flow": ".torrent download and tracker announces",
+  "destination": "Torrent host, Greenfield, trackers",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire"
+ },
+ {
+  "component": "downloader",
+  "flow": "Model data from peers",
+  "destination": "Public seeders",
+  "route": "nym",
+  "reason_en": "Slow for large models over the 5-hop mixnet; run inside NymVPN's fast mode to trade some anonymity for speed.",
+  "reason_zh": "大模型走 5 跳混淆网络会很慢；想快可以在 NymVPN 快速模式里运行，用一部分匿名性换速度。",
+  "enforced": "libtorrent SOCKS5 proxy, proxy_peer_connections, anonymous mode, DHT off"
+ },
+ {
+  "component": "web app",
+  "flow": "Page load (HTML, JS, fonts)",
+  "destination": "Site host",
+  "route": "clearnet",
+  "reason_en": "A page has to come from somewhere. No third-party CDN, fonts or analytics; open it from IPFS or a local copy if the host must not see you.",
+  "reason_zh": "页面总得从某处加载。没有第三方 CDN、字体或统计；如果不想让托管方看到你，从 IPFS 或本地副本打开。",
+  "enforced": "CSP: same-origin only"
+ },
+ {
+  "component": "web app",
+  "flow": "Nym bootstrap (directory and entry gateway)",
+  "destination": "Nym infrastructure",
+  "route": "clearnet",
+  "reason_en": "This is how a browser enters the mixnet. It reveals only that you use Nym.",
+  "reason_zh": "这是浏览器进入混淆网络的方式，只暴露你在用 Nym。",
+  "enforced": "By design"
+ },
+ {
+  "component": "web app",
+  "flow": "Chain reads",
+  "destination": "RPC provider",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "mixFetch; CSP blocks direct RPC; JS tripwire"
+ },
+ {
+  "component": "web app",
+  "flow": "Writes (EIP-712 signed requests)",
+  "destination": "Relayer",
+  "route": "nym",
+  "reason_en": "The wallet signs offline; the relayer pays gas, so your address sends no transaction.",
+  "reason_zh": "钱包离线签名；中继付 gas，你的地址不发交易。",
+  "enforced": "mixFetch; CSP; JS tripwire"
+ },
+ {
+  "component": "web app",
+  "flow": "The wallet extension's own traffic",
+  "destination": "Wallet provider",
+  "route": "clearnet",
+  "reason_en": "Outside any page's control. The app only asks the wallet for offline signatures; run the browser in NymVPN to cover the extension too.",
+  "reason_zh": "任何网页都管不到。应用只请求钱包离线签名；想连钱包插件一起保护，就在 NymVPN 里运行浏览器。",
+  "enforced": "Documented"
+ },
+ {
+  "component": "web app",
+  "flow": "Exit-IP check in the Nym panel",
+  "destination": "IP echo service",
+  "route": "both",
+  "reason_en": "Asks once directly and once through Nym, to show the difference.",
+  "reason_zh": "直连问一次、经 Nym 问一次，用来对比。",
+  "enforced": "On request only"
+ },
+ {
+  "component": "index",
+  "flow": "Probing public swarms",
+  "destination": "Public peers, trackers",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire (run with --nym)"
+ },
+ {
+  "component": "all CLI",
+  "flow": "Nym SOCKS5 client to the mixnet",
+  "destination": "Nym entry gateway",
+  "route": "clearnet",
+  "reason_en": "The client's own connection into the mixnet.",
+  "reason_zh": "客户端自己进入混淆网络的连接。",
+  "enforced": "By design"
+ }
+]

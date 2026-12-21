@@ -1,0 +1,1281 @@
+# Seedstake (full)
+
+> Seedstake pays stablecoin (USDT) bounties on BNB Chain to people who keep seeding open-weight AI models over BitTorrent. Each epoch a random committee of five staked verifiers probes every copy (64 random 16 KiB blocks with BitTorrent v2 Merkle proofs, plus a timing test against relays) and only passing copies are paid. Miner addresses never go on chain: they are sealed each epoch with ML-KEM-768 to that epoch's committee, and miners, verifiers and the web app can send every request, transactions included, through the Nym mixnet.
+
+---
+source: whitepaper/index.en.md
+---
+
+# Seedstake: paid, verified and private seeding for open AI models
+
+## Abstract
+
+Open-weight AI models are distributed from a handful of hosts. BitTorrent can spread that load, but volunteers seed what is popular, and the largest or least fashionable models lose their seeders first. Paying seeders fixes the incentive and creates a new problem: a public record of who keeps which model, from which IP address. On the day a model is taken down, that record is a target list.
+
+Seedstake is a protocol that pays stablecoin bounties for copies of a model that are verifiably being served in ordinary BitTorrent v2 swarms, and keeps the people serving them private. A sponsor locks funds for a number of copies over a number of epochs. Miners stake to take slots. Each epoch a randomly drawn committee of verifiers probes every copy with random Merkle-proven block requests and a timing test against on-demand relaying, and votes with commit–reveal. Only passing copies are paid; whatever is not paid returns to the sponsor. Miners can add an on-chain storage proof that makes it impossible for a dishonest committee to take their stake.
+
+On the privacy side, a miner's network address never appears on chain. The chain holds only a commitment; each epoch the address is encrypted with ML-KEM-768 to the five verifiers of that epoch alone. Every request the software makes, including chain reads and the web app's transactions, can travel through the Nym mixnet, with transactions signed offline and submitted by a relayer, so a user's address never sends a transaction or holds gas. The same privacy extends to the people who use the models: a private download mode fetches a model with every tracker and peer connection through Nym, and private inference lets anyone call an open model through an API, paying with blind-signed anonymous tokens and sending prompts sealed with ML-KEM to a random node, so that no party can tie a prompt to the person who asked it. We describe the design, analyse its incentives and attacks, state its limits plainly, and report on a working implementation with 110 automated tests.
+
+## 1. Introduction
+
+Open models are now released at hundreds of gigabytes, and their distribution is concentrated. If a host removes a model, whether through a policy change, a legal order or a business decision, what remains is whatever copies other people happen to hold. Mirrors help, but they are themselves few and visible.
+
+BitTorrent is the natural transport for files of this size. Its weakness is economic: seeding costs disk, bandwidth and attention, and nobody pays for it. Popular models are well seeded for a few weeks; everything else decays.
+
+A bounty system that pays seeders has to answer three questions.
+
+1. **Is the copy real?** A seeder must be holding and serving the whole model, not fetching blocks on demand from someone else when checked.
+2. **Who decides?** Checking cannot depend on one trusted party, and a dishonest checker must not be able to rob an honest seeder.
+3. **Who can see the seeders?** Paying people on a public chain to serve files from IP addresses produces a list linking wallets, models and addresses. For the models most at risk, that list is the most dangerous artefact the system could create.
+
+Existing storage networks answer the first two questions for their own storage formats. Seedstake answers all three for files served in plain BitTorrent v2 swarms, which is where open models are actually downloaded.
+
+**Contributions.**
+
+- A bounty design where funds are allocated per copy and per epoch, paid only on verification, and refunded otherwise (§3–§4).
+- Verification over BitTorrent v2 by random committees, using Merkle-proven random blocks, a timing test against on-demand relaying, and commit–reveal voting (§5, §7).
+- An on-chain storage proof that bounds what a dishonest committee can do to an honest miner (§6).
+- Sealed endpoints: miner addresses committed on chain and disclosed each epoch only to that epoch's committee, under post-quantum encryption (§9.2).
+- End-to-end network privacy through Nym, including gasless relayed transactions from the browser (§9.3–§9.4).
+- Private download and private inference for the people who use the models, with anonymous payment tokens redeemed on chain (§9.6–§9.7).
+- A quantitative security analysis, including the attacks the current design does not stop (§11, §14).
+
+## 2. Background
+
+**BitTorrent v2.** BEP 52 hashes each file separately into a SHA-256 Merkle tree over 16 KiB blocks. The torrent carries each file's root and the tree layer at piece granularity ("piece layers"). Any 16 KiB block can therefore be checked against the file root with a short Merkle path, and peers can exchange those proofs over the wire with `hash request` messages. Seedstake relies on exactly this: a verifier can ask for a random block and its proof from any v2 peer, and the contract can check the same proof on chain.
+
+**Mixnets and Nym.** A mixnet hides who talks to whom by passing packets through several mixing nodes that re-encrypt, delay and reorder them, with cover traffic to hide volume. Nym is a deployed mixnet of this kind, built on Sphinx packets and the Loopix design. A local SOCKS5 client lets ordinary programs use it; `mixFetch` brings the same into a browser.
+
+**ML-KEM.** ML-KEM (NIST FIPS 203, formerly Kyber) is a post-quantum key-encapsulation mechanism. We use ML-KEM-768 with HKDF-SHA256 and AES-256-GCM.
+
+**Meta-transactions.** ERC-2771 lets a trusted forwarder submit a call on behalf of a signer, with the contract recovering the original sender. EIP-712 defines the typed-data signatures; EIP-2612 lets token approvals be signed the same way.
+
+## 3. System overview
+
+<figure class="fig">
+<svg viewBox="0 0 640 230" role="img" aria-label="A bounty grid: five rows of slots by twelve columns of epochs">
+<g font-size="12" fill="#5A6B7C">
+<text x="0" y="18">slot</text><text x="110" y="222">epoch →</text>
+</g>
+<g id="g1"></g>
+<g transform="translate(60,28)">
+<g fill="#2E8BD8">
+<rect x="0" y="0" width="30" height="30" rx="3"/><rect x="36" y="0" width="30" height="30" rx="3"/><rect x="72" y="0" width="30" height="30" rx="3"/><rect x="108" y="0" width="30" height="30" rx="3"/>
+<rect x="0" y="36" width="30" height="30" rx="3"/><rect x="36" y="36" width="30" height="30" rx="3"/><rect x="72" y="36" width="30" height="30" rx="3"/><rect x="108" y="36" width="30" height="30" rx="3"/>
+<rect x="0" y="72" width="30" height="30" rx="3"/><rect x="72" y="72" width="30" height="30" rx="3"/><rect x="108" y="72" width="30" height="30" rx="3"/>
+<rect x="0" y="108" width="30" height="30" rx="3"/><rect x="36" y="108" width="30" height="30" rx="3"/><rect x="72" y="108" width="30" height="30" rx="3"/><rect x="108" y="108" width="30" height="30" rx="3"/>
+<rect x="72" y="144" width="30" height="30" rx="3"/><rect x="108" y="144" width="30" height="30" rx="3"/>
+</g>
+<rect x="36" y="72" width="30" height="30" rx="3" fill="#E2336B"/>
+<rect x="0" y="144" width="30" height="30" rx="3" fill="#E4EAEE"/><rect x="36" y="144" width="30" height="30" rx="3" fill="#E4EAEE"/>
+<g fill="#8DC1EC"><rect x="144" y="0" width="30" height="30" rx="3"/><rect x="144" y="36" width="30" height="30" rx="3"/><rect x="144" y="72" width="30" height="30" rx="3"/><rect x="144" y="108" width="30" height="30" rx="3"/><rect x="144" y="144" width="30" height="30" rx="3"/></g>
+<g fill="#D5E8F7">
+<rect x="180" y="0" width="30" height="30" rx="3"/><rect x="216" y="0" width="30" height="30" rx="3"/><rect x="252" y="0" width="30" height="30" rx="3"/><rect x="288" y="0" width="30" height="30" rx="3"/><rect x="324" y="0" width="30" height="30" rx="3"/><rect x="360" y="0" width="30" height="30" rx="3"/><rect x="396" y="0" width="30" height="30" rx="3"/>
+<rect x="180" y="36" width="30" height="30" rx="3"/><rect x="216" y="36" width="30" height="30" rx="3"/><rect x="252" y="36" width="30" height="30" rx="3"/><rect x="288" y="36" width="30" height="30" rx="3"/><rect x="324" y="36" width="30" height="30" rx="3"/><rect x="360" y="36" width="30" height="30" rx="3"/><rect x="396" y="36" width="30" height="30" rx="3"/>
+<rect x="180" y="72" width="30" height="30" rx="3"/><rect x="216" y="72" width="30" height="30" rx="3"/><rect x="252" y="72" width="30" height="30" rx="3"/><rect x="288" y="72" width="30" height="30" rx="3"/><rect x="324" y="72" width="30" height="30" rx="3"/><rect x="360" y="72" width="30" height="30" rx="3"/><rect x="396" y="72" width="30" height="30" rx="3"/>
+<rect x="180" y="108" width="30" height="30" rx="3"/><rect x="216" y="108" width="30" height="30" rx="3"/><rect x="252" y="108" width="30" height="30" rx="3"/><rect x="288" y="108" width="30" height="30" rx="3"/><rect x="324" y="108" width="30" height="30" rx="3"/><rect x="360" y="108" width="30" height="30" rx="3"/><rect x="396" y="108" width="30" height="30" rx="3"/>
+<rect x="180" y="144" width="30" height="30" rx="3"/><rect x="216" y="144" width="30" height="30" rx="3"/><rect x="252" y="144" width="30" height="30" rx="3"/><rect x="288" y="144" width="30" height="30" rx="3"/><rect x="324" y="144" width="30" height="30" rx="3"/><rect x="360" y="144" width="30" height="30" rx="3"/><rect x="396" y="144" width="30" height="30" rx="3"/>
+</g>
+</g>
+<g font-size="12" fill="#0C2036" transform="translate(500,40)">
+<rect width="12" height="12" rx="2" fill="#2E8BD8"/><text x="20" y="11">verified, paid</text>
+<rect y="24" width="12" height="12" rx="2" fill="#E2336B"/><text x="20" y="35">failed, not paid</text>
+<rect y="48" width="12" height="12" rx="2" fill="#E4EAEE"/><text x="20" y="59">no miner yet</text>
+<rect y="72" width="12" height="12" rx="2" fill="#8DC1EC"/><text x="20" y="83">current epoch</text>
+<rect y="96" width="12" height="12" rx="2" fill="#D5E8F7"/><text x="20" y="107">scheduled</text>
+</g>
+</svg>
+<figcaption>Figure 1. A bounty is a grid of cells: one row per copy ("slot"), one column per epoch. Each cell is paid once, and only if that copy passed that epoch.</figcaption>
+</figure>
+
+**Actors.**
+
+| Actor | Role |
+|---|---|
+| Sponsor | Locks stablecoin for a model: a number of copies *R*, epochs *M* and an epoch length. Anyone can top up later. |
+| Curator | Confirms that the model's license allows redistribution and that the torrent matches the registration. |
+| Miner | Stakes to take a slot, seeds the model, and is paid per passing epoch. |
+| Verifier | Stakes once to join the verifier set; when drawn onto a committee, probes miners and votes. |
+| Relayer | Optional. Submits users' signed calls so their addresses need no gas and send no transaction. |
+| Anyone | Can call `settle` once an epoch's reveal window has closed. |
+
+**The grid.** A bounty with budget *B* defines *R × M* cells, each worth *r = B / (R·M)*. A cell is paid at most once, only if its slot passes that epoch. Unpaid cells, whether because a slot was empty, failed or voided, return to the sponsor when the bounty ends.
+
+## 4. Bounty lifecycle
+
+A bounty moves through four states.
+
+1. **Pending.** Created with funds locked; the sponsor may cancel and withdraw in full.
+2. **Active.** After the curator approves, epochs start on a fixed schedule. Miners join free slots by staking *2r*. A miner who joins during epoch *e* is counted from epoch *e+1*, so nobody is paid for a partial epoch they could not have been checked on.
+3. **Ended.** When all *M* epochs have settled, the remaining balance is withdrawable by the sponsor.
+4. **Cancelled.** Only possible while pending.
+
+**Top-ups.** Additional funds are spread over the remaining epochs, raising *r* for the cells that have not been settled. This gives the system a price signal: a model whose slots stay empty can be made more attractive by anyone, without a new bounty.
+
+**Leaving.** A miner may request to leave; the slot is vacated at the next settlement and the stake returned if it is not owed to the bounty.
+
+## 5. Verification
+
+<figure class="fig">
+<svg viewBox="0 0 640 120" role="img" aria-label="One epoch: probing, then commit window, then reveal window, then settlement">
+<g font-size="12">
+<rect x="0" y="40" width="360" height="22" rx="4" fill="#CFE6F8"/><text x="10" y="56" fill="#0C2036">probing: the committee checks every slot, several times</text>
+<rect x="364" y="40" width="120" height="22" rx="4" fill="#F6D88B"/><text x="374" y="56" fill="#0C2036">commit (hash)</text>
+<rect x="488" y="40" width="120" height="22" rx="4" fill="#F4B7C9"/><text x="498" y="56" fill="#0C2036">reveal (vote)</text>
+<line x1="612" y1="30" x2="612" y2="72" stroke="#0C2036" stroke-width="2"/><text x="590" y="90" fill="#0C2036">settle</text>
+<text x="0" y="22" fill="#5A6B7C">committee of 5 drawn at the previous settlement</text>
+<text x="0" y="110" fill="#5A6B7C">epoch length: 1 hour to 31 days · commit and reveal: 12 hours each</text>
+</g>
+</svg>
+<figcaption>Figure 2. One epoch. Probing runs through the epoch; votes are committed, then revealed, then anyone settles.</figcaption>
+</figure>
+
+### 5.1 Committee selection
+
+At each settlement the contract draws the next epoch's committee of *k = 5* verifiers, without replacement, from the set of registered verifiers, using the seed
+
+`seed = keccak256(blockhash(n − 1), prevrandao, bountyId, epoch)`.
+
+Each verifier has posted the same fixed stake, so the draw is uniform over verifiers rather than stake-weighted. A fresh committee per bounty per epoch means no verifier can plan to check a given miner, and no miner can plan for a given verifier.
+
+### 5.2 The probe
+
+A probe is an ordinary BitTorrent v2 peer connection. For each slot the verifier:
+
+1. Opens a connection and records the TCP connect time as a round-trip estimate.
+2. Requests **64 blocks of 16 KiB** at uniformly random positions across the whole file set, each with a Merkle proof, and checks every block against the torrent's own piece layers. A miner holding a fraction *h* of the data passes all 64 with probability *h⁶⁴*: holding 95% passes about 3.7% of single probes, holding 90% passes 0.1%. Probes repeat during the epoch.
+3. Reads **8 further random blocks sequentially** and computes, for each, the time beyond the round trip and the transfer time at the throughput floor. If the median excess exceeds **150 ms**, the copy looks like it is being fetched on demand from elsewhere (§7).
+4. Fails a miner that cannot sustain **2 MB/s**.
+
+Version-1 torrents are supported with whole pieces checked against their SHA-1 hashes, but they cannot use storage proofs.
+
+### 5.3 Commit–reveal voting
+
+During the commit window each committee member publishes `commit = keccak256(bountyId, epoch, passMask, reportHash, salt, verifier)`, where *passMask* has one bit per slot and *reportHash* commits to the full probe report. In the reveal window the member opens it. Because commitments are bound to the verifier's address, no member can copy another's vote. A member who commits but does not reveal loses **10%** of their stake.
+
+### 5.4 Verdict and settlement
+
+Let *v* be the number of reveals. If *v < 3* the epoch is **void**: nobody is paid or penalised, and the cells' value stays in the bounty. Otherwise a slot passes if its passing votes reach two thirds of the reveals (`passes × 10,000 ≥ v × 6,667`): 3 of 3, 3 of 4 or 4 of 5. Settlement pays each passing slot *r* minus the protocol fee, records a strike against each failing slot, applies evictions and slashing (§6), and draws the next committee.
+
+## 6. Storage proofs and the honest-miner guarantee
+
+A committee vote alone would let a colluding committee fail an honest miner. Seedstake gives v2 miners a way out that does not depend on any verifier.
+
+Each epoch the contract derives **two random block indices per slot** from the epoch's committee seed: `index_j = keccak256(seed, slot, j) mod totalBlocks`. The miner submits those blocks with their Merkle paths up to the bounty's content commitment, and the contract recomputes the root with the SHA-256 precompile. The cost is two 16 KiB blocks of calldata and a few dozen hashes per slot per epoch.
+
+Failures are then counted in two kinds:
+
+- **Hard strike:** failed by the committee *and* no valid storage proof. Two hard strikes slash the stake into the bounty.
+- **Soft strike:** failed by the committee *with* a valid storage proof. Three soft strikes evict the miner, and the stake is **returned**.
+
+**Proposition.** A miner who submits a valid storage proof every epoch never loses stake, whatever any committee votes.
+
+*Argument.* Slashing occurs only on hard strikes; a hard strike requires the absence of a valid proof for that epoch, and the contract checks proofs itself. ∎
+
+What a dishonest committee can still do is withhold payment and, after three epochs, evict. §11 quantifies how often that can happen.
+
+## 7. Resistance to outsourcing
+
+The cheapest way to cheat a probe is to hold nothing and, when a request arrives, fetch the block from the public swarm or an HTTP mirror. Random Merkle-proven blocks do not stop this by themselves; timing does most of the work.
+
+An honest miner answers from local disk: time to first byte is one round trip plus a disk read. An outsourcing miner must add a second network fetch, typically a full round trip to another host plus connection or request overhead. By subtracting the measured round trip and transfer time, the verifier isolates that added delay and compares it with a 150 ms threshold.
+
+This is a cost argument, not a proof. A cheater with a very fast, nearby source could stay under the threshold, but would then be paying for storage and bandwidth close by, which is most of the cost of holding the data. We also note that probing through a mixnet would destroy this signal, which is why probes go direct by default (§9.3).
+
+## 8. Per-file bounties
+
+A model is often published in several torrents: the original repository, mirrors, quantised repacks. A bounty can name a single file, such as one shard, instead of a whole torrent. The contract stores that file's v2 root, and each miner names the torrent they actually seed. Because a v2 file root is independent of the torrent it appears in, one bounty covers every torrent containing the file, and probes and storage proofs work unchanged.
+
+## 9. Privacy
+
+### 9.1 Threat model
+
+We consider the following observers, all of whom we assume may cooperate:
+
+- anyone reading the chain, now or in the future, including with a quantum computer;
+- RPC providers, tracker operators, DHT crawlers and the host serving the website;
+- a network adversary watching the user's connection;
+- verifiers, who are honest-but-curious by default and may be sybils;
+- the relayer.
+
+The asset to protect is the link between a **network address** and **what that address does with a model**: seeds it, downloads it or asks it something; and, secondarily, the link between an address and a **wallet**.
+
+A key observation: keeping addresses off the chain is not enough. Network metadata gives people away on its own. An address that polls bounty #3 every few minutes tells its RPC provider that it serves model #3; fetching a `.torrent` tells the host which model is wanted; a tracker announce binds an address to an infohash. Seedstake therefore treats the **control plane** (chain reads and writes, metadata fetches, announces, token purchases, prompts) as the thing to route through the mixnet, and keeps the **data plane** (hundreds of gigabytes of model data between a miner and its committee) as a declared, explained exception.
+
+### 9.2 Sealed endpoints
+
+In a sealed slot the contract stores only
+
+`endpointCommit = keccak256(abi.encode(endpoint, salt))`.
+
+Each epoch the miner calls `sealEndpoint` with one ciphertext per committee member. Each ciphertext is produced as:
+
+1. `(ct, ss) = ML-KEM-768.Encaps(pk_verifier)`
+2. `key = HKDF-SHA256(ss, info = chainId ‖ hub ‖ bountyId ‖ slot ‖ epoch ‖ verifier)`
+3. `blob = ct ‖ AES-256-GCM(key, endpoint ‖ salt)`
+
+Binding the key to the chain, contract, bounty, slot, epoch and recipient prevents a blob from being replayed into another context. Verifiers register their ML-KEM public key once; the contract stores its hash and emits the key in an event.
+
+A verifier decrypts its blob and recomputes the commitment. If it does not match, the slot fails with reason `endpoint_mismatch`. A miner therefore cannot show different verifiers different addresses, and cannot later claim a different one. Verifiers' public reports name sealed slots only as `sealed:<commitment>`. A sealed miner announces to no DHT and no tracker.
+
+We use a post-quantum KEM because the blobs are public forever. An adversary who records them today and obtains a quantum computer later still cannot read them.
+
+### 9.3 Network routing through Nym
+
+All of the node software's outbound traffic can be forced through a local Nym SOCKS5 client: chain reads and transactions, `.torrent` downloads and HTTP tracker announces. UDP trackers, which SOCKS5h cannot carry, are skipped. Routing is **fail-closed**: if the Nym client is down, requests fail rather than fall back to a direct connection. Every command can write a ledger of each outbound connection and its route, so the claim can be checked.
+
+In the browser, a Nym switch routes chain reads through `mixFetch`.
+
+The one deliberate exception is the probe itself, which goes direct by default because a mixnet's added latency would erase the timing signal of §7. A probe exposes the miner's address only to that epoch's five verifiers, who already hold it. `--probe-via-nym` routes probes too, at the cost of the timing test.
+
+### 9.4 Gasless private transactions
+
+A transaction from a user's own address reveals that address's activity to the RPC and pins it to the user's network location. With Nym on, the web app never sends one:
+
+1. The wallet signs an EIP-712 `ForwardRequest` locally, without network access. Approvals are EIP-2612 permits signed the same way.
+2. The signed request travels through `mixFetch` to a relayer.
+3. The relayer checks the target, function allowlist, value, gas limit, deadline and signature, simulates the call, and submits it through the ERC-2771 forwarder, paying the gas.
+4. The hub recovers the original signer as `_msgSender()`.
+
+The relayer can refuse or delay a request but cannot alter or forge one. The user's address needs no native token at all.
+
+### 9.5 What each party learns
+
+| Observer | Learns | Does not learn |
+|---|---|---|
+| Chain readers | Wallets, stakes, payouts, commitments, ciphertexts | Any sealed miner's address |
+| RPC, trackers, site host (Nym on) | Requests from a Nym exit | Who sent them |
+| Relayer | Which wallet acted | The user's IP address |
+| A committee member | Sealed addresses for that epoch's bounty | Addresses from other epochs or bounties |
+| Quantum adversary, later | Everything chain readers learn | Sealed addresses |
+
+### 9.6 Private download
+
+`seedstake get` fetches a bounty's `.torrent` through Nym, checks it against the chain, and downloads with libtorrent configured to send every tracker and peer connection through the SOCKS5 client (`proxy_peer_connections`), with DHT, local peer discovery, UPnP, NAT-PMP and uTP disabled, incoming connections refused and `anonymous_mode` on. UDP trackers are dropped because the SOCKS5 path carries TCP only. Without a proxy the command refuses to run, and with a dead proxy nothing downloads. Seeders, trackers and the torrent host see a Nym exit. Large models are slow over five hops; running inside NymVPN's fast mode trades some anonymity for speed.
+
+### 9.7 Private inference
+
+Nodes that hold a model can serve it through an API. They stake in an `InferenceRegistry`, publish an ML-KEM-768 key and an endpoint, and optionally an attestation hash.
+
+**Anonymous payment.** A user deposits stablecoin into a `CreditVault` (through the relayer, without gas), then obtains bearer tokens with Chaum RSA blind signatures: the client picks a random serial *s*, computes *m = FDH(s, key, domain, chain)*, sends *m·rᵉ mod n* and unblinds the signature. Each request carries one token; the node checks *σᵉ ≡ m (mod n)*, refuses serials it has seen, and later redeems tokens in batches. The vault verifies each signature with the modexp precompile, records the serial as spent and pays the node, never more than total deposits. Blinding is perfectly hiding, so the issuer cannot link a redeemed token to the deposit that bought it, even with unbounded computation. A quantum adversary could forge tokens under an old key, which short-lived keys limit, but could not break the unlinkability of tokens already issued.
+
+**Sealed requests.** The prompt, the token and a one-time reply key are sealed to the chosen node with ML-KEM-768, HKDF-SHA256 and AES-256-GCM, bound to the node's address; the answer returns under the one-time key. Requests travel through Nym, carry no account, and go to a node chosen at random, so a node sees unlinkable one-off requests.
+
+**Limit.** The answering node sees the prompt it answers. Hiding it from the node requires confidential-computing hardware with remote attestation; clients can already restrict themselves to nodes with an attestation hash (`--require-tee`), but verifying attestation reports is future work.
+
+## 10. Economics
+
+### 10.1 Parameters
+
+| Parameter | Default |
+|---|---|
+| Protocol fee | 10% of each payout |
+| Verifier share of the fee | 50%, split among the members who revealed |
+| Miner stake | 2 × *r* |
+| Committee size *k* | 5 |
+| Minimum reveals | 3 |
+| Pass threshold | 2/3 of reveals (3 of 3, 3 of 4, 4 of 5) |
+| Missed reveal | 10% of verifier stake |
+| Hard strikes to slash / soft strikes to evict | 2 / 3 |
+| Storage-proof blocks per slot per epoch | 2 |
+| Commit and reveal windows | 12 hours each |
+| Epoch length | 1 hour to 31 days |
+| Verifier stake / unbonding | 1,000 USDT / 35 days |
+
+### 10.2 Worked example
+
+A DAO posts *B* = 10,000 USDT for *R* = 5 copies over *M* = 12 monthly epochs. Each cell is worth *r* = 166.67 USDT. A passing miner receives 150.00 per epoch; 8.33 goes to the revealing verifiers and 8.33 to the treasury. A miner stakes 333.33. If every cell passes, miners earn 9,000, verifiers 500 and the treasury 500. If one slot stays empty for two epochs, 333.33 returns to the DAO.
+
+### 10.3 Incentives
+
+- **Miners** are paid only for copies that pass, and lose stake only for repeated failures they cannot explain with a storage proof.
+- **Verifiers** are paid only when they reveal, cannot copy each other's votes, and are penalised for committing without revealing.
+- **Sponsors** pay only for verified cells and recover the rest.
+- **Neglect raises the price.** Top-ups increase *r* on remaining cells, which draws miners to unseeded models.
+
+## 11. Security analysis
+
+### 11.1 Collusion within a committee
+
+Let a fraction *f* of registered verifiers collude. With *k* = 5 and all members revealing, the number of colluders on a committee is approximately binomial *X ~ Bin(5, f)*.
+
+- **False pass** of a miner who does not hold the data needs at least 4 passing votes, so *X ≥ 4*.
+- **False fail** of an honest miner needs only 2 failing votes, so *X ≥ 2*.
+
+| Colluding fraction *f* | P(false pass) | P(false fail) |
+|---|---|---|
+| 10% | 0.05% | 8.2% |
+| 20% | 0.67% | 26.3% |
+| 33% | 4.5% | 53.9% |
+| 50% | 18.8% | 81.3% |
+
+The threshold is deliberately asymmetric: paying for missing data is hard to force, while failing honest data is easy to force. §6 is what makes the second case tolerable. A false fail against a miner with storage proofs costs only that epoch's payment, never the stake. Colluders who instead withhold reveals to void epochs lose 10% of their stake each time.
+
+### 11.2 Sybil verifiers and address exposure
+
+This is the most important open problem. Anyone can register as a verifier by staking, and each committee member can read that epoch's sealed address. If a fraction *f* of verifiers belong to one adversary, the probability that at least one of them sits on a given committee is *1 − (1 − f)⁵*: 41% per epoch at *f* = 10%, 67% at 20%. Over a year of monthly epochs, exposure of a given sealed address is close to certain even at *f* = 10%.
+
+Sealed endpoints therefore protect miners from the public, from chain archives and from future quantum adversaries, but **not** from a well-funded adversary who registers many verifiers. The planned fix is to let miners be reachable only through a Nym address, so verifiers can probe them without ever learning an IP (§14).
+
+### 11.3 Randomness
+
+The committee seed uses the previous block hash and `prevrandao`. A block producer can bias it by choosing whether to publish a block, which is a limited but real influence on committee composition. A VRF or the chain's native randomness service is on the roadmap.
+
+### 11.4 Administrative trust
+
+The deployment has an admin role that can pause the hub, change parameters, set the treasury and withdraw protocol fees, and a curator role that approves bounties. These are trusted roles in the current version. Pausing does not let the admin take bounty or stake funds, and an accounting invariant (the token balance equals the sum of all bounty balances, stakes, claimable amounts and fees) is fuzz-tested.
+
+### 11.5 The relayer
+
+A relayer sees which wallet acts and when, and could censor. It cannot forge or modify requests, because the forwarder verifies EIP-712 signatures and nonces and the hub checks deadlines. Anyone can run a relayer, and users can always fall back to sending transactions themselves.
+
+## 12. Implementation
+
+The reference implementation is open source.
+
+- **Contracts:** Solidity 0.8.24 with OpenZeppelin 5.0.2 (AccessControl, Pausable, ReentrancyGuard, ERC2771Context, ERC2771Forwarder). The hub is about 810 lines.
+- **Node software:** about 3,000 lines of Python: miner (seeding through libtorrent, sealing, storage proofs), verifier (probes, ML-KEM, commit–reveal), relayer, deployment tools and the availability index.
+- **Web app:** a static site with no build step. It computes torrent infohashes and content commitments in the browser, signs relayed calls, and is fully bilingual.
+- **Tests:** 46 contract tests including invariant fuzzing (about 95% line coverage) and 64 Python tests covering end-to-end bounties on a local chain, real BitTorrent seeding and probing, the privacy layer and browser flows.
+
+Automated tests use a local SOCKS5 proxy and a `mixFetch` stand-in for Nym. Evidence from the live mixnet is produced separately with `tools/nym_evidence.py`.
+
+## 13. Related work
+
+**Filecoin** proves storage of sealed replicas with Proof-of-Replication and Proof-of-Spacetime, and makes retrieval a separate market. Seedstake does not change how data is stored; it pays for copies already being served over BitTorrent, the format the models are downloaded in.
+
+**Arweave** sells permanent storage for a one-time fee backed by an endowment. It suits small, permanent records; it does not provide BitTorrent swarms for hundred-gigabyte models, nor seeder privacy.
+
+**Paid storage networks** such as Storj and Sia pay hosts for encrypted, erasure-coded storage behind their own clients.
+
+**Token-incentivised BitTorrent** systems pay for bandwidth within their own clients and networks; they do not verify full copies of a specific file set or hide seeders.
+
+**Mirrors and hosts** such as model hubs remain the main distribution channel; Seedstake is designed to sit alongside them as a backstop.
+
+## 14. Limitations and future work
+
+- **Sybil verifiers can collect addresses** (§11.2). Planned: Nym-only miner endpoints, verifier reputation, and higher stakes for verifiers who see sealed slots.
+- **Committee randomness** can be biased by block producers (§11.3). Planned: VRF-based draws.
+- **Admin and curator roles are trusted** (§11.4). Planned: timelocks, then governance.
+- **ML-KEM implementation.** The current Python implementation passes the NIST test vectors but is not hardened against side channels. Wallet signatures remain classical ECDSA.
+- **Live-mixnet evaluation.** The design has been tested end to end against stand-ins; measurements on the live Nym network are the next step.
+- **Inference nodes see prompts.** Until attested confidential computing is supported, a node sees each prompt it answers, though not who sent it.
+- **The token issuer is trusted for issuance limits.** It cannot redeem or link tokens, but it decides how many tokens a deposit buys. Planned: several issuers with threshold signing.
+- **No external audit yet.** The contracts must not hold real funds until audited.
+
+## 15. Conclusion
+
+Paying people to keep open models available is easy to propose and hard to make safe. Seedstake pays only for copies that a random committee can verify block by block, protects honest miners with on-chain storage proofs, and keeps miners' addresses off the chain and their traffic inside a mixnet. The remaining gaps, chiefly sybil verifiers, are stated with numbers above, and the roadmap addresses them before any mainnet deployment.
+
+## References
+
+1. A. Norberg. *BEP 52: The BitTorrent Protocol Specification v2.* BitTorrent.org, 2017.
+2. NIST. *FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard.* 2024.
+3. H. Krawczyk, P. Eronen. *RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF).* IETF, 2010.
+4. M. Dworkin. *NIST SP 800-38D: Galois/Counter Mode (GCM) and GMAC.* 2007.
+5. C. Diaz, H. Halpin, A. Kiayias. *The Nym Network.* 2021.
+6. A. M. Piotrowska, J. Hayes, T. Elahi, S. Meiser, G. Danezis. *The Loopix Anonymity System.* USENIX Security, 2017.
+7. G. Danezis, I. Goldberg. *Sphinx: A Compact and Provably Secure Mix Format.* IEEE S&P, 2009.
+8. R. Bloemen, L. Logvinov, J. Evans. *EIP-712: Typed structured data hashing and signing.* 2017.
+9. M. Lundfall. *EIP-2612: Permit extension for EIP-20 signed approvals.* 2020.
+10. R. Bulgakov et al. *ERC-2771: Secure protocol for native meta transactions.* 2020.
+11. Protocol Labs. *Filecoin: A Decentralized Storage Network.* 2017.
+12. S. Williams et al. *Arweave: A Protocol for Economically Sustainable Information Permanence.* 2019.
+
+---
+source: roadmap/index.en.md
+---
+
+# Roadmap
+
+## Built <span class="chip done">Done</span>
+
+The prototype runs end to end on a local chain and is covered by 110 automated tests.
+
+- **Bounty contracts.** Per-copy, per-epoch payments; top-ups; refunds of unpaid cells; curation of licences.
+- **Verification.** An open verifier set; random five-member committees per bounty and epoch; commit–reveal voting; BitTorrent v2 probes with 64 Merkle-proven random blocks and a timing test against relays.
+- **Storage proofs.** On-chain SHA-256 Merkle checks that keep an honest miner's stake safe from a dishonest committee.
+- **Per-file bounties.** One bounty covers every torrent that contains a given file.
+- **Sealed endpoints.** Miner addresses committed on chain and sealed each epoch to the committee with ML-KEM-768.
+- **Nym everywhere.** Miner, verifier and web-app traffic through the Nym mixnet, fail-closed, with a connection ledger and an evidence tool.
+- **Gasless private transactions.** Offline EIP-712 signing, relaying through `mixFetch`, an ERC-2771 forwarder and EIP-2612 permits.
+- **Product.** Bilingual web app, documentation site, whitepaper, network page, deployment tooling.
+
+## Testnet <span class="chip now">Now</span>
+
+- Deploy to BNB Smart Chain testnet and publish the addresses on the [network page](../network/).
+- Run the live-mixnet evidence report (`tools/nym_evidence.py`) against the real Nym network and publish the results.
+- Public demo bounties for a few well-known open models, with invited miners and verifiers.
+- Submission to the BNB Chain Privacy Hackathon (Nym track).
+
+## Hardening before mainnet <span class="chip next">Next</span>
+
+These items close the gaps listed in the [whitepaper](../whitepaper/#s14). Mainnet does not happen without them.
+
+- **Nym-only miner endpoints.** Let miners be reachable only through a Nym address, so verifiers can probe without ever learning an IP. This is the fix for sybil verifiers collecting addresses.
+- **Unbiasable committees.** Replace the block-hash seed with a VRF or the chain's native randomness.
+- **Timelocked administration.** Put parameter changes, pausing and treasury moves behind a multisig and a timelock.
+- **Hardened cryptography.** Move ML-KEM to a reviewed, constant-time implementation.
+- **External audit** of the contracts and the sealing code, with the report published on the [security page](../security/).
+- **Bug bounty**, with amounts published before any real funds are accepted.
+
+## Mainnet beta <span class="chip later">Later</span>
+
+- Capped bounty sizes and a small curator multisig.
+- A public API for the availability index, so anyone can check how many independent copies of a model exist.
+- More relayers, run by different operators.
+
+## Open network <span class="chip later">Later</span>
+
+- Parameters and curation handed to governance.
+- Miner reputation that carries across bounties.
+- Other EVM chains where sponsors already hold stablecoins.
+
+---
+source: security/index.en.md
+---
+
+# Security
+
+<div class="callout" markdown="1">
+**Status: testnet only, unaudited.** Everything on this page describes a prototype. The design's known weaknesses are listed below and in the [whitepaper](../whitepaper/#s11), with numbers.
+</div>
+
+## At a glance
+
+| | |
+|---|---|
+| External audit | <span class="chip warn">Not yet</span> Required before mainnet |
+| Automated tests | <span class="chip done">110 passing</span> 46 contract, 64 Python |
+| Contract line coverage | About 95% |
+| Invariant fuzzing | Token balance always equals tracked liabilities |
+| Static analysis | Slither 0.11, 102 detectors, findings triaged below |
+| Bug bounty | <span class="chip next">Planned</span> Published before real funds |
+
+## Tests
+
+**Contracts (Foundry, 46 tests in 6 suites).** The main suite covers the bounty lifecycle, committees, commit–reveal, settlement, strikes, slashing, storage proofs, top-ups and refunds. Separate suites cover per-file bounties, sealed endpoints and relayed calls (signer attribution, tampered, expired and replayed requests). An invariant test drives random sequences of user actions and checks after each step that the hub's token balance equals the sum of bounty balances, miner stakes, verifier stakes, claimable amounts and accrued fees.
+
+**Node software (pytest, 64 tests).** Unit tests for the probe and the BitTorrent v2 Merkle code against libtorrent-made torrents; real seeding and probing over loopback; end-to-end bounties on a local chain with five verifiers; the privacy layer (ML-KEM sealing, fail-closed routing, nothing leaking into reports); the relayer; and browser tests of the web app in both languages.
+
+## Static analysis
+
+[Slither](https://github.com/crytic/slither) was run on `SeedstakeHub.sol` with OpenZeppelin excluded. Every finding was reviewed:
+
+| Detector | Count | Assessment |
+|---|---|---|
+| `weak-prng` (High) | 2 | **Known limitation.** Committee draws and storage challenges derive from `blockhash` and `prevrandao`, which a block producer can bias. Documented in the whitepaper (§11.3); a VRF is on the roadmap. |
+| `divide-before-multiply` (Medium) | 2 | Accepted. Rounding of 18-decimal amounts loses at most a few wei per operation, and the dust is accounted for: it stays in the bounty or goes to the treasury. |
+| `uninitialized-local` (Medium) | 3 | False positive. The masks and pool start at zero by design. |
+| `timestamp` (Low) | 6 | Accepted. Windows last hours to days; seconds of drift do not matter. |
+| `costly-loop` (Informational) | 9 | Accepted. Loops are bounded by hard caps: at most 16 copies and 32 committee members (5 by default). |
+| `dead-code` (Informational) | 1 | False positive. `_msgData` is a required override for ERC-2771. |
+| `cyclomatic-complexity` (Informational) | 2 | Noted. `settle` is the most complex function and the most heavily tested. |
+
+The full report is in the repository at `docs/audits/slither.md`.
+
+## Trusted roles
+
+| Role | Can | Cannot |
+|---|---|---|
+| Admin | Pause and unpause; change parameters within hard limits; set the treasury; withdraw accrued protocol fees | Move bounty balances, stakes or claimable funds |
+| Curator | Approve or reject pending bounties | Touch funds |
+| Relayer (off chain) | Refuse or delay requests | Change or forge a signed request |
+
+The plan is to put the admin role behind a multisig and a timelock before mainnet.
+
+## Known limits
+
+The [privacy documentation](../docs/#/privacy) and the [whitepaper](../whitepaper/#s14) list these in full. The most important:
+
+- Sybil verifiers can collect sealed miner addresses over time.
+- Committee randomness can be biased by block producers.
+- The ML-KEM implementation is not hardened against side channels.
+- Tests use stand-ins for the live Nym network.
+
+## Report a vulnerability {#disclosure}
+
+Please report security problems privately, not in public issues.
+
+- Use the repository's private vulnerability reporting ("Report a vulnerability" on the Security tab).
+- Include the affected component (contracts, node software, relayer, web app), the steps to reproduce, and the impact you expect.
+- We will confirm receipt, keep you informed while we fix the issue, and credit you when it is disclosed, unless you prefer not to be named.
+
+**In scope:** the contracts in `contracts/src`, the sealing and routing code in `py/seedstake`, the relayer, and the web app. **Out of scope:** third-party services (Nym, RPC providers, wallets), and denial of service by spending gas.
+
+## Bug bounty
+
+A paid bug bounty will start before any real funds are accepted. Its scope and amounts will be published here first.
+
+## Audit reports
+
+None yet. Reports will be listed here with their date, scope and commit.
+
+---
+source: docs/en/introduction.md
+---
+
+# What is Seedstake
+
+Seedstake pays stablecoin bounties to people who keep seeding open-weight AI models over BitTorrent. Every epoch a randomly drawn committee checks that each copy is really there, and only copies that pass get paid. Its privacy layer keeps the list of who seeds which model off the public record.
+
+## Why it exists
+
+- **Open weights live in a few places.** When a model is taken down from a platform, the copies people seed over BitTorrent are what remain.
+- **Volunteers seed what is popular.** Large or unfashionable models lose their seeders first, and nothing pays to keep them.
+- **Paying seeders creates a new risk.** A public record of who seeds which model, from which IP, becomes a target list on the day a model is taken down.
+
+Seedstake fixes the first two with bounties that pay only for verified copies, and the third with sealed seeders and the Nym mixnet.
+
+## Who does what
+
+| Role | What they do | What they get |
+|---|---|---|
+| Sponsor | Locks USDT for N copies of a model over M epochs | Copies that are checked every epoch; unspent money comes back |
+| Miner | Stakes, keeps the files seeded, answers checks | USDT for every epoch a copy passes |
+| Verifier | Stakes, probes miners when drawn, votes | Half of the protocol fee, shared among those who reveal on time |
+| Everyone | Reads the availability index | A public count of independent copies per model |
+
+## What makes it different
+
+- **Pays for proof, not promises.** Each probe asks for 64 random 16 KiB blocks and checks each against the torrent's own Merkle tree. A timing test catches miners who fetch data on demand.
+- **Native BitTorrent v2.** Miners use ordinary torrents. A per-file bounty covers one file wherever it appears, so every mirror of a shard can serve one bounty.
+- **Miners can prove storage on chain.** A storage proof checked by the contract protects an honest miner from a dishonest committee.
+- **Sealed seeders.** A miner's address never goes on chain. It is encrypted each epoch with ML-KEM-768, a post-quantum algorithm, to that epoch's five verifiers only.
+- **Every request through Nym.** Miners, verifiers and the web app can send all their traffic through the Nym mixnet, transactions included.
+
+## Status
+
+Seedstake is a working prototype built for the BNB Chain Privacy Hackathon (Nym track). Contracts, verifier, miner tools, relayer and web app are complete, with 110 automated tests. The contracts are unaudited: use them on a testnet only.
+
+Next: [Quick start](#/quickstart) · [How it works](#/how-it-works) · [Privacy](#/privacy)
+
+---
+source: docs/en/quickstart.md
+---
+
+# Quick start
+
+Pick the path that fits you.
+
+## Try it locally in 5 minutes
+
+You need Python 3.11+, [Foundry](https://book.getfoundry.sh/) (for `anvil`) and a browser.
+
+```bash
+pip install -r py/requirements.txt
+anvil --port 8545 &
+python tools/demo_chain.py --rpc http://127.0.0.1:8545 --site /tmp/seedstake-demo
+cd /tmp/seedstake-demo && python3 -m http.server 8080
+```
+
+Open `http://127.0.0.1:8080/app.html`. The demo chain has six model bounties, sealed and public slots, five verifiers and four settled epochs. Connect any EVM wallet pointed at `http://127.0.0.1:8545` (chain ID 31337), or just browse.
+
+## Use the app on testnet
+
+1. Add BNB Smart Chain Testnet (chain ID 97) to your wallet.
+2. Get test BNB from the [BNB Chain faucet](https://testnet.bnbchain.org/faucet-smart).
+3. Open the app and press **Test USDT** for test stablecoins.
+4. Browse bounties, post one, or take a slot.
+
+The testnet deployment is pending; its addresses will be listed in [Contracts](#/contracts).
+
+## Run a miner or a verifier
+
+- Miners: [Miner guide](#/miners), from picking a job to claiming payouts.
+- Verifiers: [Verifier guide](#/verifiers), from staking to running the daemon.
+
+To keep your network address private, start a Nym SOCKS5 client first and add `--nym socks5h://127.0.0.1:1080` to every command. See [Privacy](#/privacy).
+
+## Deploy your own
+
+```bash
+python deploy/deploy.py --rpc <RPC> --key-file admin.key --profile testnet --relayer <relayer URL>
+```
+
+This deploys the stablecoin (testnet only), the forwarder and the hub, sets testnet parameters, grants the curator role and writes `web/config.json`. `deploy/docker-compose.yml` then runs three verifiers, the relayer, the availability index and the website. Full steps: `deploy/README.md`.
+
+---
+source: docs/en/sponsors.md
+---
+
+# For sponsors
+
+You want a model to stay downloadable. You lock USDT, and miners are paid only for copies that pass each epoch's checks.
+
+## What to decide
+
+| Setting | Meaning | Tip |
+|---|---|---|
+| Torrent | The model's `.torrent` file | Prefer a v2 or hybrid torrent: block-level checks and storage proofs |
+| Scope | The whole torrent, or one file in it | One file lets every mirror of a shard count |
+| Copies | Number of slots, 1–16 | 3–5 is a good start for a large model |
+| Epochs and length | How long, in how many paid periods | Testnet epochs are 1 hour; mainnet defaults to 30 days |
+| Budget | Total USDT | Split evenly across every copy and epoch |
+| Torrent URL | Where verifiers download the `.torrent` | Must stay reachable |
+
+## Where the money goes
+
+Each cell of the grid (one copy for one epoch) is worth `budget ÷ (copies × epochs)`.
+
+- A cell that passes pays the miner, minus a 10% protocol fee. Half of that fee goes to the verifiers who revealed on time.
+- A cell that fails or has no miner pays nobody. Its share stays in the bounty and comes back to you at the end.
+- Stakes slashed from cheating miners are added to the bounty.
+
+## Post a bounty
+
+**In the app:** open **Post**, drop the `.torrent` (it is read only in your browser), choose the scope, copies, epochs and budget, then approve and post. With Nym on, you only sign; the relayer sends it.
+
+**From the command line:**
+
+```bash
+python -m seedstake --key-file sponsor.key sponsor create model.torrent \
+  --meta-uri https://example.org/model.torrent --replicas 5 --epochs 12 --budget 10000
+# one file only
+python -m seedstake --key-file sponsor.key sponsor create model.torrent \
+  --file model-00001-of-00004.safetensors --meta-uri https://example.org/model.torrent --budget 3000
+```
+
+## After posting
+
+- **Pending:** a curator checks that the license allows redistribution. You can withdraw the bounty in full until then.
+- **Active:** watch the replica grid fill in. `sponsor topup <id> <amount>` adds money for the remaining epochs, which raises the price for a model nobody wants to keep.
+- **Ended:** `sponsor withdraw <id>` returns whatever was not paid out.
+
+---
+source: docs/en/miners.md
+---
+
+# For miners
+
+You keep model files seeded and get paid in USDT for every epoch your copy passes.
+
+## What you need
+
+- Disk space for the model and an always-on machine.
+- A TCP port reachable from the internet, or a way to forward one.
+- Upload speed of at least 2 MB/s, and storage fast enough that random reads add less than 150 ms.
+- USDT for the stake, which is 2× one epoch's reward and refunded when you leave.
+
+## Step by step
+
+```bash
+# 1. find work
+python -m seedstake miner jobs
+
+# 2. get the files and seed them (sealed: no DHT, no trackers, no port mapping)
+python -m seedstake miner seed model.torrent --dir /data/models --sealed
+
+# 3. join: checks you from outside first, then stakes. The endpoint is sealed by default
+python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file miner.key \
+  miner join 3 --endpoint 203.0.113.7:6881
+
+# 4. keep these running
+python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file miner.key miner seal --watch 300
+python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file miner.key miner prove 3 --dir /data/models
+
+# 5. get paid, and leave when you want
+python -m seedstake --key-file miner.key miner claim
+python -m seedstake --key-file miner.key miner leave 3
+```
+
+- **`join`** runs the same check verifiers will run before it stakes anything. `--skip-check` skips it. For a per-file bounty, add `--torrent-uri` with the torrent you actually seed.
+- **The state file.** A sealed join writes your endpoint and a random salt to `~/.seedstake/miner-state.json`, before the transaction is sent. Back it up: without it you can't prove which address your slot committed to.
+- **`seal --watch 300`** encrypts your endpoint to each new committee as it is drawn. A committee member who never receives it has to fail you.
+- **`prove`** submits the epoch's storage proof (v2 bounties). It's optional, but it protects your stake from a dishonest committee.
+
+You can also join from the app. The browser makes the commitment and gives you the same state file to download.
+
+## Rules that fail a slot
+
+- Unreachable, choked, or missing data.
+- A block whose proof doesn't match the torrent.
+- Random reads more than 150 ms slower than the network explains, which looks like a relay.
+- Two slots of one bounty on the same /24 network: the later one fails.
+- A sealed slot with no endpoint posted for this epoch's committee, or one that doesn't match the commitment.
+
+Two failures without a storage proof slash the stake. Three failures with a valid proof evict you and return the stake.
+
+## Earnings
+
+Per epoch you earn `budget ÷ (copies × epochs) × 0.9`. Example: a 10,000 USDT bounty for 5 copies × 12 epochs pays 150 USDT per epoch, and the stake is about 333 USDT. See [Economics](#/economics).
+
+---
+source: docs/en/verifiers.md
+---
+
+# For verifiers
+
+Verifiers check miners when they are drawn onto a committee, and are paid from the protocol fee.
+
+## Join
+
+```bash
+python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file verifier.key verifier register
+python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file verifier.key verifier run
+```
+
+- `register` stakes the verifier deposit: 1,000 USDT by default, 100 on the testnet profile. It also publishes your ML-KEM-768 public key, so miners can seal their endpoints to you. The key pair lives in `~/.seedstake/verifier-kem.json` (`--kem-file`), readable only by you.
+- `run` is the daemon. It finds every bounty you are drawn for, probes each slot several times per epoch, commits and reveals your votes, and calls settle when an epoch is due. It also serves your probe reports on port 8787.
+
+## Earnings and penalties
+
+| | |
+|---|---|
+| Reward | Half of the 10% protocol fee on every paid slot, shared equally among the committee members who revealed |
+| Missed reveal | Lose 10% of your stake for that epoch |
+| Exit | `verifier exit` stops new draws; after the unbonding period (35 days, or about a day on testnet) `verifier withdraw` returns the stake |
+
+Rewards are credited to your claimable balance. Claim them with `miner claim` or the Claim button in the app.
+
+## Useful options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--interval`, `--jitter` | 6 h ± 2 h | Time between probe rounds; lower it for short testnet epochs |
+| `--min-rounds` | 4 | Probes per slot per epoch before voting |
+| `--pass-ratio` | 0.9 | Share of a slot's probes that must pass |
+| `--max-excess-ms` | 150 | Relay threshold for the timing test (`0` records it without failing anyone) |
+| `--probe-via-nym` | off | Probe through Nym too: data still verified, timing test skipped |
+| `--ledger file.json` | off | Record every outbound connection and its route |
+
+## Running it well
+
+Missing a reveal costs stake, so run the daemon on a stable machine with a stable RPC. Several verifiers on one machine is legal but pointless: committees are drawn per verifier, not per machine.
+
+---
+source: docs/en/nym.md
+---
+
+# Running with Nym
+
+Every Seedstake component can send its traffic through the [Nym mixnet](https://nym.com), so RPC providers, torrent hosts and trackers see a Nym exit gateway instead of you. This page sets it up and shows how to check it.
+
+## 1. Start the Nym SOCKS5 client
+
+Download `nym-socks5-client` from the [Nym releases](https://github.com/nymtech/nym/releases), then:
+
+```bash
+# --provider is an exit gateway's client address, copied from the Nym explorer
+./nym-socks5-client init --id seedstake --use-reply-surbs true --provider <exit-gateway-address>
+./nym-socks5-client run --id seedstake        # listens on localhost:1080
+```
+
+## 2. Miners and verifiers
+
+Add `--nym socks5h://127.0.0.1:1080` to every command, or set `SEEDSTAKE_SOCKS`. Add `--ledger file.json` to record every outbound connection and its route.
+
+```bash
+# verifier: the first run creates an ML-KEM key and registers the public key on chain
+python -m seedstake --nym socks5h://127.0.0.1:1080 --ledger verifier-ledger.json \
+  --key-file verifier.key verifier run
+
+# miner: sealed by default; the seeder announces to no DHT and no tracker
+python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file miner.key miner join 3 --endpoint 203.0.113.7:6881
+python -m seedstake miner seed model.torrent --dir /data/models --sealed
+python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file miner.key miner seal --watch 300
+```
+
+With `--nym` on, routing **fails closed**: if the Nym client is down, requests fail instead of going direct. UDP trackers are skipped, because the SOCKS5 tunnel carries TCP only.
+
+## 3. The web app
+
+Click **Nym off** at the top right and turn the switch on. Chain reads then go through Nym's `mixFetch`, which is bundled with the page and loaded only when you turn it on. The panel shows:
+
+- **Connections from this page:** reads through Nym, direct reads, and transactions sent through the relayer or the wallet. After a reload with Nym on, direct reads should be 0.
+- **Exit IP check:** the same IP service asked directly and through Nym. Two different addresses mean the service sees a Nym exit.
+
+If Nym can't be reached, the page stops reading and says so. It never falls back to a direct connection.
+
+## 4. Transactions through a relayer
+
+Deploy with `--relayer https://your-relayer` and run one:
+
+```bash
+python -m seedstake --nym socks5h://127.0.0.1:1080 --key-file relayer.key relay --port 8790
+```
+
+With Nym on, every write in the app (posting, joining, topping up, claiming, registering) becomes an offline EIP-712 signature that travels through Nym to the relayer, which submits it and pays the gas. The relayer forwards only user functions of the hub, can't change what was signed, and can only refuse or delay.
+
+## 5. Evidence for a submission
+
+```bash
+python tools/nym_evidence.py --socks socks5h://127.0.0.1:1080 \
+  --rpc https://bsc-testnet-dataseed.bnbchain.org --hub <hub-address> --out evidence
+```
+
+This writes `evidence/nym-evidence.md` (exit IP direct vs through Nym, RPC calls through Nym with latency, and a fail-closed test) and `nym-ledger.json`. Submit it together with the `--ledger` files from real miner and verifier runs.
+
+## What goes through Nym
+
+| Traffic | Through Nym | Notes |
+|---|---|---|
+| Miner and verifier RPC calls | Yes | Signed locally, sent through Nym |
+| `.torrent` downloads | Yes | |
+| HTTP tracker announces | Yes | UDP trackers are skipped |
+| Web app reads | Yes, with the switch on | `mixFetch` |
+| Web app transactions | Yes, with the switch on and a relayer configured | No transaction or gas from your address |
+| Verifier probes | No, by default | The timing test needs real latency; `--probe-via-nym` routes probes too and skips timing |
+
+See [Privacy](#/privacy) for what this does and does not protect.
+
+---
+source: docs/en/private-api.md
+---
+
+# Private inference
+
+Use open models through an API without anyone being able to tie a prompt to you. What you ask an AI (health, legal questions, company code, trading ideas) is usually more sensitive than which model you downloaded, and a normal API provider sees both who you are and what you asked.
+
+## Four layers
+
+| Layer | Hides | How |
+|---|---|---|
+| Network | Who is asking (your IP) | Every request goes through Nym, fail-closed |
+| Payment | Which wallet paid for which request | Deposit once, then spend anonymous tokens (blind signatures) |
+| Profiling | Which requests come from the same person | No accounts; a fresh token and reply key per request, sent to a randomly chosen node |
+| Transport | The prompt and answer on the way | ML-KEM-768 + HKDF-SHA256 + AES-256-GCM to the chosen node; safe against harvest-now, decrypt-later |
+
+**Not hidden:** the node that answers sees that one prompt in the clear. Hiding it from the node too needs confidential-computing hardware with remote attestation. Nodes can register an attestation hash and `--require-tee` only uses those; this is the planned path, not part of the current version.
+
+## How a token stays anonymous
+
+1. You deposit stablecoin into the `CreditVault` (the web app does it through the relayer, so your wallet sends no transaction).
+2. Your client makes random token serials, **blinds** them and asks the issuer to sign. The issuer checks your deposit and signs without seeing the serials.
+3. Your client unblinds the signatures. Each token is now a valid signature on a serial the issuer has never seen.
+4. Each request carries one token. The node checks the signature, refuses a serial it has seen, and later redeems the tokens on chain. The vault verifies the RSA signature with the modexp precompile and marks each serial spent.
+
+The issuer knows who deposited and how many tokens they bought. It cannot tell which token was spent where, even with unlimited computing power, because blinding is information-theoretically hiding. A future quantum computer could forge tokens of an old key (keys are short-lived for that reason) but could not link spent tokens to buyers.
+
+## Use it
+
+```bash
+export SEEDSTAKE_VAULT=0x… SEEDSTAKE_REGISTRY=0x…
+N="--nym socks5h://127.0.0.1:1080"
+
+python -m seedstake $N --key-file me.key api deposit 1                      # 1 USD of credit
+python -m seedstake $N --key-file me.key api buy --issuer https://issuer.example --count 100
+python -m seedstake $N api ask --model Qwen2.5-0.5B-Instruct "Explain BNB Greenfield in one paragraph"
+
+# an OpenAI-compatible endpoint on your machine: point any app at http://127.0.0.1:8000/v1
+python -m seedstake $N api proxy --model Qwen2.5-0.5B-Instruct
+```
+
+## Run a node
+
+```bash
+# serve a local model server (for example llama.cpp's OpenAI-compatible server) and register on chain
+python -m seedstake $N --key-file node.key api register --model Qwen2.5-0.5B-Instruct --endpoint https://node.example
+python -m seedstake $N --key-file node.key api node --model Qwen2.5-0.5B-Instruct \
+  --backend http://127.0.0.1:8081/v1/chat/completions --host 0.0.0.0
+```
+
+Nodes stake 100 USDT in the `InferenceRegistry` and publish an ML-KEM key. Tokens are redeemed every hour by default (`--redeem-every`). Requests are not streamed, because the mixnet adds a few seconds per call.
+
+## Who can see what
+
+| Observer | Sees | Does not see |
+|---|---|---|
+| The chain | Deposits by wallet; total redeemed by each node | Which deposit paid for which request |
+| The issuer | Who deposited and how many tokens they bought | Where tokens were spent; prompts |
+| Nym exit, gateways | Ciphertext | Your IP and the content |
+| The answering node | That one prompt | Who sent it; your other prompts |
+
+## Run the issuer
+
+```bash
+python -m seedstake --key-file admin.key api issuer-init --value 0.01 --days 30   # registers a key on the vault
+python -m seedstake $N api issuer --host 0.0.0.0 --port 8791
+```
+
+The issuer keeps only totals per account, never blinded values or serials.
+
+---
+source: docs/en/private-download.md
+---
+
+# Private download
+
+Who downloads which model is often more sensitive than who seeds it: it shows what a company is fine-tuning or what a researcher is studying. A normal BitTorrent client shows your IP to every tracker, DHT node and peer in the swarm, and model hubs often ask for your name and email before you can download. `seedstake get` downloads a model without telling anyone which model you are getting.
+
+## Use it
+
+```bash
+# a bounty's model: the .torrent is fetched and checked against the chain, public miners are added as peers
+python -m seedstake --nym socks5h://127.0.0.1:1080 get 3 --dir ./models
+
+# any .torrent, by file or URL (https:// or BNB Greenfield gnfd://)
+python -m seedstake --nym socks5h://127.0.0.1:1080 get gnfd://seedstake/Qwen2.5-0.5B-Instruct.torrent --dir ./models
+```
+
+Without `--nym` the command refuses to start. `--allow-clearnet` downloads in the open instead.
+
+## What private mode does
+
+| | |
+|---|---|
+| Finding the bounty, the `.torrent`, tracker announces | Through Nym |
+| Every connection to a peer | Through Nym (`proxy_peer_connections`); seeders see a Nym exit |
+| DHT, local discovery, UPnP, NAT-PMP, uTP | Off: they would leak around a SOCKS5 proxy |
+| UDP trackers | Dropped: the mixnet's SOCKS5 path carries TCP only |
+| Incoming connections | Not accepted |
+| Client fingerprint | `anonymous_mode` strips identifying details |
+| Data integrity | Every piece is checked against the torrent's hashes; for a bounty the torrent itself is checked against the chain |
+
+If the Nym client is down, nothing downloads: the client does not fall back to direct connections. The automated tests check this.
+
+## Speed
+
+Large files over the five-hop mixnet are slow. Running the command inside NymVPN's fast mode trades some anonymity for speed. The routing report lists this flow and its latency.
+
+## Who can see what
+
+| Observer | Sees | Does not see |
+|---|---|---|
+| Trackers, peers, torrent host | A Nym exit asking for this model | Your IP |
+| The RPC provider | Reads of a bounty, from a Nym exit | Your IP |
+| Your network provider | That you use Nym | Which model you download |
+
+---
+source: docs/en/how-it-works.md
+---
+
+# How it works
+
+## The life of a bounty
+
+```
+create ─▶ curate ─▶ active: epoch 1 ─▶ epoch 2 ─▶ … ─▶ epoch M ─▶ ended
+ sponsor   license      miners join; each epoch is checked and settled    leftover funds
+ locks     check                                                           return to sponsor
+ USDT
+```
+
+1. **Create.** A sponsor locks USDT and names a torrent, the number of copies (1–16), the number of epochs and the epoch length.
+2. **Curate.** A curator confirms that the model's license allows redistribution and that the torrent matches what was registered. A pending bounty can be withdrawn in full.
+3. **Active.** Miners stake to take slots. A miner who joins during an epoch is counted from the next one.
+4. **Ended.** When every epoch has settled, whatever was not paid out goes back to the sponsor.
+
+## One epoch
+
+```
+│◀────────── probing ──────────▶│◀─ commit ─▶│◀─ reveal ─▶│ settle
+  the committee probes miners      sealed votes   votes opened   anyone can call
+```
+
+- **Committee.** Five verifiers are drawn at random from all staked verifiers, for each bounty and epoch.
+- **Probing.** Each committee member probes every slot several times during the epoch.
+- **Commit, then reveal.** Members first publish a hash of their pass/fail vote, then open it. Nobody can copy another member's vote.
+- **Verdict.** A slot passes if at least two thirds of the revealed votes pass it. With fewer than three reveals the epoch is void: nobody is paid or penalised.
+- **Settle.** Anyone can call settle once the reveal window closes. Passing slots are paid, failing ones get a strike, and the next committee is drawn.
+
+## What a probe checks
+
+For BitTorrent v2 torrents (the default):
+
+1. The verifier connects to the miner like any BitTorrent peer.
+2. It asks for **64 random 16 KiB blocks** spread across the whole model, plus a Merkle proof for each, and checks them against the torrent's own piece layers.
+3. It reads **8 random blocks one after another** and measures how much slower each is than the network alone explains. More than 150 ms extra looks like a relay fetching data on demand.
+4. A miner too slow to serve at 2 MB/s fails.
+
+Older v1 torrents are checked with whole pieces against their SHA-1 hashes. They work, but they can't use storage proofs.
+
+## Storage proofs
+
+A v2 miner can also post an on-chain storage proof each epoch. The contract picks two random blocks per slot, and the miner submits the data with Merkle paths to the bounty's content commitment. The contract verifies them with the SHA-256 precompile.
+
+A miner with a valid proof who is still voted down gets a **soft strike**: three of them evict the miner, but the stake is returned. Without a proof it is a **hard strike**: two of them slash the stake into the bounty. A dishonest committee can't take an honest miner's stake.
+
+## Per-file bounties
+
+A bounty can protect one file, such as one shard of a model, instead of a whole torrent. The contract stores that file's v2 root and checks the commitment itself. Each miner names the torrent they seed, which can be the original repository, a mirror or a repackage. One bounty covers every copy of the file.
+
+## The availability index
+
+The index probes the public swarm of each model with light v2 checks and counts **independent full copies**, one per /24 network. It answers a public question: if the main host disappeared today, how many copies would be left?
+
+Continue with [Privacy](#/privacy) or [Economics](#/economics).
+
+---
+source: docs/en/privacy.md
+---
+
+# Privacy
+
+The most sensitive thing a seeding network produces is a list of **who keeps which model, from which IP**. Seedstake removes both halves of that list from public view.
+
+## Sealed endpoints, post-quantum
+
+- A sealed slot stores only a commitment: `keccak256(abi.encode(endpoint, salt))`.
+- Each epoch the miner encrypts the endpoint and salt separately to each of that epoch's five committee members, with ML-KEM-768 (NIST FIPS 203), HKDF-SHA256 and AES-256-GCM. The encryption is bound to the chain, contract, bounty, slot, epoch and recipient.
+- A verifier decrypts its copy and recomputes the commitment, so a miner can't show different verifiers different addresses.
+- Verifiers' public reports carry only `sealed:<commitment>`.
+- A sealed miner announces to no DHT and no tracker, so the public swarm never sees it.
+
+Why post-quantum: encrypted endpoints are public on chain forever. ML-KEM keeps them unreadable even to an attacker who records them today and gets a quantum computer later.
+
+## Every request through Nym
+
+| Traffic | Route |
+|---|---|
+| Miner and verifier chain reads and transactions | Through the Nym SOCKS5 client (`--nym`); transactions are signed locally |
+| `.torrent` downloads, HTTP tracker announces | Through Nym; UDP trackers are skipped, never sent direct |
+| Web app chain reads | Through Nym's mixFetch when the Nym switch is on |
+| Web app transactions | Your wallet only signs offline; the signed call goes through Nym to a relayer, which pays the gas |
+| Nym client down | Requests fail; nothing falls back to a direct connection |
+| Verifier probing a miner's data | Direct by default (see below); `--probe-via-nym` routes it too |
+
+The timing test that catches relays needs real network latency, and a mixnet adds random delay on purpose. So by default the probe itself goes direct, and it exposes the miner only to that epoch's five verifiers.
+
+## Relayed transactions
+
+With Nym on, every write in the app becomes an EIP-712 signature, made locally by your wallet without touching the network. The signed call travels through mixFetch to the relayer, which submits it through an ERC-2771 forwarder. Approvals are EIP-2612 permits signed the same way. Your address sends no transaction and needs no gas. The relayer can refuse or delay a request, but it cannot change or forge one.
+
+## Showing that it works
+
+- `--ledger file.json` on any command records every outbound connection and its route.
+- In the app, the Nym panel counts reads through Nym and direct reads, plus transactions through the relayer and through the wallet. It can also compare the IP an outside service sees directly and through Nym.
+- `tools/nym_evidence.py` produces a report: exit IP direct vs through Nym, RPC calls through Nym with latency, and a fail-closed test.
+
+## Known limits
+
+Read these before you rely on it.
+
+- **Verifiers learn endpoints.** Each epoch's five verifiers can open the address. Anyone can become a verifier by staking, so an attacker who registers many verifiers will be drawn often and collect addresses over time. The planned fix: miners reachable only through a Nym address, with no IP exposed to anyone.
+- **Wallets are public.** Stakes and payouts are visible on chain. Use a fresh wallet that isn't funded from an exchange account tied to your name.
+- **Wallet extensions phone home.** Your wallet may query its own RPC in the background, with your IP and address, whatever this page does. Route the wallet through NymVPN, or use the command line.
+- **The site host sees visitors.** Open the app from IPFS or a local copy if that matters.
+- **The relayer sees which addresses act,** though not their IPs.
+- **Serving the public reveals you.** A sealed miner who later seeds publicly is visible in that swarm.
+- **ML-KEM here is `kyber-py`**: pure Python, passes the NIST vectors, not hardened against side channels. Wallet signatures are classical ECDSA.
+- **The live mixnet still has to be tested.** Automated tests use a local SOCKS5 proxy and a mixFetch stand-in. Live evidence comes from `tools/nym_evidence.py`.
+
+Setup: `deploy/NYM.md`.
+
+---
+source: docs/en/economics.md
+---
+
+# Economics and parameters
+
+## Defaults
+
+| Parameter | Mainnet default | Testnet profile |
+|---|---|---|
+| Protocol fee | 10% of every payout | same |
+| Verifier share of the fee | 50% | same |
+| Miner stake | 2× one epoch's reward | same |
+| Committee size | 5 | same |
+| Minimum reveals for a valid epoch | 3 | same |
+| Pass threshold | 2/3 of reveals | same |
+| Missed-reveal penalty | 10% of verifier stake | same |
+| Hard strikes before slashing | 2 | same |
+| Soft strikes before eviction (stake returned) | 3 | same |
+| Storage-proof blocks per slot per epoch | 2 | same |
+| Commit window, reveal window | 12 h each | 10 min each |
+| Epoch length | 1 h – 31 days (30 days in the CLI) | 1 h – 1 day |
+| Verifier stake | 1,000 USDT | 100 USDT |
+| Verifier unbonding | 35 days | 1 day + 20 min |
+| Copies per bounty | 1–16 | same |
+
+## Worked example
+
+A DAO wants 5 independent copies of a model for 12 monthly epochs and posts 10,000 USDT.
+
+| | |
+|---|---|
+| One cell (one copy, one epoch) | 10,000 ÷ 60 = 166.67 USDT |
+| Miner receives per passing epoch | 166.67 × 0.9 = 150.00 USDT |
+| Protocol fee per passing cell | 16.67 USDT, of which 8.33 goes to the verifiers who revealed |
+| Miner stake | 2 × 166.67 = 333.33 USDT |
+| If every cell passes | miners get 9,000, verifiers 500, treasury 500 |
+| If a slot sits empty for 2 epochs | 333.33 USDT returns to the DAO at the end |
+
+## Incentives in one line each
+
+- **Miners** earn only for verified copies, and lose their stake for repeated failures they can't explain with a storage proof.
+- **Verifiers** earn only by revealing, can't copy each other because votes are committed first, and can't take an honest miner's stake.
+- **Sponsors** pay only for copies that exist, and get the rest back.
+- **Scarcity raises the price.** Anyone can top up a neglected model, so empty slots get more attractive.
+
+---
+source: docs/en/contracts.md
+---
+
+# Contracts
+
+Solidity 0.8.24, OpenZeppelin 5. Source in `contracts/src/`.
+
+## SeedstakeHub
+
+**Sponsors**
+
+| Function | |
+|---|---|
+| `createBounty(NewBounty)` | Lock USDT for a torrent or a single file |
+| `topUp(id, amount)` | Add funds for the remaining epochs |
+| `cancel(id)` | Withdraw a bounty that is still pending |
+| `withdrawRemainder(id)` | Collect unspent funds after the bounty ends |
+
+**Miners**
+
+| Function | |
+|---|---|
+| `join(id, slot, endpoint, torrent, torrentURI)` | Take a slot with a public endpoint |
+| `joinSealed(id, slot, endpointCommit, torrent, torrentURI)` | Take a slot with only a commitment on chain |
+| `sealEndpoint(id, slot, epoch, to[], blobs[])` | Post the endpoint encrypted to this epoch's committee |
+| `storageChallenge(id, slot)` / `proveStorage(...)` | Read the epoch's challenge and submit a storage proof |
+| `requestLeave(id, slot)` | Leave after the current epoch; the stake is returned |
+| `claim()` | Withdraw everything credited to you |
+
+**Verifiers**
+
+| Function | |
+|---|---|
+| `registerVerifier()` | Stake and become eligible for committees |
+| `setKemKey(bytes)` | Publish an ML-KEM-768 key (1,184 bytes) |
+| `commit(id, epoch, hash)` / `reveal(id, epoch, passMask, reportHash, salt)` | Vote |
+| `settle(id)` | Close a due epoch (anyone) |
+| `exitVerifier()` / `withdrawVerifierStake()` | Leave and collect the stake after unbonding |
+
+**Views:** `getBounty`, `getSlots`, `getSlot`, `getCommittee`, `epochInfo`, `currentEpoch`, `claimable`, `verifiers`, `verifierCount`, `kemKeyHash`, `commitmentOf`, `totalBountyBalance`.
+
+**Admin:** `curate` (curator role), `setParams`, `setTreasury`, `withdrawFees`, `pause`, `unpause`.
+
+**Events used by the app:** `Settled(id, epoch, paidMask, failedMask, voided)`, `KemKeySet(verifier, key)`, `EndpointSealed(id, slot, epoch, to, blobs)`.
+
+## SeedstakeForwarder
+
+An OpenZeppelin `ERC2771Forwarder`. It checks the EIP-712 signature, nonce and deadline of a signed call, then executes it on the hub with the signer appended. The hub treats the signer as the sender.
+
+## MockUSD
+
+A testnet stablecoin with 18 decimals, an open `mint` (the faucet) and EIP-2612 `permit`.
+
+## Addresses
+
+The testnet deployment is pending. `deploy/deploy.py` writes the addresses to `deploy/deployments/<chainId>.json` and `web/config.json`, and they will be listed here once deployed.
+
+## Security
+
+The contracts are unaudited. Committee randomness uses block data; production needs a VRF. Use a testnet.
+
+---
+source: docs/en/cli.md
+---
+
+# Command line
+
+```bash
+pip install -r py/requirements.txt
+python -m seedstake [global options] <group> <command> [options]
+```
+
+## Global options
+
+| Option | |
+|---|---|
+| `--rpc`, `--hub` | Chain RPC and hub address (or `SEEDSTAKE_RPC`, `SEEDSTAKE_HUB`) |
+| `--key-file` | Private key file (or `SEEDSTAKE_KEY`); keys are never taken from the command line |
+| `--nym socks5h://127.0.0.1:1080` | Route every RPC call, download and tracker request through a Nym SOCKS5 client (or `SEEDSTAKE_SOCKS`) |
+| `--ledger file.json` | Record every outbound connection and its route |
+| `--cache` | Where downloaded `.torrent` files are kept |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `sponsor create <torrent> --budget N [--replicas 5] [--epochs 12] [--epoch-length 2592000] [--meta-uri URL] [--file PATH]` | Post a bounty |
+| `sponsor topup <id> <amount>` · `sponsor withdraw <id>` · `sponsor list` | Manage bounties |
+| `miner jobs` | Bounties with open slots |
+| `miner check <id> --endpoint host:port [--torrent-uri URL]` | Run the verifiers' check against yourself |
+| `miner join <id> --endpoint host:port [--slot N] [--public-endpoint] [--state FILE] [--torrent-uri URL]` | Stake and take a slot (sealed by default) |
+| `miner seal [--state FILE] [--watch SECONDS]` | Encrypt your endpoint to each new committee |
+| `miner seed <torrent> --dir DIR [--sealed] [--listen 0.0.0.0:6881]` | Seed with the built-in client |
+| `miner prove <id> --dir DIR` | Submit this epoch's storage proof |
+| `miner status` · `miner claim` · `miner leave <id>` | Your slots, payouts, leaving |
+| `verifier register` · `verifier run` | Join, then run the daemon ([options](#/verifiers)) |
+| `verifier round` · `verifier vote` · `verifier settle` | Single steps of the daemon, for debugging |
+| `verifier exit` · `verifier withdraw` | Leave and collect the stake |
+| `index build <catalog> [--out FILE]` | Build the availability index |
+| `relay [--host 0.0.0.0] [--port 8790]` | Run the relayer for signed web transactions |
+| `admin deploy` · `admin grant` · `admin curate <id> [--torrent FILE] [--reject]` · `admin params` · `admin fees` | Operator commands |
+
+## Other tools
+
+| | |
+|---|---|
+| `deploy/deploy.py` | One-command deployment with testnet or mainnet profiles |
+| `tools/demo_chain.py` | Fill a local chain with demo data |
+| `tools/nym_evidence.py` | Generate Nym routing evidence |
+
+---
+source: docs/en/faq.md
+---
+
+# FAQ
+
+**Is this a token?**
+No. Bounties and payouts are in a stablecoin (USDT on BNB Chain). There is no Seedstake token.
+
+**Why not just use Filecoin or Arweave?**
+They store data in their own networks, and people have to use their tools to get it back. Seedstake pays people to keep ordinary BitTorrent swarms alive, which anyone can download from with any client.
+
+**Can a miner cheat by fetching data from the main host only when checked?**
+A probe asks for 64 random blocks with proofs, and a timing test flags reads more than 150 ms slower than the network explains. That makes on-demand fetching hard and easy to spot, but not impossible. Stakes make repeated cheating expensive.
+
+**Can verifiers gang up on an honest miner?**
+They can vote a miner down, but a miner who posts a storage proof only gets soft strikes. Three soft strikes evict the miner with the stake returned. Without a valid proof, the stake can be slashed.
+
+**What if too few verifiers show up?**
+With fewer than three reveals the epoch is void: nobody is paid and nobody is penalised. Members who don't reveal lose 10% of their stake.
+
+**Which models can have bounties?**
+Only models whose license allows redistribution. A curator checks this before a bounty opens.
+
+**Who can see that I'm seeding?**
+With a sealed slot and `--nym`: nobody on chain and nobody in the public swarm. The five verifiers drawn for each epoch can open your address. See the limits in [Privacy](#/privacy).
+
+**Do I need gas to use the app?**
+With Nym on and a relayer configured, no. You sign offline and the relayer pays. Without a relayer, your wallet sends transactions as usual.
+
+**Is it audited?**
+No. Use a testnet.
+
+**What does "Seedstake" mean?**
+It's a working name: a stake on seeds.
+
+---
+source: docs/en/glossary.md
+---
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| **Bounty** | Funds locked by a sponsor to keep a number of copies of a model seeded for a number of epochs. |
+| **Slot** | One copy in a bounty. A miner stakes to take a slot. A bounty has 1–16 slots. |
+| **Epoch** | One period of a bounty, between 1 hour and 31 days. Each slot is checked and paid once per epoch. |
+| **Cell** | One slot for one epoch. Worth budget ÷ (slots × epochs), paid only if that slot passes that epoch. |
+| **Replica grid** | The picture of a bounty: one row per slot, one column per epoch, one square per cell. |
+| **Sponsor** | Whoever locks the funds. Unspent funds return to them. |
+| **Curator** | Confirms that a model's license allows redistribution before a bounty opens. |
+| **Miner** | Seeds the model in a slot and is paid per passing epoch. |
+| **Verifier** | Staked participant who probes miners when drawn onto a committee. |
+| **Committee** | The five verifiers drawn at random for one bounty and one epoch. |
+| **Probe** | A check over BitTorrent: 64 random 16 KiB blocks with Merkle proofs, plus a timing test. |
+| **Commit–reveal** | Voting in two steps, a hash first and the vote later, so nobody can copy another vote. |
+| **Void epoch** | An epoch with fewer than three reveals. Nobody is paid or penalised. |
+| **Storage proof** | Two random blocks per slot per epoch, checked by the contract itself against the content commitment. |
+| **Hard strike / soft strike** | A failed epoch without / with a valid storage proof. Two hard strikes slash the stake; three soft strikes evict the miner with the stake returned. |
+| **Content commitment** | A root over the files' BitTorrent v2 roots, stored in the bounty so the contract can check storage proofs. |
+| **Per-file bounty** | A bounty for one file, served by any torrent that contains it. |
+| **Sealed endpoint** | A miner address stored on chain only as a commitment and encrypted each epoch to the committee with ML-KEM-768. |
+| **ML-KEM-768** | A post-quantum key-encapsulation standard (NIST FIPS 203). |
+| **Nym, mixnet** | A network that hides who talks to whom by mixing packets through several nodes with cover traffic. |
+| **mixFetch** | Nym's browser library for sending web requests through the mixnet. |
+| **Fail closed** | When Nym is unavailable, requests fail instead of falling back to a direct connection. |
+| **Relayer** | A service that submits users' signed calls and pays the gas, so their addresses send no transaction. |
+| **Forwarder** | The ERC-2771 contract the relayer submits through; the hub recovers the original signer from it. |
+| **Permit** | An EIP-2612 signed token approval, used instead of an approval transaction. |
+| **Availability index** | A count of independent full copies of each open model in public swarms, one per /24 network. |
