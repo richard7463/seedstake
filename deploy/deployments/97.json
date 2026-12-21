@@ -1,0 +1,34 @@
+{
+ "chainId": 97,
+ "profile": "testnet",
+ "hub": "0x6eCFE83E0543c7EE201B0EB1482776F51C242109",
+ "token": "0xd73A00Be70394DDACAD5a396Bc4B6D55BcB164c1",
+ "forwarder": "0xC150c39273CecCa643ABb582EC1897358760c166",
+ "admin": "0xC54c00b2fff8760b271b2124d369F92cb1fC63a5",
+ "curators": [
+  "0xC54c00b2fff8760b271b2124d369F92cb1fC63a5"
+ ],
+ "mockToken": true,
+ "deployBlock": 149696934,
+ "params": {
+  "fee_bps": 1000,
+  "verifier_share_bps": 5000,
+  "quorum_bps": 6667,
+  "stake_bps": 20000,
+  "miss_penalty_bps": 1000,
+  "committee_size": 5,
+  "min_reveals": 3,
+  "max_strikes": 2,
+  "max_soft_strikes": 3,
+  "proof_blocks": 2,
+  "commit_window": 600,
+  "reveal_window": 600,
+  "min_epoch": 3600,
+  "max_epoch": 86400,
+  "unbonding": 87600,
+  "verifier_stake": 100
+ },
+ "vault": "0xfa13202a0e5912ed2E97aA808795509426c8cb9f",
+ "registry": "0x3A7E48175AAB78e1Bc003c51b96461328aB46C75",
+ "vaultDomain": "0x934afe46dd1e7bfee872c2abeb504f359b0b1ade559a584a7044249ecf6f109f"
+}

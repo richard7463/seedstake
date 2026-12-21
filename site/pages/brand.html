@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Brand · Seedstake" data-title-zh="品牌资源 · Seedstake">
+<head>
+{{head}}
+<title>Brand · Seedstake</title>
+<meta name="description" content="Seedstake brand assets: logo files, the replica-grid mark, colors, typography and usage.">
+<meta property="og:title" content="Seedstake brand">
+<style>
+.bsec{padding:56px 0;border-top:1px solid var(--rule)}
+.bsec:first-of-type{border-top:0}
+.bhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
+.bhead h2{font-size:26px;font-weight:640}
+.bhead p{color:var(--slate);margin-top:10px;font-size:16px}
+@media(max-width:900px){.bhead{grid-template-columns:1fr}}
+.logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lg{border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:#fff}
+.lg .show{height:200px;display:grid;place-items:center;padding:24px}
+.lg .show img{max-width:80%;height:auto}
+.lg.dk .show{background:var(--ink)}
+.lg.fr .show{background:var(--frost)}
+.lg .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--rule2);font-size:14px}
+.lg .bar a{font-weight:650;color:var(--seed-ink);text-underline-offset:3px}
+@media(max-width:700px){.logos{grid-template-columns:1fr}}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.s{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff}
+.s i{display:block;height:96px}
+.s div{padding:12px 14px;display:grid;gap:2px;font-size:13.5px}
+.s b{font-size:15px}
+.s code{font-family:var(--mono);font-size:12.5px;color:var(--slate);cursor:pointer}
+.s span{color:var(--slate)}
+@media(max-width:900px){.sw{grid-template-columns:1fr 1fr}}
+.type{display:grid;gap:0;border:1px solid var(--rule);border-radius:14px;background:#fff;overflow:hidden}
+.type div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 24px;border-top:1px solid var(--rule2);align-items:baseline}
+.type div:first-child{border-top:0}
+.type small{color:var(--slate);font-size:13px}
+.grid-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.grid-demo .box{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:28px;display:grid;place-items:center}
+.grid-demo ul{margin:0;padding-left:20px;color:#24384C;display:grid;gap:8px}
+@media(max-width:900px){.grid-demo{grid-template-columns:1fr}}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rules div{border-radius:12px;padding:20px 22px;background:#fff;border:1px solid var(--rule)}
+.rules h3{font-size:16px;margin-bottom:10px}
+.rules ul{margin:0;padding-left:20px;color:#24384C;display:grid;gap:6px;font-size:15.5px}
+.rules .no h3{color:#B3164A}.rules .yes h3{color:#1C7A4D}
+@media(max-width:700px){.rules{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+{{header}}
+<main id="main"><div class="wrap" style="padding-bottom:80px">
+  <header class="ph">
+    <div class="kicker" data-zh="品牌资源">Brand</div>
+    <h1 data-zh="标志、颜色和字体">Logo, colors and type</h1>
+    <p class="lead" data-zh="写 Seedstake、做演示或集成时可以直接用这些素材。请保持原样，不要改形状或颜色。&ldquo;Seedstake&rdquo; 目前是暂定名。">Use these when you write about Seedstake, present it or integrate it. Please use them as they are, without changing shapes or colors. “Seedstake” is a working name for now.</p>
+  </header>
+
+  <section class="bsec">
+    <div class="bhead">
+      <div><h2 data-zh="标志">Logo</h2><p data-zh="标志是一小块保种格：蓝色是验证通过的副本，粉色是失败的一格，空框是还没人接的席位。">The mark is a small replica grid: blue cells are verified copies, the pink cell is a failed one, and the outlined cells are open slots.</p></div>
+      <div class="logos">
+        <div class="lg fr"><div class="show"><img src="seedstake-logo.svg" alt="Seedstake logo, dark"></div><div class="bar"><span data-zh="浅色背景">On light backgrounds</span><a href="seedstake-logo.svg" download>SVG</a></div></div>
+        <div class="lg dk"><div class="show"><img src="seedstake-logo-white.svg" alt="Seedstake logo, white"></div><div class="bar"><span data-zh="深色背景">On dark backgrounds</span><a href="seedstake-logo-white.svg" download>SVG</a></div></div>
+        <div class="lg"><div class="show"><img src="seedstake-mark.svg" alt="Seedstake mark" width="96" height="96"></div><div class="bar"><span data-zh="图形标志">Mark</span><a href="seedstake-mark.svg" download>SVG</a></div></div>
+        <div class="lg dk"><div class="show"><img src="seedstake-mark-white.svg" alt="Seedstake mark on dark" width="96" height="96"></div><div class="bar"><span data-zh="深色背景上的图形标志">Mark on dark</span><a href="seedstake-mark-white.svg" download>SVG</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bsec">
+    <div class="bhead">
+      <div><h2 data-zh="颜色">Colors</h2><p data-zh="墨蓝做底和文字，种子蓝代表验证通过、正在保种，粉色只用于失败和警示。点击色值可复制。">Ink for text and dark surfaces, seed blue for verified and seeding, and flare pink only for failures and warnings. Click a value to copy it.</p></div>
+      <div class="sw">
+        <div class="s"><i style="background:#0C2036"></i><div><b data-zh="墨蓝">Ink</b><code>#0C2036</code><span data-zh="文字、深色区块">Text, dark surfaces</span></div></div>
+        <div class="s"><i style="background:#2E8BD8"></i><div><b data-zh="种子蓝">Seed</b><code>#2E8BD8</code><span data-zh="验证通过、主色">Verified, primary accent</span></div></div>
+        <div class="s"><i style="background:#E2336B"></i><div><b data-zh="警示粉">Flare</b><code>#E2336B</code><span data-zh="失败、警示">Failure, warning</span></div></div>
+        <div class="s"><i style="background:#EDF1F3"></i><div><b data-zh="霜白">Frost</b><code>#EDF1F3</code><span data-zh="页面底色">Page background</span></div></div>
+        <div class="s"><i style="background:#1468AE"></i><div><b data-zh="深种子蓝">Seed ink</b><code>#1468AE</code><span data-zh="链接、浅底上的强调">Links, accents on light</span></div></div>
+        <div class="s"><i style="background:#8FD3FF"></i><div><b data-zh="天蓝">Sky</b><code>#8FD3FF</code><span data-zh="深底上的强调">Accents on dark</span></div></div>
+        <div class="s"><i style="background:#5A6B7C"></i><div><b data-zh="石板灰">Slate</b><code>#5A6B7C</code><span data-zh="次要文字">Secondary text</span></div></div>
+        <div class="s"><i style="background:#D3DCE2"></i><div><b data-zh="分隔线">Rule</b><code>#D3DCE2</code><span data-zh="边框、分隔线">Borders, dividers</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bsec">
+    <div class="bhead">
+      <div><h2 data-zh="字体">Typography</h2><p data-zh="全站只用 Archivo 一种可变字体，靠字宽和字重拉开层级。数字用加宽的轻字重。中文回落到系统黑体。">One variable family, Archivo, with width and weight doing the work of hierarchy. Numbers use a wide, light cut. Chinese falls back to the system sans.</p></div>
+      <div class="type">
+        <div><small data-zh="标题 · 640 字重">Headline · weight 640</small><span style="font-size:40px;font-weight:640;line-height:1.1;letter-spacing:-.01em">Keep open models alive</span></div>
+        <div><small data-zh="数字 · 300 字重，118% 字宽">Figures · weight 300, width 118%</small><span style="font-size:44px;font-weight:300;font-stretch:118%;line-height:1">32,700 USDT</span></div>
+        <div><small data-zh="正文 · 400 字重">Body · weight 400</small><span style="font-size:17px;color:#24384C">Each epoch a random committee checks every copy, and only real copies get paid.</span></div>
+        <div><small data-zh="代码 · 系统等宽">Code · system mono</small><span class="mono" style="font-size:15px">python -m seedstake miner join 3</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bsec">
+    <div class="bhead">
+      <div><h2 data-zh="保种格">The replica grid</h2><p data-zh="Seedstake 最有辨识度的图形：一行一个席位，一列一期。它既是数据可视化，也是品牌元素。">The most recognisable Seedstake visual: one row per slot, one column per epoch. It is both a data display and the brand motif.</p></div>
+      <div class="grid-demo">
+        <div class="box"><svg width="280" height="112" viewBox="0 0 280 112" aria-hidden="true"><g id="gd"></g></svg></div>
+        <ul>
+          <li data-zh="蓝色实心：验证通过并已付款。">Solid seed blue: verified and paid.</li>
+          <li data-zh="粉色：这一期没通过。">Flare pink: failed that epoch.</li>
+          <li data-zh="浅蓝：本期和之后的周期。">Light blues: the current and upcoming epochs.</li>
+          <li data-zh="空心框：还没人接的席位。">Outline: an open slot.</li>
+          <li data-zh="小方格之间留 2–4 像素，圆角不超过格子的五分之一。">Keep 2–4 px between cells and corners no rounder than a fifth of a cell.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bsec">
+    <div class="bhead">
+      <div><h2 data-zh="使用规范">Usage</h2></div>
+      <div class="rules">
+        <div class="yes"><h3 data-zh="可以">Do</h3><ul>
+          <li data-zh="标志四周至少留出一个格子宽度的空白。">Leave at least one cell's width of space around the logo.</li>
+          <li data-zh="在浅底用墨蓝版，在深底用白色版。">Use the ink version on light backgrounds and the white version on dark.</li>
+          <li data-zh="用保种格展示真实的数据。">Use the replica grid to show real data.</li>
+        </ul></div>
+        <div class="no"><h3 data-zh="不要">Don't</h3><ul>
+          <li data-zh="不要拉伸、旋转或给标志重新配色。">Stretch, rotate or recolor the logo.</li>
+          <li data-zh="不要用 Seedstake 名义暗示合作或背书。">Imply a partnership or endorsement.</li>
+          <li data-zh="不要把粉色当装饰色：它只表示失败。">Use flare pink as decoration: it means failure.</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+</div></main>
+{{footer}}
+<script>
+(() => {
+  const F = ["#2E8BD8", "#2E8BD8", "#2E8BD8", "#2E8BD8", "#8DC1EC", "#D5E8F7", "#D5E8F7", "#D5E8F7", "#D5E8F7", "#D5E8F7"];
+  let s = "";
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 10; c++) {
+    const x = c * 28, y = r * 28;
+    if (r === 3 && c < 2) { s += `<rect x="${x + .5}" y="${y + .5}" width="23" height="23" rx="4" fill="none" stroke="#C3CFD8"/>`; continue; }
+    const fill = r === 1 && c === 2 ? "#E2336B" : F[c];
+    s += `<rect x="${x}" y="${y}" width="24" height="24" rx="4" fill="${fill}"/>`;
+  }
+  document.getElementById("gd").innerHTML = s;
+  document.querySelectorAll(".s code").forEach((c) => c.addEventListener("click", () => { navigator.clipboard?.writeText(c.textContent); const t = c.textContent; c.textContent = "✓ " + t; setTimeout(() => (c.textContent = t), 1200); }));
+})();
+</script>
+</body>
+</html>

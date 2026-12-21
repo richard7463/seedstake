@@ -1,0 +1,124 @@
+[
+  {
+    "group": {
+      "en": "Start",
+      "zh": "开始"
+    },
+    "pages": [
+      {
+        "slug": "introduction",
+        "en": "What is Seedstake",
+        "zh": "Seedstake 是什么",
+        "desc": "what Seedstake is, why open models need paid and private seeding, who does what, current status"
+      },
+      {
+        "slug": "quickstart",
+        "en": "Quick start",
+        "zh": "快速开始",
+        "desc": "run the local demo in 5 minutes, use the testnet app, run a miner or verifier, deploy your own"
+      }
+    ]
+  },
+  {
+    "group": {
+      "en": "Guides",
+      "zh": "指南"
+    },
+    "pages": [
+      {
+        "slug": "sponsors",
+        "en": "For sponsors",
+        "zh": "赞助方指南",
+        "desc": "post a bounty: choosing scope, copies, epochs and budget; where the money goes; top-ups and refunds"
+      },
+      {
+        "slug": "miners",
+        "en": "For miners",
+        "zh": "矿工指南",
+        "desc": "requirements, step-by-step commands (seed, join sealed, seal, prove, claim), failure rules, earnings"
+      },
+      {
+        "slug": "verifiers",
+        "en": "For verifiers",
+        "zh": "验证节点指南",
+        "desc": "staking, the verifier daemon, rewards and penalties, options such as --probe-via-nym"
+      },
+      {
+        "slug": "nym",
+        "en": "Running with Nym",
+        "zh": "使用 Nym",
+        "desc": "Setting up the Nym SOCKS5 client for miners and verifiers, the web app's Nym switch, relayed transactions, and how to produce routing evidence."
+      },
+      {
+        "slug": "private-api",
+        "en": "Private inference",
+        "zh": "私密调用",
+        "desc": "Use open models through an API so nobody can tie a prompt to you: Nym routing, anonymous blind-signed tokens, ML-KEM sealed requests, running a node or an issuer."
+      },
+      {
+        "slug": "private-download",
+        "en": "Private download",
+        "zh": "私密下载",
+        "desc": "Download a model without revealing which one: tracker, .torrent and peer connections through Nym, leaky features off, fail-closed."
+      }
+    ]
+  },
+  {
+    "group": {
+      "en": "Protocol",
+      "zh": "协议"
+    },
+    "pages": [
+      {
+        "slug": "how-it-works",
+        "en": "How it works",
+        "zh": "工作原理",
+        "desc": "bounty lifecycle, one epoch (probe, commit, reveal, settle), what a v2 probe checks, storage proofs, per-file bounties, availability index"
+      },
+      {
+        "slug": "privacy",
+        "en": "Privacy",
+        "zh": "隐私",
+        "desc": "post-quantum sealed endpoints (ML-KEM-768), Nym routing coverage, relayed transactions, evidence tools, known limits"
+      },
+      {
+        "slug": "economics",
+        "en": "Economics",
+        "zh": "经济参数",
+        "desc": "all protocol parameters (mainnet and testnet), a worked payout example, incentives"
+      }
+    ]
+  },
+  {
+    "group": {
+      "en": "Reference",
+      "zh": "参考"
+    },
+    "pages": [
+      {
+        "slug": "contracts",
+        "en": "Contracts",
+        "zh": "合约",
+        "desc": "SeedstakeHub functions and events, the ERC-2771 forwarder, MockUSD, deployment addresses"
+      },
+      {
+        "slug": "cli",
+        "en": "Command line",
+        "zh": "命令行",
+        "desc": "every python -m seedstake command and option, plus deployment and evidence tools"
+      },
+      {
+        "slug": "faq",
+        "en": "FAQ",
+        "zh": "常见问题",
+        "desc": "short answers: no token, vs Filecoin/Arweave, cheating, who can see seeders, gas, audits"
+      },
+      {
+        "slug": "glossary",
+        "en": "Glossary",
+        "zh": "术语表",
+        "desc": "Short definitions of every Seedstake term: slots, epochs, cells, committees, strikes, sealed endpoints, relayers and more."
+      }
+    ]
+  }
+]

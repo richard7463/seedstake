@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Install OpenZeppelin
+        working-directory: contracts
+        run: npm ci
+      - name: Format
+        working-directory: contracts
+        run: forge fmt --check
+      - name: Build
+        working-directory: contracts
+        run: forge build --sizes
+      - name: Test
+        working-directory: contracts
+        run: forge test -vv
+      - name: Gas snapshot
+        working-directory: contracts
+        run: forge snapshot --check --tolerance 5 --no-match-contract Invariant
+
+  static-analysis:
+    name: Slither
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          pip install slither-analyzer solc-select
+          solc-select install 0.8.24 && solc-select use 0.8.24
+      - name: Install OpenZeppelin
+        working-directory: contracts
+        run: npm ci
+      - name: Slither (fails on new High findings; weak-prng is a tracked known limit)
+        working-directory: contracts
+        run: slither src/SeedstakeHub.sol --config-file slither.config.json
+
+  node-software:
+    name: Node software and web app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: py/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          pip install -r py/requirements.txt
+          (cd contracts && npm ci)
+          (cd web/tests && npm ci)
+      - name: Build contracts and export ABIs
+        run: make abi
+      - name: Test (end to end, privacy layer, relayer, browser)
+        working-directory: py
+        run: python -m pytest -q
+
+  site:
+    name: Website is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+      - name: Rebuild generated pages and llms.txt
+        run: python tools/build_site.py
+      - name: Fail if generated files were not committed
+        run: git diff --exit-code -- web

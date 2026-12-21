@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Seedstake: paid, verified and private seeding for open AI models · Seedstake" data-title-zh="Seedstake：给开源大模型付费做种、可验证、不暴露做种人 · Seedstake">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var l="en";try{l=localStorage.getItem("seedstake.lang")||((navigator.language||"").toLowerCase().indexOf("zh")===0?"zh":"en")}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seedstake">
+<meta property="og:image" content="../og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C2036">
+
+<title>Seedstake: paid, verified and private seeding for open AI models · Seedstake</title>
+<meta name="description" content="The Seedstake whitepaper: bounty design, random-committee verification over BitTorrent v2, on-chain storage proofs, post-quantum sealed endpoints, Nym routing, economics and a security analysis with its known limits.">
+<meta property="og:title" content="Seedstake: paid, verified and private seeding for open AI models">
+<meta property="og:description" content="The Seedstake whitepaper: bounty design, random-committee verification over BitTorrent v2, on-chain storage proofs, post-quantum sealed endpoints, Nym routing, economics and a security analysis with its known limits.">
+</head>
+<body>
+<a class="skip" href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="sh" id="sh"><div class="sh-in">
+  <a class="sh-brand" href="../" aria-label="Seedstake home">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0C2036"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
+    Seedstake
+  </a>
+  <nav class="sh-nav" id="shNav" aria-label="Main">
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Product</span><span data-l="zh">产品</span></button>
+      <div class="dd-p">
+        <a href="../app.html"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><b><span data-l="en">App</span><span data-l="zh">应用</span></b><small><span data-l="en">Post bounties, take slots, run a verifier</span><span data-l="zh">挂悬赏、接单、跑验证节点</span></small></a>
+        <a href="../network/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Network</span><span data-l="zh">网络概况</span></b><small><span data-l="en">Live bounties, copies and settlements on chain</span><span data-l="zh">链上实时的悬赏、副本和结算</span></small></a>
+        <a href="../docs/#/private-api"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></b><small><span data-l="en">Use open models; nobody can tie a prompt to you</span><span data-l="zh">用开源模型，没人能把提问和你连起来</span></small></a>
+        <a href="../docs/#/private-download"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Private download</span><span data-l="zh">私密下载</span></b><small><span data-l="en">Get a model without revealing which one</span><span data-l="zh">下载模型，不暴露你下了哪个</span></small></a>
+        <a href="../app.html#index"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i><b><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></b><small><span data-l="en">Independent copies of each open model</span><span data-l="zh">每个开源模型还有几份独立副本</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Developers</span><span data-l="zh">开发者</span></button>
+      <div class="dd-p">
+        <a href="../docs/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></i><b><span data-l="en">Documentation</span><span data-l="zh">文档</span></b><small><span data-l="en">Guides for sponsors, miners and verifiers</span><span data-l="zh">赞助方、矿工、验证节点指南</span></small></a>
+        <a href="../docs/#/quickstart"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Quick start</span><span data-l="zh">快速开始</span></b><small><span data-l="en">A local chain and a full bounty in 5 minutes</span><span data-l="zh">5 分钟跑通本地链和一份完整悬赏</span></small></a>
+        <a href="../docs/#/contracts"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></i><b><span data-l="en">Contracts</span><span data-l="zh">合约</span></b><small><span data-l="en">Functions, events and parameters</span><span data-l="zh">函数、事件和参数</span></small></a>
+        <a href="../docs/#/cli"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></i><b><span data-l="en">Command line</span><span data-l="zh">命令行</span></b><small><span data-l="en">Miner, verifier, relayer and deploy tools</span><span data-l="zh">矿工、验证节点、中继和部署工具</span></small></a>
+        <a href="../llms.txt"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></i><b>llms.txt</b><small><span data-l="en">The whole project, readable by AI agents</span><span data-l="zh">给 AI 读的整站说明</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Learn</span><span data-l="zh">了解</span></button>
+      <div class="dd-p">
+        <a href="../whitepaper/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg></i><b><span data-l="en">Whitepaper</span><span data-l="zh">白皮书</span></b><small><span data-l="en">Design, economics and security analysis</span><span data-l="zh">设计、经济模型和安全分析</span></small></a>
+        <a href="../docs/#/how-it-works"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4l6-6M11 12l6 6"/></svg></i><b><span data-l="en">How it works</span><span data-l="zh">工作原理</span></b><small><span data-l="en">Bounties, committees, probes and proofs</span><span data-l="zh">悬赏、委员会、抽查和证明</span></small></a>
+        <a href="../docs/#/privacy"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Privacy</span><span data-l="zh">隐私</span></b><small><span data-l="en">Sealed addresses and Nym, with the limits</span><span data-l="zh">加密地址和 Nym，以及局限</span></small></a>
+        <a href="../routing/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Routing report</span><span data-l="zh">路由报告</span></b><small><span data-l="en">Every network flow, and live Nym evidence</span><span data-l="zh">每条网络流量，以及真实 Nym 取证</span></small></a>
+        <a href="../docs/#/faq"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></i><b><span data-l="en">FAQ</span><span data-l="zh">常见问题</span></b><small><span data-l="en">Tokens, Filecoin, licensing and more</span><span data-l="zh">代币、Filecoin、许可证等</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Project</span><span data-l="zh">项目</span></button>
+      <div class="dd-p">
+        <a href="../roadmap/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></i><b><span data-l="en">Roadmap</span><span data-l="zh">路线图</span></b><small><span data-l="en">What is built, what is next, what blocks mainnet</span><span data-l="zh">做完了什么、下一步、上主网前要解决什么</span></small></a>
+        <a href="../security/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><b><span data-l="en">Security</span><span data-l="zh">安全</span></b><small><span data-l="en">Audit status, analysis results, disclosure</span><span data-l="zh">审计状态、分析结果、漏洞报告</span></small></a>
+        <a href="../changelog/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></i><b><span data-l="en">Changelog</span><span data-l="zh">更新日志</span></b><small><span data-l="en">Every release and what changed</span><span data-l="zh">每个版本改了什么</span></small></a>
+        <a href="../brand/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/></svg></i><b><span data-l="en">Brand</span><span data-l="zh">品牌资源</span></b><small><span data-l="en">Logo, colors and type</span><span data-l="zh">标志、颜色和字体</span></small></a>
+      </div></div>
+  </nav>
+  <div class="sh-r">
+    
+    <button class="sh-lang" type="button" data-lang-toggle><span data-l="en">中文</span><span data-l="zh">EN</span></button>
+    <a class="btn sh-cta" href="../app.html"><span data-l="en">Open app</span><span data-l="zh">打开应用</span></a>
+    <button class="sh-menu" id="shMenu" type="button" aria-label="Menu" aria-controls="shNav" aria-expanded="false"><span></span></button>
+  </div>
+</div></header>
+
+<main id="main"><div class="wrap">
+  <header class="ph">
+    <div data-l="en"><div class="kicker">Whitepaper</div><h1>Seedstake: paid, verified and private seeding for open AI models</h1><p class="meta">Version 0.6 · December 2026 · Draft</p></div><div data-l="zh"><div class="kicker">白皮书</div><h1>Seedstake：给开源大模型付费做种、可验证、不暴露做种人</h1><p class="meta">0.6 版 · 2026 年 12 月 · 草案</p></div>
+    <div class="ph-actions"><a class="btn" data-l="en" href="seedstake-whitepaper-en.pdf" download>Download PDF</a><a class="btn" data-l="zh" href="seedstake-whitepaper-zh.pdf" download>下载 PDF</a></div>
+  </header>
+  <div class="page ">
+    <div>
+      <article class="prose" data-l="en"><h2 id="abstract">Abstract</h2>
+<p>Open-weight AI models are distributed from a handful of hosts. BitTorrent can spread that load, but volunteers seed what is popular, and the largest or least fashionable models lose their seeders first. Paying seeders fixes the incentive and creates a new problem: a public record of who keeps which model, from which IP address. On the day a model is taken down, that record is a target list.</p>
+<p>Seedstake is a protocol that pays stablecoin bounties for copies of a model that are verifiably being served in ordinary BitTorrent v2 swarms, and keeps the people serving them private. A sponsor locks funds for a number of copies over a number of epochs. Miners stake to take slots. Each epoch a randomly drawn committee of verifiers probes every copy with random Merkle-proven block requests and a timing test against on-demand relaying, and votes with commit–reveal. Only passing copies are paid; whatever is not paid returns to the sponsor. Miners can add an on-chain storage proof that makes it impossible for a dishonest committee to take their stake.</p>
+<p>On the privacy side, a miner's network address never appears on chain. The chain holds only a commitment; each epoch the address is encrypted with ML-KEM-768 to the five verifiers of that epoch alone. Every request the software makes, including chain reads and the web app's transactions, can travel through the Nym mixnet, with transactions signed offline and submitted by a relayer, so a user's address never sends a transaction or holds gas. The same privacy extends to the people who use the models: a private download mode fetches a model with every tracker and peer connection through Nym, and private inference lets anyone call an open model through an API, paying with blind-signed anonymous tokens and sending prompts sealed with ML-KEM to a random node, so that no party can tie a prompt to the person who asked it. We describe the design, analyse its incentives and attacks, state its limits plainly, and report on a working implementation with 110 automated tests.</p>
+<h2 id="s1">1. Introduction</h2>
+<p>Open models are now released at hundreds of gigabytes, and their distribution is concentrated. If a host removes a model, whether through a policy change, a legal order or a business decision, what remains is whatever copies other people happen to hold. Mirrors help, but they are themselves few and visible.</p>
+<p>BitTorrent is the natural transport for files of this size. Its weakness is economic: seeding costs disk, bandwidth and attention, and nobody pays for it. Popular models are well seeded for a few weeks; everything else decays.</p>
+<p>A bounty system that pays seeders has to answer three questions.</p>
+<ol>
+<li><strong>Is the copy real?</strong> A seeder must be holding and serving the whole model, not fetching blocks on demand from someone else when checked.</li>
+<li><strong>Who decides?</strong> Checking cannot depend on one trusted party, and a dishonest checker must not be able to rob an honest seeder.</li>
+<li><strong>Who can see the seeders?</strong> Paying people on a public chain to serve files from IP addresses produces a list linking wallets, models and addresses. For the models most at risk, that list is the most dangerous artefact the system could create.</li>
+</ol>
+<p>Existing storage networks answer the first two questions for their own storage formats. Seedstake answers all three for files served in plain BitTorrent v2 swarms, which is where open models are actually downloaded.</p>
+<p><strong>Contributions.</strong></p>
+<ul>
+<li>A bounty design where funds are allocated per copy and per epoch, paid only on verification, and refunded otherwise (§3–§4).</li>
+<li>Verification over BitTorrent v2 by random committees, using Merkle-proven random blocks, a timing test against on-demand relaying, and commit–reveal voting (§5, §7).</li>
+<li>An on-chain storage proof that bounds what a dishonest committee can do to an honest miner (§6).</li>
+<li>Sealed endpoints: miner addresses committed on chain and disclosed each epoch only to that epoch's committee, under post-quantum encryption (§9.2).</li>
+<li>End-to-end network privacy through Nym, including gasless relayed transactions from the browser (§9.3–§9.4).</li>
+<li>Private download and private inference for the people who use the models, with anonymous payment tokens redeemed on chain (§9.6–§9.7).</li>
+<li>A quantitative security analysis, including the attacks the current design does not stop (§11, §14).</li>
+</ul>
+<h2 id="s2">2. Background</h2>
+<p><strong>BitTorrent v2.</strong> BEP 52 hashes each file separately into a SHA-256 Merkle tree over 16 KiB blocks. The torrent carries each file's root and the tree layer at piece granularity ("piece layers"). Any 16 KiB block can therefore be checked against the file root with a short Merkle path, and peers can exchange those proofs over the wire with <code>hash request</code> messages. Seedstake relies on exactly this: a verifier can ask for a random block and its proof from any v2 peer, and the contract can check the same proof on chain.</p>
+<p><strong>Mixnets and Nym.</strong> A mixnet hides who talks to whom by passing packets through several mixing nodes that re-encrypt, delay and reorder them, with cover traffic to hide volume. Nym is a deployed mixnet of this kind, built on Sphinx packets and the Loopix design. A local SOCKS5 client lets ordinary programs use it; <code>mixFetch</code> brings the same into a browser.</p>
+<p><strong>ML-KEM.</strong> ML-KEM (NIST FIPS 203, formerly Kyber) is a post-quantum key-encapsulation mechanism. We use ML-KEM-768 with HKDF-SHA256 and AES-256-GCM.</p>
+<p><strong>Meta-transactions.</strong> ERC-2771 lets a trusted forwarder submit a call on behalf of a signer, with the contract recovering the original sender. EIP-712 defines the typed-data signatures; EIP-2612 lets token approvals be signed the same way.</p>
+<h2 id="s3">3. System overview</h2>
+<figure class="fig">
+<svg viewBox="0 0 640 230" role="img" aria-label="A bounty grid: five rows of slots by twelve columns of epochs">
+<g font-size="12" fill="#5A6B7C">
+<text x="0" y="18">slot</text><text x="110" y="222">epoch →</text>
+</g>
+<g id="g1"></g>
+<g transform="translate(60,28)">
+<g fill="#2E8BD8">
+<rect x="0" y="0" width="30" height="30" rx="3"/><rect x="36" y="0" width="30" height="30" rx="3"/><rect x="72" y="0" width="30" height="30" rx="3"/><rect x="108" y="0" width="30" height="30" rx="3"/>
+<rect x="0" y="36" width="30" height="30" rx="3"/><rect x="36" y="36" width="30" height="30" rx="3"/><rect x="72" y="36" width="30" height="30" rx="3"/><rect x="108" y="36" width="30" height="30" rx="3"/>
+<rect x="0" y="72" width="30" height="30" rx="3"/><rect x="72" y="72" width="30" height="30" rx="3"/><rect x="108" y="72" width="30" height="30" rx="3"/>
+<rect x="0" y="108" width="30" height="30" rx="3"/><rect x="36" y="108" width="30" height="30" rx="3"/><rect x="72" y="108" width="30" height="30" rx="3"/><rect x="108" y="108" width="30" height="30" rx="3"/>
+<rect x="72" y="144" width="30" height="30" rx="3"/><rect x="108" y="144" width="30" height="30" rx="3"/>
+</g>
+<rect x="36" y="72" width="30" height="30" rx="3" fill="#E2336B"/>
+<rect x="0" y="144" width="30" height="30" rx="3" fill="#E4EAEE"/><rect x="36" y="144" width="30" height="30" rx="3" fill="#E4EAEE"/>
+<g fill="#8DC1EC"><rect x="144" y="0" width="30" height="30" rx="3"/><rect x="144" y="36" width="30" height="30" rx="3"/><rect x="144" y="72" width="30" height="30" rx="3"/><rect x="144" y="108" width="30" height="30" rx="3"/><rect x="144" y="144" width="30" height="30" rx="3"/></g>
+<g fill="#D5E8F7">
+<rect x="180" y="0" width="30" height="30" rx="3"/><rect x="216" y="0" width="30" height="30" rx="3"/><rect x="252" y="0" width="30" height="30" rx="3"/><rect x="288" y="0" width="30" height="30" rx="3"/><rect x="324" y="0" width="30" height="30" rx="3"/><rect x="360" y="0" width="30" height="30" rx="3"/><rect x="396" y="0" width="30" height="30" rx="3"/>
+<rect x="180" y="36" width="30" height="30" rx="3"/><rect x="216" y="36" width="30" height="30" rx="3"/><rect x="252" y="36" width="30" height="30" rx="3"/><rect x="288" y="36" width="30" height="30" rx="3"/><rect x="324" y="36" width="30" height="30" rx="3"/><rect x="360" y="36" width="30" height="30" rx="3"/><rect x="396" y="36" width="30" height="30" rx="3"/>
+<rect x="180" y="72" width="30" height="30" rx="3"/><rect x="216" y="72" width="30" height="30" rx="3"/><rect x="252" y="72" width="30" height="30" rx="3"/><rect x="288" y="72" width="30" height="30" rx="3"/><rect x="324" y="72" width="30" height="30" rx="3"/><rect x="360" y="72" width="30" height="30" rx="3"/><rect x="396" y="72" width="30" height="30" rx="3"/>
+<rect x="180" y="108" width="30" height="30" rx="3"/><rect x="216" y="108" width="30" height="30" rx="3"/><rect x="252" y="108" width="30" height="30" rx="3"/><rect x="288" y="108" width="30" height="30" rx="3"/><rect x="324" y="108" width="30" height="30" rx="3"/><rect x="360" y="108" width="30" height="30" rx="3"/><rect x="396" y="108" width="30" height="30" rx="3"/>
+<rect x="180" y="144" width="30" height="30" rx="3"/><rect x="216" y="144" width="30" height="30" rx="3"/><rect x="252" y="144" width="30" height="30" rx="3"/><rect x="288" y="144" width="30" height="30" rx="3"/><rect x="324" y="144" width="30" height="30" rx="3"/><rect x="360" y="144" width="30" height="30" rx="3"/><rect x="396" y="144" width="30" height="30" rx="3"/>
+</g>
+</g>
+<g font-size="12" fill="#0C2036" transform="translate(500,40)">
+<rect width="12" height="12" rx="2" fill="#2E8BD8"/><text x="20" y="11">verified, paid</text>
+<rect y="24" width="12" height="12" rx="2" fill="#E2336B"/><text x="20" y="35">failed, not paid</text>
+<rect y="48" width="12" height="12" rx="2" fill="#E4EAEE"/><text x="20" y="59">no miner yet</text>
+<rect y="72" width="12" height="12" rx="2" fill="#8DC1EC"/><text x="20" y="83">current epoch</text>
+<rect y="96" width="12" height="12" rx="2" fill="#D5E8F7"/><text x="20" y="107">scheduled</text>
+</g>
+</svg>
+<figcaption>Figure 1. A bounty is a grid of cells: one row per copy ("slot"), one column per epoch. Each cell is paid once, and only if that copy passed that epoch.</figcaption>
+</figure>
+
+<p><strong>Actors.</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Actor</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sponsor</td>
+<td>Locks stablecoin for a model: a number of copies <em>R</em>, epochs <em>M</em> and an epoch length. Anyone can top up later.</td>
+</tr>
+<tr>
+<td>Curator</td>
+<td>Confirms that the model's license allows redistribution and that the torrent matches the registration.</td>
+</tr>
+<tr>
+<td>Miner</td>
+<td>Stakes to take a slot, seeds the model, and is paid per passing epoch.</td>
+</tr>
+<tr>
+<td>Verifier</td>
+<td>Stakes once to join the verifier set; when drawn onto a committee, probes miners and votes.</td>
+</tr>
+<tr>
+<td>Relayer</td>
+<td>Optional. Submits users' signed calls so their addresses need no gas and send no transaction.</td>
+</tr>
+<tr>
+<td>Anyone</td>
+<td>Can call <code>settle</code> once an epoch's reveal window has closed.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The grid.</strong> A bounty with budget <em>B</em> defines <em>R × M</em> cells, each worth <em>r = B / (R·M)</em>. A cell is paid at most once, only if its slot passes that epoch. Unpaid cells, whether because a slot was empty, failed or voided, return to the sponsor when the bounty ends.</p>
+<h2 id="s4">4. Bounty lifecycle</h2>
+<p>A bounty moves through four states.</p>
+<ol>
+<li><strong>Pending.</strong> Created with funds locked; the sponsor may cancel and withdraw in full.</li>
+<li><strong>Active.</strong> After the curator approves, epochs start on a fixed schedule. Miners join free slots by staking <em>2r</em>. A miner who joins during epoch <em>e</em> is counted from epoch <em>e+1</em>, so nobody is paid for a partial epoch they could not have been checked on.</li>
+<li><strong>Ended.</strong> When all <em>M</em> epochs have settled, the remaining balance is withdrawable by the sponsor.</li>
+<li><strong>Cancelled.</strong> Only possible while pending.</li>
+</ol>
+<p><strong>Top-ups.</strong> Additional funds are spread over the remaining epochs, raising <em>r</em> for the cells that have not been settled. This gives the system a price signal: a model whose slots stay empty can be made more attractive by anyone, without a new bounty.</p>
+<p><strong>Leaving.</strong> A miner may request to leave; the slot is vacated at the next settlement and the stake returned if it is not owed to the bounty.</p>
+<h2 id="s5">5. Verification</h2>
+<figure class="fig">
+<svg viewBox="0 0 640 120" role="img" aria-label="One epoch: probing, then commit window, then reveal window, then settlement">
+<g font-size="12">
+<rect x="0" y="40" width="360" height="22" rx="4" fill="#CFE6F8"/><text x="10" y="56" fill="#0C2036">probing: the committee checks every slot, several times</text>
+<rect x="364" y="40" width="120" height="22" rx="4" fill="#F6D88B"/><text x="374" y="56" fill="#0C2036">commit (hash)</text>
+<rect x="488" y="40" width="120" height="22" rx="4" fill="#F4B7C9"/><text x="498" y="56" fill="#0C2036">reveal (vote)</text>
+<line x1="612" y1="30" x2="612" y2="72" stroke="#0C2036" stroke-width="2"/><text x="590" y="90" fill="#0C2036">settle</text>
+<text x="0" y="22" fill="#5A6B7C">committee of 5 drawn at the previous settlement</text>
+<text x="0" y="110" fill="#5A6B7C">epoch length: 1 hour to 31 days · commit and reveal: 12 hours each</text>
+</g>
+</svg>
+<figcaption>Figure 2. One epoch. Probing runs through the epoch; votes are committed, then revealed, then anyone settles.</figcaption>
+</figure>
+
+<h3 id="s5-1">5.1 Committee selection</h3>
+<p>At each settlement the contract draws the next epoch's committee of <em>k = 5</em> verifiers, without replacement, from the set of registered verifiers, using the seed</p>
+<p><code>seed = keccak256(blockhash(n − 1), prevrandao, bountyId, epoch)</code>.</p>
+<p>Each verifier has posted the same fixed stake, so the draw is uniform over verifiers rather than stake-weighted. A fresh committee per bounty per epoch means no verifier can plan to check a given miner, and no miner can plan for a given verifier.</p>
+<h3 id="s5-2">5.2 The probe</h3>
+<p>A probe is an ordinary BitTorrent v2 peer connection. For each slot the verifier:</p>
+<ol>
+<li>Opens a connection and records the TCP connect time as a round-trip estimate.</li>
+<li>Requests <strong>64 blocks of 16 KiB</strong> at uniformly random positions across the whole file set, each with a Merkle proof, and checks every block against the torrent's own piece layers. A miner holding a fraction <em>h</em> of the data passes all 64 with probability <em>h⁶⁴</em>: holding 95% passes about 3.7% of single probes, holding 90% passes 0.1%. Probes repeat during the epoch.</li>
+<li>Reads <strong>8 further random blocks sequentially</strong> and computes, for each, the time beyond the round trip and the transfer time at the throughput floor. If the median excess exceeds <strong>150 ms</strong>, the copy looks like it is being fetched on demand from elsewhere (§7).</li>
+<li>Fails a miner that cannot sustain <strong>2 MB/s</strong>.</li>
+</ol>
+<p>Version-1 torrents are supported with whole pieces checked against their SHA-1 hashes, but they cannot use storage proofs.</p>
+<h3 id="s5-3">5.3 Commit–reveal voting</h3>
+<p>During the commit window each committee member publishes <code>commit = keccak256(bountyId, epoch, passMask, reportHash, salt, verifier)</code>, where <em>passMask</em> has one bit per slot and <em>reportHash</em> commits to the full probe report. In the reveal window the member opens it. Because commitments are bound to the verifier's address, no member can copy another's vote. A member who commits but does not reveal loses <strong>10%</strong> of their stake.</p>
+<h3 id="s5-4">5.4 Verdict and settlement</h3>
+<p>Let <em>v</em> be the number of reveals. If <em>v &lt; 3</em> the epoch is <strong>void</strong>: nobody is paid or penalised, and the cells' value stays in the bounty. Otherwise a slot passes if its passing votes reach two thirds of the reveals (<code>passes × 10,000 ≥ v × 6,667</code>): 3 of 3, 3 of 4 or 4 of 5. Settlement pays each passing slot <em>r</em> minus the protocol fee, records a strike against each failing slot, applies evictions and slashing (§6), and draws the next committee.</p>
+<h2 id="s6">6. Storage proofs and the honest-miner guarantee</h2>
+<p>A committee vote alone would let a colluding committee fail an honest miner. Seedstake gives v2 miners a way out that does not depend on any verifier.</p>
+<p>Each epoch the contract derives <strong>two random block indices per slot</strong> from the epoch's committee seed: <code>index_j = keccak256(seed, slot, j) mod totalBlocks</code>. The miner submits those blocks with their Merkle paths up to the bounty's content commitment, and the contract recomputes the root with the SHA-256 precompile. The cost is two 16 KiB blocks of calldata and a few dozen hashes per slot per epoch.</p>
+<p>Failures are then counted in two kinds:</p>
+<ul>
+<li><strong>Hard strike:</strong> failed by the committee <em>and</em> no valid storage proof. Two hard strikes slash the stake into the bounty.</li>
+<li><strong>Soft strike:</strong> failed by the committee <em>with</em> a valid storage proof. Three soft strikes evict the miner, and the stake is <strong>returned</strong>.</li>
+</ul>
+<p><strong>Proposition.</strong> A miner who submits a valid storage proof every epoch never loses stake, whatever any committee votes.</p>
+<p><em>Argument.</em> Slashing occurs only on hard strikes; a hard strike requires the absence of a valid proof for that epoch, and the contract checks proofs itself. ∎</p>
+<p>What a dishonest committee can still do is withhold payment and, after three epochs, evict. §11 quantifies how often that can happen.</p>
+<h2 id="s7">7. Resistance to outsourcing</h2>
+<p>The cheapest way to cheat a probe is to hold nothing and, when a request arrives, fetch the block from the public swarm or an HTTP mirror. Random Merkle-proven blocks do not stop this by themselves; timing does most of the work.</p>
+<p>An honest miner answers from local disk: time to first byte is one round trip plus a disk read. An outsourcing miner must add a second network fetch, typically a full round trip to another host plus connection or request overhead. By subtracting the measured round trip and transfer time, the verifier isolates that added delay and compares it with a 150 ms threshold.</p>
+<p>This is a cost argument, not a proof. A cheater with a very fast, nearby source could stay under the threshold, but would then be paying for storage and bandwidth close by, which is most of the cost of holding the data. We also note that probing through a mixnet would destroy this signal, which is why probes go direct by default (§9.3).</p>
+<h2 id="s8">8. Per-file bounties</h2>
+<p>A model is often published in several torrents: the original repository, mirrors, quantised repacks. A bounty can name a single file, such as one shard, instead of a whole torrent. The contract stores that file's v2 root, and each miner names the torrent they actually seed. Because a v2 file root is independent of the torrent it appears in, one bounty covers every torrent containing the file, and probes and storage proofs work unchanged.</p>
+<h2 id="s9">9. Privacy</h2>
+<h3 id="s9-1">9.1 Threat model</h3>
+<p>We consider the following observers, all of whom we assume may cooperate:</p>
+<ul>
+<li>anyone reading the chain, now or in the future, including with a quantum computer;</li>
+<li>RPC providers, tracker operators, DHT crawlers and the host serving the website;</li>
+<li>a network adversary watching the user's connection;</li>
+<li>verifiers, who are honest-but-curious by default and may be sybils;</li>
+<li>the relayer.</li>
+</ul>
+<p>The asset to protect is the link between a <strong>network address</strong> and <strong>what that address does with a model</strong>: seeds it, downloads it or asks it something; and, secondarily, the link between an address and a <strong>wallet</strong>.</p>
+<p>A key observation: keeping addresses off the chain is not enough. Network metadata gives people away on its own. An address that polls bounty #3 every few minutes tells its RPC provider that it serves model #3; fetching a <code>.torrent</code> tells the host which model is wanted; a tracker announce binds an address to an infohash. Seedstake therefore treats the <strong>control plane</strong> (chain reads and writes, metadata fetches, announces, token purchases, prompts) as the thing to route through the mixnet, and keeps the <strong>data plane</strong> (hundreds of gigabytes of model data between a miner and its committee) as a declared, explained exception.</p>
+<h3 id="s9-2">9.2 Sealed endpoints</h3>
+<p>In a sealed slot the contract stores only</p>
+<p><code>endpointCommit = keccak256(abi.encode(endpoint, salt))</code>.</p>
+<p>Each epoch the miner calls <code>sealEndpoint</code> with one ciphertext per committee member. Each ciphertext is produced as:</p>
+<ol>
+<li><code>(ct, ss) = ML-KEM-768.Encaps(pk_verifier)</code></li>
+<li><code>key = HKDF-SHA256(ss, info = chainId ‖ hub ‖ bountyId ‖ slot ‖ epoch ‖ verifier)</code></li>
+<li><code>blob = ct ‖ AES-256-GCM(key, endpoint ‖ salt)</code></li>
+</ol>
+<p>Binding the key to the chain, contract, bounty, slot, epoch and recipient prevents a blob from being replayed into another context. Verifiers register their ML-KEM public key once; the contract stores its hash and emits the key in an event.</p>
+<p>A verifier decrypts its blob and recomputes the commitment. If it does not match, the slot fails with reason <code>endpoint_mismatch</code>. A miner therefore cannot show different verifiers different addresses, and cannot later claim a different one. Verifiers' public reports name sealed slots only as <code>sealed:&lt;commitment&gt;</code>. A sealed miner announces to no DHT and no tracker.</p>
+<p>We use a post-quantum KEM because the blobs are public forever. An adversary who records them today and obtains a quantum computer later still cannot read them.</p>
+<h3 id="s9-3">9.3 Network routing through Nym</h3>
+<p>All of the node software's outbound traffic can be forced through a local Nym SOCKS5 client: chain reads and transactions, <code>.torrent</code> downloads and HTTP tracker announces. UDP trackers, which SOCKS5h cannot carry, are skipped. Routing is <strong>fail-closed</strong>: if the Nym client is down, requests fail rather than fall back to a direct connection. Every command can write a ledger of each outbound connection and its route, so the claim can be checked.</p>
+<p>In the browser, a Nym switch routes chain reads through <code>mixFetch</code>.</p>
+<p>The one deliberate exception is the probe itself, which goes direct by default because a mixnet's added latency would erase the timing signal of §7. A probe exposes the miner's address only to that epoch's five verifiers, who already hold it. <code>--probe-via-nym</code> routes probes too, at the cost of the timing test.</p>
+<h3 id="s9-4">9.4 Gasless private transactions</h3>
+<p>A transaction from a user's own address reveals that address's activity to the RPC and pins it to the user's network location. With Nym on, the web app never sends one:</p>
+<ol>
+<li>The wallet signs an EIP-712 <code>ForwardRequest</code> locally, without network access. Approvals are EIP-2612 permits signed the same way.</li>
+<li>The signed request travels through <code>mixFetch</code> to a relayer.</li>
+<li>The relayer checks the target, function allowlist, value, gas limit, deadline and signature, simulates the call, and submits it through the ERC-2771 forwarder, paying the gas.</li>
+<li>The hub recovers the original signer as <code>_msgSender()</code>.</li>
+</ol>
+<p>The relayer can refuse or delay a request but cannot alter or forge one. The user's address needs no native token at all.</p>
+<h3 id="s9-5">9.5 What each party learns</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Observer</th>
+<th>Learns</th>
+<th>Does not learn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chain readers</td>
+<td>Wallets, stakes, payouts, commitments, ciphertexts</td>
+<td>Any sealed miner's address</td>
+</tr>
+<tr>
+<td>RPC, trackers, site host (Nym on)</td>
+<td>Requests from a Nym exit</td>
+<td>Who sent them</td>
+</tr>
+<tr>
+<td>Relayer</td>
+<td>Which wallet acted</td>
+<td>The user's IP address</td>
+</tr>
+<tr>
+<td>A committee member</td>
+<td>Sealed addresses for that epoch's bounty</td>
+<td>Addresses from other epochs or bounties</td>
+</tr>
+<tr>
+<td>Quantum adversary, later</td>
+<td>Everything chain readers learn</td>
+<td>Sealed addresses</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s9-6">9.6 Private download</h3>
+<p><code>seedstake get</code> fetches a bounty's <code>.torrent</code> through Nym, checks it against the chain, and downloads with libtorrent configured to send every tracker and peer connection through the SOCKS5 client (<code>proxy_peer_connections</code>), with DHT, local peer discovery, UPnP, NAT-PMP and uTP disabled, incoming connections refused and <code>anonymous_mode</code> on. UDP trackers are dropped because the SOCKS5 path carries TCP only. Without a proxy the command refuses to run, and with a dead proxy nothing downloads. Seeders, trackers and the torrent host see a Nym exit. Large models are slow over five hops; running inside NymVPN's fast mode trades some anonymity for speed.</p>
+<h3 id="s9-7">9.7 Private inference</h3>
+<p>Nodes that hold a model can serve it through an API. They stake in an <code>InferenceRegistry</code>, publish an ML-KEM-768 key and an endpoint, and optionally an attestation hash.</p>
+<p><strong>Anonymous payment.</strong> A user deposits stablecoin into a <code>CreditVault</code> (through the relayer, without gas), then obtains bearer tokens with Chaum RSA blind signatures: the client picks a random serial <em>s</em>, computes <em>m = FDH(s, key, domain, chain)</em>, sends <em>m·rᵉ mod n</em> and unblinds the signature. Each request carries one token; the node checks <em>σᵉ ≡ m (mod n)</em>, refuses serials it has seen, and later redeems tokens in batches. The vault verifies each signature with the modexp precompile, records the serial as spent and pays the node, never more than total deposits. Blinding is perfectly hiding, so the issuer cannot link a redeemed token to the deposit that bought it, even with unbounded computation. A quantum adversary could forge tokens under an old key, which short-lived keys limit, but could not break the unlinkability of tokens already issued.</p>
+<p><strong>Sealed requests.</strong> The prompt, the token and a one-time reply key are sealed to the chosen node with ML-KEM-768, HKDF-SHA256 and AES-256-GCM, bound to the node's address; the answer returns under the one-time key. Requests travel through Nym, carry no account, and go to a node chosen at random, so a node sees unlinkable one-off requests.</p>
+<p><strong>Limit.</strong> The answering node sees the prompt it answers. Hiding it from the node requires confidential-computing hardware with remote attestation; clients can already restrict themselves to nodes with an attestation hash (<code>--require-tee</code>), but verifying attestation reports is future work.</p>
+<h2 id="s10">10. Economics</h2>
+<h3 id="s10-1">10.1 Parameters</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protocol fee</td>
+<td>10% of each payout</td>
+</tr>
+<tr>
+<td>Verifier share of the fee</td>
+<td>50%, split among the members who revealed</td>
+</tr>
+<tr>
+<td>Miner stake</td>
+<td>2 × <em>r</em></td>
+</tr>
+<tr>
+<td>Committee size <em>k</em></td>
+<td>5</td>
+</tr>
+<tr>
+<td>Minimum reveals</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Pass threshold</td>
+<td>2/3 of reveals (3 of 3, 3 of 4, 4 of 5)</td>
+</tr>
+<tr>
+<td>Missed reveal</td>
+<td>10% of verifier stake</td>
+</tr>
+<tr>
+<td>Hard strikes to slash / soft strikes to evict</td>
+<td>2 / 3</td>
+</tr>
+<tr>
+<td>Storage-proof blocks per slot per epoch</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Commit and reveal windows</td>
+<td>12 hours each</td>
+</tr>
+<tr>
+<td>Epoch length</td>
+<td>1 hour to 31 days</td>
+</tr>
+<tr>
+<td>Verifier stake / unbonding</td>
+<td>1,000 USDT / 35 days</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s10-2">10.2 Worked example</h3>
+<p>A DAO posts <em>B</em> = 10,000 USDT for <em>R</em> = 5 copies over <em>M</em> = 12 monthly epochs. Each cell is worth <em>r</em> = 166.67 USDT. A passing miner receives 150.00 per epoch; 8.33 goes to the revealing verifiers and 8.33 to the treasury. A miner stakes 333.33. If every cell passes, miners earn 9,000, verifiers 500 and the treasury 500. If one slot stays empty for two epochs, 333.33 returns to the DAO.</p>
+<h3 id="s10-3">10.3 Incentives</h3>
+<ul>
+<li><strong>Miners</strong> are paid only for copies that pass, and lose stake only for repeated failures they cannot explain with a storage proof.</li>
+<li><strong>Verifiers</strong> are paid only when they reveal, cannot copy each other's votes, and are penalised for committing without revealing.</li>
+<li><strong>Sponsors</strong> pay only for verified cells and recover the rest.</li>
+<li><strong>Neglect raises the price.</strong> Top-ups increase <em>r</em> on remaining cells, which draws miners to unseeded models.</li>
+</ul>
+<h2 id="s11">11. Security analysis</h2>
+<h3 id="s11-1">11.1 Collusion within a committee</h3>
+<p>Let a fraction <em>f</em> of registered verifiers collude. With <em>k</em> = 5 and all members revealing, the number of colluders on a committee is approximately binomial <em>X ~ Bin(5, f)</em>.</p>
+<ul>
+<li><strong>False pass</strong> of a miner who does not hold the data needs at least 4 passing votes, so <em>X ≥ 4</em>.</li>
+<li><strong>False fail</strong> of an honest miner needs only 2 failing votes, so <em>X ≥ 2</em>.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Colluding fraction <em>f</em></th>
+<th>P(false pass)</th>
+<th>P(false fail)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10%</td>
+<td>0.05%</td>
+<td>8.2%</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>0.67%</td>
+<td>26.3%</td>
+</tr>
+<tr>
+<td>33%</td>
+<td>4.5%</td>
+<td>53.9%</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>18.8%</td>
+<td>81.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The threshold is deliberately asymmetric: paying for missing data is hard to force, while failing honest data is easy to force. §6 is what makes the second case tolerable. A false fail against a miner with storage proofs costs only that epoch's payment, never the stake. Colluders who instead withhold reveals to void epochs lose 10% of their stake each time.</p>
+<h3 id="s11-2">11.2 Sybil verifiers and address exposure</h3>
+<p>This is the most important open problem. Anyone can register as a verifier by staking, and each committee member can read that epoch's sealed address. If a fraction <em>f</em> of verifiers belong to one adversary, the probability that at least one of them sits on a given committee is <em>1 − (1 − f)⁵</em>: 41% per epoch at <em>f</em> = 10%, 67% at 20%. Over a year of monthly epochs, exposure of a given sealed address is close to certain even at <em>f</em> = 10%.</p>
+<p>Sealed endpoints therefore protect miners from the public, from chain archives and from future quantum adversaries, but <strong>not</strong> from a well-funded adversary who registers many verifiers. The planned fix is to let miners be reachable only through a Nym address, so verifiers can probe them without ever learning an IP (§14).</p>
+<h3 id="s11-3">11.3 Randomness</h3>
+<p>The committee seed uses the previous block hash and <code>prevrandao</code>. A block producer can bias it by choosing whether to publish a block, which is a limited but real influence on committee composition. A VRF or the chain's native randomness service is on the roadmap.</p>
+<h3 id="s11-4">11.4 Administrative trust</h3>
+<p>The deployment has an admin role that can pause the hub, change parameters, set the treasury and withdraw protocol fees, and a curator role that approves bounties. These are trusted roles in the current version. Pausing does not let the admin take bounty or stake funds, and an accounting invariant (the token balance equals the sum of all bounty balances, stakes, claimable amounts and fees) is fuzz-tested.</p>
+<h3 id="s11-5">11.5 The relayer</h3>
+<p>A relayer sees which wallet acts and when, and could censor. It cannot forge or modify requests, because the forwarder verifies EIP-712 signatures and nonces and the hub checks deadlines. Anyone can run a relayer, and users can always fall back to sending transactions themselves.</p>
+<h2 id="s12">12. Implementation</h2>
+<p>The reference implementation is open source.</p>
+<ul>
+<li><strong>Contracts:</strong> Solidity 0.8.24 with OpenZeppelin 5.0.2 (AccessControl, Pausable, ReentrancyGuard, ERC2771Context, ERC2771Forwarder). The hub is about 810 lines.</li>
+<li><strong>Node software:</strong> about 3,000 lines of Python: miner (seeding through libtorrent, sealing, storage proofs), verifier (probes, ML-KEM, commit–reveal), relayer, deployment tools and the availability index.</li>
+<li><strong>Web app:</strong> a static site with no build step. It computes torrent infohashes and content commitments in the browser, signs relayed calls, and is fully bilingual.</li>
+<li><strong>Tests:</strong> 46 contract tests including invariant fuzzing (about 95% line coverage) and 64 Python tests covering end-to-end bounties on a local chain, real BitTorrent seeding and probing, the privacy layer and browser flows.</li>
+</ul>
+<p>Automated tests use a local SOCKS5 proxy and a <code>mixFetch</code> stand-in for Nym. Evidence from the live mixnet is produced separately with <code>tools/nym_evidence.py</code>.</p>
+<h2 id="s13">13. Related work</h2>
+<p><strong>Filecoin</strong> proves storage of sealed replicas with Proof-of-Replication and Proof-of-Spacetime, and makes retrieval a separate market. Seedstake does not change how data is stored; it pays for copies already being served over BitTorrent, the format the models are downloaded in.</p>
+<p><strong>Arweave</strong> sells permanent storage for a one-time fee backed by an endowment. It suits small, permanent records; it does not provide BitTorrent swarms for hundred-gigabyte models, nor seeder privacy.</p>
+<p><strong>Paid storage networks</strong> such as Storj and Sia pay hosts for encrypted, erasure-coded storage behind their own clients.</p>
+<p><strong>Token-incentivised BitTorrent</strong> systems pay for bandwidth within their own clients and networks; they do not verify full copies of a specific file set or hide seeders.</p>
+<p><strong>Mirrors and hosts</strong> such as model hubs remain the main distribution channel; Seedstake is designed to sit alongside them as a backstop.</p>
+<h2 id="s14">14. Limitations and future work</h2>
+<ul>
+<li><strong>Sybil verifiers can collect addresses</strong> (§11.2). Planned: Nym-only miner endpoints, verifier reputation, and higher stakes for verifiers who see sealed slots.</li>
+<li><strong>Committee randomness</strong> can be biased by block producers (§11.3). Planned: VRF-based draws.</li>
+<li><strong>Admin and curator roles are trusted</strong> (§11.4). Planned: timelocks, then governance.</li>
+<li><strong>ML-KEM implementation.</strong> The current Python implementation passes the NIST test vectors but is not hardened against side channels. Wallet signatures remain classical ECDSA.</li>
+<li><strong>Live-mixnet evaluation.</strong> The design has been tested end to end against stand-ins; measurements on the live Nym network are the next step.</li>
+<li><strong>Inference nodes see prompts.</strong> Until attested confidential computing is supported, a node sees each prompt it answers, though not who sent it.</li>
+<li><strong>The token issuer is trusted for issuance limits.</strong> It cannot redeem or link tokens, but it decides how many tokens a deposit buys. Planned: several issuers with threshold signing.</li>
+<li><strong>No external audit yet.</strong> The contracts must not hold real funds until audited.</li>
+</ul>
+<h2 id="s15">15. Conclusion</h2>
+<p>Paying people to keep open models available is easy to propose and hard to make safe. Seedstake pays only for copies that a random committee can verify block by block, protects honest miners with on-chain storage proofs, and keeps miners' addresses off the chain and their traffic inside a mixnet. The remaining gaps, chiefly sybil verifiers, are stated with numbers above, and the roadmap addresses them before any mainnet deployment.</p>
+<h2 id="references">References</h2>
+<ol>
+<li>A. Norberg. <em>BEP 52: The BitTorrent Protocol Specification v2.</em> BitTorrent.org, 2017.</li>
+<li>NIST. <em>FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard.</em> 2024.</li>
+<li>H. Krawczyk, P. Eronen. <em>RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF).</em> IETF, 2010.</li>
+<li>M. Dworkin. <em>NIST SP 800-38D: Galois/Counter Mode (GCM) and GMAC.</em> 2007.</li>
+<li>C. Diaz, H. Halpin, A. Kiayias. <em>The Nym Network.</em> 2021.</li>
+<li>A. M. Piotrowska, J. Hayes, T. Elahi, S. Meiser, G. Danezis. <em>The Loopix Anonymity System.</em> USENIX Security, 2017.</li>
+<li>G. Danezis, I. Goldberg. <em>Sphinx: A Compact and Provably Secure Mix Format.</em> IEEE S&amp;P, 2009.</li>
+<li>R. Bloemen, L. Logvinov, J. Evans. <em>EIP-712: Typed structured data hashing and signing.</em> 2017.</li>
+<li>M. Lundfall. <em>EIP-2612: Permit extension for EIP-20 signed approvals.</em> 2020.</li>
+<li>R. Bulgakov et al. <em>ERC-2771: Secure protocol for native meta transactions.</em> 2020.</li>
+<li>Protocol Labs. <em>Filecoin: A Decentralized Storage Network.</em> 2017.</li>
+<li>S. Williams et al. <em>Arweave: A Protocol for Economically Sustainable Information Permanence.</em> 2019.</li>
+</ol></article>
+      <article class="prose" data-l="zh"><h2 id="h1-zh">摘要</h2>
+<p>开源权重的大模型集中在少数几个站点分发。BitTorrent 能分担流量，但志愿者只做热门模型的种，体积最大、最不时髦的模型最先没人做种。给做种人付钱能解决动力问题，却带来新问题：一份公开记录，写着谁在哪个 IP 上保存了哪个模型。模型被下架的那天，这份记录就是追查名单。</p>
+<p>Seedstake 是一个协议：为在普通 BitTorrent v2 种子群里可验证地对外提供的模型副本支付稳定币悬赏，同时不暴露提供副本的人。赞助方为若干份副本、若干个周期锁定资金；矿工押金接单。每一期，随机抽出的验证委员会用带 Merkle 证明的随机数据块请求和一项防临时转取的计时测试抽查每份副本，并用"先提交后揭示"的方式投票。只有通过的副本拿钱，没花出去的钱退还赞助方。矿工还可以提交链上存储证明，使不诚实的委员会无法拿走他们的押金。</p>
+<p>隐私方面，矿工的网络地址从不上链。链上只有一个承诺；每一期，地址用 ML-KEM-768 只加密给这一期的五个验证节点。软件发出的每个请求，包括链上读取和网页应用的交易，都可以走 Nym 混淆网络；交易离线签名后由中继提交，用户地址从不自己发交易，也不需要持有 gas。同样的隐私延伸到使用模型的人：私密下载让每个 tracker 和节点连接都经 Nym；私密调用让任何人通过 API 使用开源模型，用盲签名的匿名券付费，提示词用 ML-KEM 加密后发给随机节点，没有任何一方能把一次提问和提问的人连起来。本文介绍设计，分析激励和攻击，直说局限，并报告一个带 110 个自动化测试的可运行实现。</p>
+<h2 id="s1-zh">1. 引言</h2>
+<p>现在的开源模型动辄几百 GB，分发高度集中。一旦某个站点下架模型，不管是因为政策变化、法律命令还是商业决定，剩下的就只有别人碰巧保存的副本。镜像站有帮助，但镜像本身也少，而且目标明显。</p>
+<p>这个体量的文件，BitTorrent 是天然的传输方式。它的弱点在经济上：做种要花硬盘、带宽和精力，却没人付钱。热门模型的种能热几周，其余的慢慢没了。</p>
+<p>一个给做种人付钱的悬赏系统要回答三个问题。</p>
+<ol>
+<li><strong>副本是真的吗？</strong> 做种人必须真的保存并提供整个模型，而不是被抽查时临时从别处取数据块。</li>
+<li><strong>谁来判定？</strong> 检查不能依赖单个可信方，不诚实的检查者也不能抢走诚实做种人的钱。</li>
+<li><strong>谁能看到做种人？</strong> 在公链上付钱让人从某些 IP 提供文件，会生成一份把钱包、模型和地址连在一起的名单。对最容易被下架的模型来说，这份名单是系统可能制造出的最危险的东西。</li>
+</ol>
+<p>现有的存储网络针对自己的存储格式回答了前两个问题。Seedstake 针对普通 BitTorrent v2 种子群里的文件回答全部三个问题，而开源模型实际就是在这些种子群里被下载的。</p>
+<p><strong>本文贡献。</strong></p>
+<ul>
+<li>一种按副本、按周期分配资金的悬赏设计：只有验证通过才付钱，否则退款（§3–§4）。</li>
+<li>在 BitTorrent v2 上由随机委员会验证：带 Merkle 证明的随机数据块、防临时转取的计时测试、先提交后揭示的投票（§5、§7）。</li>
+<li>一种链上存储证明，限定了不诚实委员会能对诚实矿工造成的损害（§6）。</li>
+<li>加密地址：矿工地址在链上只存承诺，每期只用抗量子加密透露给这一期的委员会（§9.2）。</li>
+<li>通过 Nym 实现端到端网络隐私，包括浏览器里的免 gas 中继交易（§9.3–§9.4）。</li>
+<li>面向模型使用者的私密下载和私密调用，以及在链上兑现的匿名付费券（§9.6–§9.7）。</li>
+<li>一份量化的安全分析，包括当前设计挡不住的攻击（§11、§14）。</li>
+</ul>
+<h2 id="s2-zh">2. 背景</h2>
+<p><strong>BitTorrent v2。</strong> BEP 52 把每个文件单独做成 16 KiB 数据块上的 SHA-256 Merkle 树。种子里带着每个文件的根，以及分片粒度的一层树节点（piece layers）。所以任何一个 16 KiB 数据块都可以用一条很短的 Merkle 路径对照文件根校验，节点之间也能用 <code>hash request</code> 消息交换这些证明。Seedstake 正是依靠这一点：验证节点可以向任何 v2 节点请求一个随机数据块及其证明，合约也能在链上校验同样的证明。</p>
+<p><strong>混淆网络和 Nym。</strong> 混淆网络让数据包经过多个混淆节点，每个节点重新加密、延迟、打乱顺序，再加上掩护流量隐藏流量大小，从而隐藏谁在和谁通信。Nym 就是一个已上线的这类网络，基于 Sphinx 数据包和 Loopix 设计。本地的 SOCKS5 客户端让普通程序可以使用它；<code>mixFetch</code> 把同样的能力带进浏览器。</p>
+<p><strong>ML-KEM。</strong> ML-KEM（NIST FIPS 203，前身是 Kyber）是一种抗量子的密钥封装机制。我们使用 ML-KEM-768，配合 HKDF-SHA256 和 AES-256-GCM。</p>
+<p><strong>元交易。</strong> ERC-2771 允许一个受信任的转发合约代签名人提交调用，由目标合约还原原始发送者。EIP-712 定义了结构化数据签名；EIP-2612 让代币授权也能这样签名。</p>
+<h2 id="s3-zh">3. 系统概览</h2>
+<figure class="fig">
+<svg viewBox="0 0 640 230" role="img" aria-label="悬赏格：五行席位乘以十二列周期">
+<g font-size="12" fill="#5A6B7C">
+<text x="0" y="18">席位</text><text x="110" y="222">周期 →</text>
+</g>
+<g transform="translate(60,28)">
+<g fill="#2E8BD8">
+<rect x="0" y="0" width="30" height="30" rx="3"/><rect x="36" y="0" width="30" height="30" rx="3"/><rect x="72" y="0" width="30" height="30" rx="3"/><rect x="108" y="0" width="30" height="30" rx="3"/>
+<rect x="0" y="36" width="30" height="30" rx="3"/><rect x="36" y="36" width="30" height="30" rx="3"/><rect x="72" y="36" width="30" height="30" rx="3"/><rect x="108" y="36" width="30" height="30" rx="3"/>
+<rect x="0" y="72" width="30" height="30" rx="3"/><rect x="72" y="72" width="30" height="30" rx="3"/><rect x="108" y="72" width="30" height="30" rx="3"/>
+<rect x="0" y="108" width="30" height="30" rx="3"/><rect x="36" y="108" width="30" height="30" rx="3"/><rect x="72" y="108" width="30" height="30" rx="3"/><rect x="108" y="108" width="30" height="30" rx="3"/>
+<rect x="72" y="144" width="30" height="30" rx="3"/><rect x="108" y="144" width="30" height="30" rx="3"/>
+</g>
+<rect x="36" y="72" width="30" height="30" rx="3" fill="#E2336B"/>
+<rect x="0" y="144" width="30" height="30" rx="3" fill="#E4EAEE"/><rect x="36" y="144" width="30" height="30" rx="3" fill="#E4EAEE"/>
+<g fill="#8DC1EC"><rect x="144" y="0" width="30" height="30" rx="3"/><rect x="144" y="36" width="30" height="30" rx="3"/><rect x="144" y="72" width="30" height="30" rx="3"/><rect x="144" y="108" width="30" height="30" rx="3"/><rect x="144" y="144" width="30" height="30" rx="3"/></g>
+<g fill="#D5E8F7">
+<rect x="180" y="0" width="30" height="30" rx="3"/><rect x="216" y="0" width="30" height="30" rx="3"/><rect x="252" y="0" width="30" height="30" rx="3"/><rect x="288" y="0" width="30" height="30" rx="3"/><rect x="324" y="0" width="30" height="30" rx="3"/><rect x="360" y="0" width="30" height="30" rx="3"/><rect x="396" y="0" width="30" height="30" rx="3"/>
+<rect x="180" y="36" width="30" height="30" rx="3"/><rect x="216" y="36" width="30" height="30" rx="3"/><rect x="252" y="36" width="30" height="30" rx="3"/><rect x="288" y="36" width="30" height="30" rx="3"/><rect x="324" y="36" width="30" height="30" rx="3"/><rect x="360" y="36" width="30" height="30" rx="3"/><rect x="396" y="36" width="30" height="30" rx="3"/>
+<rect x="180" y="72" width="30" height="30" rx="3"/><rect x="216" y="72" width="30" height="30" rx="3"/><rect x="252" y="72" width="30" height="30" rx="3"/><rect x="288" y="72" width="30" height="30" rx="3"/><rect x="324" y="72" width="30" height="30" rx="3"/><rect x="360" y="72" width="30" height="30" rx="3"/><rect x="396" y="72" width="30" height="30" rx="3"/>
+<rect x="180" y="108" width="30" height="30" rx="3"/><rect x="216" y="108" width="30" height="30" rx="3"/><rect x="252" y="108" width="30" height="30" rx="3"/><rect x="288" y="108" width="30" height="30" rx="3"/><rect x="324" y="108" width="30" height="30" rx="3"/><rect x="360" y="108" width="30" height="30" rx="3"/><rect x="396" y="108" width="30" height="30" rx="3"/>
+<rect x="180" y="144" width="30" height="30" rx="3"/><rect x="216" y="144" width="30" height="30" rx="3"/><rect x="252" y="144" width="30" height="30" rx="3"/><rect x="288" y="144" width="30" height="30" rx="3"/><rect x="324" y="144" width="30" height="30" rx="3"/><rect x="360" y="144" width="30" height="30" rx="3"/><rect x="396" y="144" width="30" height="30" rx="3"/>
+</g>
+</g>
+<g font-size="12" fill="#0C2036" transform="translate(500,40)">
+<rect width="12" height="12" rx="2" fill="#2E8BD8"/><text x="20" y="11">验证通过，已付</text>
+<rect y="24" width="12" height="12" rx="2" fill="#E2336B"/><text x="20" y="35">没通过，不付</text>
+<rect y="48" width="12" height="12" rx="2" fill="#E4EAEE"/><text x="20" y="59">还没有矿工</text>
+<rect y="72" width="12" height="12" rx="2" fill="#8DC1EC"/><text x="20" y="83">本期</text>
+<rect y="96" width="12" height="12" rx="2" fill="#D5E8F7"/><text x="20" y="107">待进行</text>
+</g>
+</svg>
+<figcaption>图 1. 一份悬赏是一张格子表：每行是一份副本（"席位"），每列是一个周期。每格最多付一次，而且只在这份副本这一期通过时才付。</figcaption>
+</figure>
+
+<p><strong>参与方。</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>参与方</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>赞助方</td>
+<td>为一个模型锁定稳定币：副本数 <em>R</em>、周期数 <em>M</em> 和每期长度。之后任何人都能追加。</td>
+</tr>
+<tr>
+<td>审核员</td>
+<td>确认模型许可证允许再分发，种子与登记内容一致。</td>
+</tr>
+<tr>
+<td>矿工</td>
+<td>押金占一个席位，做种，每通过一期拿一期的钱。</td>
+</tr>
+<tr>
+<td>验证节点</td>
+<td>一次性押金加入验证节点池；被抽进委员会时抽查矿工并投票。</td>
+</tr>
+<tr>
+<td>中继</td>
+<td>可选。代用户提交已签名的调用，使用户地址不需要 gas、也不发交易。</td>
+</tr>
+<tr>
+<td>任何人</td>
+<td>某一期揭示窗口关闭后都可以调用 <code>settle</code> 结算。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>格子表。</strong> 预算为 <em>B</em> 的悬赏定义了 <em>R × M</em> 个格子，每格价值 <em>r = B / (R·M)</em>。每格最多付一次，只在该席位这一期通过时付。没付出去的格子，不管是因为席位空着、没通过还是作废，都在悬赏结束时退给赞助方。</p>
+<h2 id="s4-zh">4. 悬赏的生命周期</h2>
+<p>悬赏有四个状态。</p>
+<ol>
+<li><strong>待审核。</strong> 创建时锁定资金；赞助方可以取消并全额取回。</li>
+<li><strong>进行中。</strong> 审核员批准后，周期按固定时间表开始。矿工押 <em>2r</em> 占空席位。在第 <em>e</em> 期中途加入的矿工从第 <em>e+1</em> 期开始计算，所以没人会因为一个无法被完整检查的半期拿钱。</li>
+<li><strong>已结束。</strong> <em>M</em> 期全部结算后，剩余余额可由赞助方提走。</li>
+<li><strong>已取消。</strong> 只能在待审核时取消。</li>
+</ol>
+<p><strong>追加。</strong> 追加的资金分摊到剩余周期，提高尚未结算格子的 <em>r</em>。这给系统一个价格信号：席位一直空着的模型，任何人都可以不用新开悬赏就让它更有吸引力。</p>
+<p><strong>退出。</strong> 矿工可以申请退出；席位在下次结算时腾出，押金如果不欠悬赏就退还。</p>
+<h2 id="s5-zh">5. 验证</h2>
+<figure class="fig">
+<svg viewBox="0 0 640 120" role="img" aria-label="一个周期：抽查，然后提交窗口，然后揭示窗口，然后结算">
+<g font-size="12">
+<rect x="0" y="40" width="360" height="22" rx="4" fill="#CFE6F8"/><text x="10" y="56" fill="#0C2036">抽查：委员会多次检查每个席位</text>
+<rect x="364" y="40" width="120" height="22" rx="4" fill="#F6D88B"/><text x="374" y="56" fill="#0C2036">提交（哈希）</text>
+<rect x="488" y="40" width="120" height="22" rx="4" fill="#F4B7C9"/><text x="498" y="56" fill="#0C2036">揭示（投票）</text>
+<line x1="612" y1="30" x2="612" y2="72" stroke="#0C2036" stroke-width="2"/><text x="596" y="90" fill="#0C2036">结算</text>
+<text x="0" y="22" fill="#5A6B7C">5 人委员会在上一次结算时抽出</text>
+<text x="0" y="110" fill="#5A6B7C">每期长度：1 小时到 31 天 · 提交和揭示各 12 小时</text>
+</g>
+</svg>
+<figcaption>图 2. 一个周期。抽查贯穿整期；投票先提交、再揭示，然后任何人都能结算。</figcaption>
+</figure>
+
+<h3 id="s5-1-zh">5.1 抽选委员会</h3>
+<p>每次结算时，合约从已注册的验证节点中不放回地抽出下一期的 <em>k = 5</em> 人委员会，种子为</p>
+<p><code>seed = keccak256(blockhash(n − 1), prevrandao, bountyId, epoch)</code>。</p>
+<p>每个验证节点交的押金相同，所以是按节点均匀抽取，而不是按押金加权。每个悬赏每一期都换一批委员会，验证节点没法事先盯上某个矿工，矿工也没法事先针对某个验证节点。</p>
+<h3 id="s5-2-zh">5.2 抽查</h3>
+<p>一次抽查就是一个普通的 BitTorrent v2 节点连接。对每个席位，验证节点：</p>
+<ol>
+<li>建立连接，把 TCP 建连时间记作一次往返时间的估计。</li>
+<li>在整个文件集里均匀随机地请求 <strong>64 个 16 KiB 数据块</strong>，每块都带 Merkle 证明，逐块对照种子自带的 piece layers 校验。只保存了比例为 <em>h</em> 数据的矿工，64 块全过的概率是 <em>h⁶⁴</em>：保存 95% 只有约 3.7% 能通过单次抽查，保存 90% 只有 0.1%。一期之内会多次抽查。</li>
+<li>再<strong>顺序读取 8 个随机数据块</strong>，对每一块算出扣除往返时间和按最低吞吐计算的传输时间之后多出来的时间。如果多出时间的中位数超过 <strong>150 毫秒</strong>，这份副本看起来就是被抽查时从别处临时取来的（§7）。</li>
+<li>达不到 <strong>2 MB/s</strong> 的矿工判为不通过。</li>
+</ol>
+<p>也支持 v1 种子，用完整分片对照 SHA-1 哈希校验，但 v1 种子用不了存储证明。</p>
+<h3 id="s5-3-zh">5.3 先提交后揭示</h3>
+<p>在提交窗口内，每个委员会成员发布 <code>commit = keccak256(bountyId, epoch, passMask, reportHash, salt, verifier)</code>，其中 <em>passMask</em> 每个席位一位，<em>reportHash</em> 是对完整抽查报告的承诺。在揭示窗口内公开。因为承诺绑定了验证节点自己的地址，成员没法抄别人的票。提交了却不揭示的成员损失押金的 <strong>10%</strong>。</p>
+<h3 id="s5-4-zh">5.4 判定与结算</h3>
+<p>设 <em>v</em> 为揭示的票数。如果 <em>v &lt; 3</em>，这一期<strong>作废</strong>：没人拿钱，也没人受罚，这些格子的钱留在悬赏里。否则，一个席位的通过票达到揭示数的三分之二就算通过（<code>通过票 × 10,000 ≥ v × 6,667</code>）：3 票中 3、4 票中 3 或 5 票中 4。结算时向每个通过的席位支付 <em>r</em> 减去协议费，给每个没通过的席位记一次失败，执行驱逐和罚没（§6），并抽出下一期的委员会。</p>
+<h2 id="s6-zh">6. 存储证明与对诚实矿工的保证</h2>
+<p>光靠委员会投票，串通的委员会就能判诚实矿工不通过。Seedstake 给 v2 矿工一条不依赖任何验证节点的出路。</p>
+<p>每一期，合约用这一期委员会的种子为<strong>每个席位推出两个随机数据块编号</strong>：<code>index_j = keccak256(seed, slot, j) mod totalBlocks</code>。矿工提交这两块数据，附上通到悬赏内容承诺的 Merkle 路径，合约用 SHA-256 预编译合约重算根。成本是每个席位每期两块 16 KiB 的调用数据和几十次哈希。</p>
+<p>于是失败分成两种：</p>
+<ul>
+<li><strong>硬失败：</strong> 被委员会判不通过，<em>并且</em>没有有效的存储证明。两次硬失败罚没押金，归入悬赏。</li>
+<li><strong>软失败：</strong> 被委员会判不通过，<em>但</em>有有效的存储证明。三次软失败会被移出席位，押金<strong>退还</strong>。</li>
+</ul>
+<p><strong>命题。</strong> 每一期都提交有效存储证明的矿工，不管任何委员会怎么投票，都不会损失押金。</p>
+<p><em>论证。</em> 只有硬失败才会罚没；硬失败要求这一期没有有效证明，而证明由合约自己校验。∎</p>
+<p>不诚实的委员会仍然能做的，是扣下这一期的报酬，并在三期之后把矿工移出。§11 量化了这种情况发生的频率。</p>
+<h2 id="s7-zh">7. 防外包</h2>
+<p>骗过抽查最便宜的办法是什么都不存，请求来了再从公共种子群或 HTTP 镜像临时取那一块。只靠带 Merkle 证明的随机块拦不住这种做法，主要靠计时。</p>
+<p>诚实的矿工从本地硬盘回答：首字节时间是一次网络往返加一次磁盘读取。外包的矿工必须再多一次网络请求，通常是到另一台主机的完整往返，再加上建连或请求的开销。验证节点扣掉测得的往返时间和传输时间，就能把这段多出来的延迟分离出来，和 150 毫秒的阈值比较。</p>
+<p>这是一个成本论证，不是证明。如果作弊者有一个非常快、离得很近的数据源，可能压在阈值以下，但那样他就得在附近为存储和带宽付钱，而这正是保存数据的主要成本。另外，经过混淆网络做抽查会彻底毁掉这个信号，所以抽查默认直连（§9.3）。</p>
+<h2 id="s8-zh">8. 按文件悬赏</h2>
+<p>一个模型常常发布在好几个种子里：原仓库、镜像、量化重打包。悬赏可以只指定一个文件，比如一个分片，而不是整个种子。合约存下这个文件的 v2 根，每个矿工登记自己实际做种的种子。因为 v2 文件根与它所在的种子无关，一份悬赏就覆盖了所有包含这个文件的种子，抽查和存储证明都照常工作。</p>
+<h2 id="s9-zh">9. 隐私</h2>
+<h3 id="s9-1-zh">9.1 威胁模型</h3>
+<p>我们考虑以下观察者，并假设他们可能相互配合：</p>
+<ul>
+<li>现在或将来读链的任何人，包括拥有量子计算机的人；</li>
+<li>RPC 服务商、tracker 运营者、DHT 爬虫和托管网站的主机；</li>
+<li>监视用户网络连接的网络攻击者；</li>
+<li>验证节点：默认是诚实但好奇的，也可能是女巫；</li>
+<li>中继。</li>
+</ul>
+<p>要保护的是<strong>网络地址</strong>与<strong>这个地址对模型做了什么</strong>之间的联系：做种、下载还是提问；其次是地址与<strong>钱包</strong>之间的联系。</p>
+<p>关键的一点：链上不存地址还不够，网络元数据本身就会暴露人。一个地址每隔几分钟查一次 3 号悬赏，等于告诉它的 RPC 服务商自己在保 3 号模型；下载 <code>.torrent</code> 会告诉托管方谁想要哪个模型；tracker 公告把地址和 infohash 直接绑在一起。所以 Seedstake 把<strong>控制面</strong>（链上读写、元数据下载、公告、买券、提问）作为必须走混淆网络的部分，把<strong>数据面</strong>（矿工和委员会之间几百 GB 的模型数据）作为明确说明的例外。</p>
+<h3 id="s9-2-zh">9.2 加密地址</h3>
+<p>在加密席位里，合约只存</p>
+<p><code>endpointCommit = keccak256(abi.encode(endpoint, salt))</code>。</p>
+<p>每一期，矿工调用 <code>sealEndpoint</code>，为每个委员会成员附一份密文。每份密文这样生成：</p>
+<ol>
+<li><code>(ct, ss) = ML-KEM-768.Encaps(pk_verifier)</code></li>
+<li><code>key = HKDF-SHA256(ss, info = chainId ‖ hub ‖ bountyId ‖ slot ‖ epoch ‖ verifier)</code></li>
+<li><code>blob = ct ‖ AES-256-GCM(key, endpoint ‖ salt)</code></li>
+</ol>
+<p>把密钥绑定到链、合约、悬赏、席位、周期和收件人，防止一份密文被挪到别的场合重放。验证节点一次性登记自己的 ML-KEM 公钥；合约只存它的哈希，并在事件里发出公钥。</p>
+<p>验证节点解密自己那份并重算承诺。对不上的话，这个席位以 <code>endpoint_mismatch</code> 判为不通过。所以矿工没法给不同验证节点看不同的地址，事后也没法改口说是另一个地址。验证节点的公开报告里，加密席位只写成 <code>sealed:&lt;承诺&gt;</code>。加密做种的矿工不向任何 DHT 或 tracker 公布自己。</p>
+<p>之所以用抗量子的密钥封装，是因为这些密文永久公开。今天把它们存下来、将来拿到量子计算机的攻击者，依然读不出来。</p>
+<h3 id="s9-3-zh">9.3 经 Nym 路由</h3>
+<p>节点软件的所有出站流量都可以强制经过本地的 Nym SOCKS5 客户端：链上读写、<code>.torrent</code> 下载和 HTTP tracker 公告。SOCKS5h 承载不了的 UDP tracker 直接跳过。路由是<strong>失败即关闭</strong>的：Nym 客户端没开，请求就失败，不会退回直连。每条命令都可以记一份账本，列出每个出站连接及其路线，这个说法可以核查。</p>
+<p>在浏览器里，打开 Nym 开关后链上读取走 <code>mixFetch</code>。</p>
+<p>唯一刻意的例外是抽查本身：默认直连，因为混淆网络加的延迟会抹掉 §7 的计时信号。一次抽查只把矿工地址暴露给这一期的五个验证节点，而他们本来就持有这个地址。<code>--probe-via-nym</code> 也能让抽查走 Nym，代价是没法做计时测试。</p>
+<h3 id="s9-4-zh">9.4 免 gas 的隐私交易</h3>
+<p>从用户自己的地址发交易，会把这个地址的活动暴露给 RPC，并把它和用户的网络位置绑在一起。打开 Nym 后，网页应用从不发这种交易：</p>
+<ol>
+<li>钱包在本地、不联网地签一个 EIP-712 的 <code>ForwardRequest</code>。授权用 EIP-2612 permit，同样方式签名。</li>
+<li>签好的请求经 <code>mixFetch</code> 发到中继。</li>
+<li>中继检查目标合约、函数白名单、转账金额、gas 上限、截止时间和签名，先模拟执行，再通过 ERC-2771 转发合约提交并支付 gas。</li>
+<li>悬赏合约用 <code>_msgSender()</code> 还原出原始签名人。</li>
+</ol>
+<p>中继可以拒绝或拖延请求，但没法篡改或伪造。用户地址完全不需要持有原生代币。</p>
+<h3 id="s9-5-zh">9.5 各方能知道什么</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>观察者</th>
+<th>能知道</th>
+<th>不能知道</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读链的人</td>
+<td>钱包、押金、付款、承诺、密文</td>
+<td>任何加密矿工的地址</td>
+</tr>
+<tr>
+<td>RPC、tracker、网站主机（开 Nym）</td>
+<td>来自某个 Nym 出口的请求</td>
+<td>是谁发的</td>
+</tr>
+<tr>
+<td>中继</td>
+<td>哪个钱包在操作</td>
+<td>用户的 IP</td>
+</tr>
+<tr>
+<td>某个委员会成员</td>
+<td>这一期这个悬赏的加密地址</td>
+<td>其他周期或其他悬赏的地址</td>
+</tr>
+<tr>
+<td>未来的量子攻击者</td>
+<td>读链的人能知道的一切</td>
+<td>加密地址</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s9-6-zh">9.6 私密下载</h3>
+<p><code>seedstake get</code> 经 Nym 获取悬赏的 <code>.torrent</code> 并对照链上核对，然后用 libtorrent 下载：所有 tracker 和节点连接都经 SOCKS5 客户端（<code>proxy_peer_connections</code>），关闭 DHT、本地发现、UPnP、NAT-PMP 和 uTP，拒绝外部连入，开启 <code>anonymous_mode</code>。SOCKS5 只承载 TCP，所以丢弃 UDP tracker。没有代理时命令拒绝运行，代理断开时什么都不会下载。做种方、tracker 和种子托管方看到的都是 Nym 出口。大模型走 5 跳会很慢；在 NymVPN 快速模式里运行可以用一部分匿名性换速度。</p>
+<h3 id="s9-7-zh">9.7 私密调用</h3>
+<p>持有模型的节点可以通过 API 提供服务。它们在 <code>InferenceRegistry</code> 押金，公布 ML-KEM-768 公钥和服务地址，可选登记远程证明哈希。</p>
+<p><strong>匿名付费。</strong> 用户向 <code>CreditVault</code> 存入稳定币（经中继，不需要 gas），然后用 Chaum RSA 盲签名换取不记名券：客户端选随机券号 <em>s</em>，计算 <em>m = FDH(s, 密钥, 域, 链)</em>，发送 <em>m·rᵉ mod n</em>，再去盲得到签名。每次请求附一张券；节点检查 <em>σᵉ ≡ m (mod n)</em>，拒绝见过的券号，之后批量兑现。合约用 modexp 预编译验证每个签名，记下已花的券号并付款给节点，总付款永远不超过总存款。盲化是完美隐藏的，所以即使算力无限，签发方也无法把兑现的券和买券的存款对上。量子攻击者可以伪造旧密钥下的券（靠短有效期限制），但无法打破已签发券的不可关联性。</p>
+<p><strong>加密请求。</strong> 提示词、券和一次性回复密钥用 ML-KEM-768、HKDF-SHA256 和 AES-256-GCM 加密给选中的节点，并绑定节点地址；回答用一次性密钥加密返回。请求经 Nym 发出、不带账号、随机选节点，所以节点看到的是互相无法关联的单次请求。</p>
+<p><strong>局限。</strong> 回答的节点能看到它回答的那条提示词。要连节点也藏住，需要带远程证明的机密计算硬件；客户端已经可以只选登记了证明哈希的节点（<code>--require-tee</code>），但校验证明报告是后续工作。</p>
+<h2 id="s10-zh">10. 经济模型</h2>
+<h3 id="s10-1-zh">10.1 参数</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>协议费</td>
+<td>每笔付款的 10%</td>
+</tr>
+<tr>
+<td>验证节点分成</td>
+<td>协议费的 50%，由揭示了的成员平分</td>
+</tr>
+<tr>
+<td>矿工押金</td>
+<td>2 × <em>r</em></td>
+</tr>
+<tr>
+<td>委员会人数 <em>k</em></td>
+<td>5</td>
+</tr>
+<tr>
+<td>最少揭示数</td>
+<td>3</td>
+</tr>
+<tr>
+<td>通过门槛</td>
+<td>揭示数的 2/3（3 中 3、4 中 3、5 中 4）</td>
+</tr>
+<tr>
+<td>未揭示</td>
+<td>罚验证节点押金的 10%</td>
+</tr>
+<tr>
+<td>硬失败罚没次数 / 软失败移出次数</td>
+<td>2 / 3</td>
+</tr>
+<tr>
+<td>每席每期存储证明块数</td>
+<td>2</td>
+</tr>
+<tr>
+<td>提交和揭示窗口</td>
+<td>各 12 小时</td>
+</tr>
+<tr>
+<td>每期长度</td>
+<td>1 小时到 31 天</td>
+</tr>
+<tr>
+<td>验证节点押金 / 解押期</td>
+<td>1,000 USDT / 35 天</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s10-2-zh">10.2 算一个例子</h3>
+<p>一个 DAO 拿出 <em>B</em> = 10,000 USDT，要 <em>R</em> = 5 份副本，<em>M</em> = 12 个月度周期。每格价值 <em>r</em> = 166.67 USDT。通过的矿工每期拿 150.00；8.33 给揭示了的验证节点，8.33 进金库。矿工押金 333.33。如果每格都通过，矿工共得 9,000，验证节点 500，金库 500。如果有一个席位空了两期，333.33 退回 DAO。</p>
+<h3 id="s10-3-zh">10.3 激励</h3>
+<ul>
+<li><strong>矿工</strong> 只为通过的副本拿钱，只有在拿不出存储证明的情况下反复失败才会损失押金。</li>
+<li><strong>验证节点</strong> 只有揭示了才拿钱，抄不了别人的票，提交了却不揭示要受罚。</li>
+<li><strong>赞助方</strong> 只为验证通过的格子付钱，其余拿回。</li>
+<li><strong>没人管的模型价格会涨。</strong> 追加会提高剩余格子的 <em>r</em>，把矿工吸引到没人做种的模型上。</li>
+</ul>
+<h2 id="s11-zh">11. 安全分析</h2>
+<h3 id="s11-1-zh">11.1 委员会内部串通</h3>
+<p>设已注册验证节点中有比例 <em>f</em> 在串通。在 <em>k</em> = 5 且全员揭示时，委员会里串通者的人数近似服从二项分布 <em>X ~ Bin(5, f)</em>。</p>
+<ul>
+<li>让一个<strong>没有数据</strong>的矿工<strong>假通过</strong>，需要至少 4 张通过票，即 <em>X ≥ 4</em>。</li>
+<li>让一个<strong>诚实</strong>矿工<strong>假失败</strong>，只需要 2 张失败票，即 <em>X ≥ 2</em>。</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>串通比例 <em>f</em></th>
+<th>假通过概率</th>
+<th>假失败概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10%</td>
+<td>0.05%</td>
+<td>8.2%</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>0.67%</td>
+<td>26.3%</td>
+</tr>
+<tr>
+<td>33%</td>
+<td>4.5%</td>
+<td>53.9%</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>18.8%</td>
+<td>81.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>门槛是有意不对称的：硬让系统为不存在的数据付钱很难，硬判诚实数据不通过却很容易。§6 正是让后一种情况可以承受的原因：对有存储证明的矿工，一次假失败只损失这一期的报酬，绝不会损失押金。改为不揭示、让周期作废的串通者，每次损失 10% 押金。</p>
+<h3 id="s11-2-zh">11.2 女巫验证节点与地址暴露</h3>
+<p>这是最重要的未解决问题。任何人押钱就能注册为验证节点，而每个委员会成员都能读到这一期的加密地址。如果比例为 <em>f</em> 的验证节点属于同一个攻击者，那么某个委员会里至少有一个他的人的概率是 <em>1 − (1 − f)⁵</em>：<em>f</em> = 10% 时每期 41%，20% 时每期 67%。按月度周期跑一年，即使 <em>f</em> = 10%，某个加密地址被暴露也几乎是必然的。</p>
+<p>所以加密地址能挡住公众、链上存档和未来的量子攻击者，但<strong>挡不住</strong>一个注册了大量验证节点、资金充足的攻击者。计划中的修复是让矿工只能通过 Nym 地址访问，验证节点能抽查却永远拿不到 IP（§14）。</p>
+<h3 id="s11-3-zh">11.3 随机性</h3>
+<p>委员会种子使用上一个区块哈希和 <code>prevrandao</code>。出块者可以通过选择是否发布区块来影响它，这对委员会组成是一种有限但真实的影响。VRF 或链上原生随机数服务已列入路线图。</p>
+<h3 id="s11-4-zh">11.4 管理权限</h3>
+<p>部署里有一个管理员角色，可以暂停合约、修改参数、设置金库地址和提取协议费；还有一个审核员角色负责批准悬赏。当前版本里这些都是受信任角色。暂停并不能让管理员拿走悬赏资金或押金；一条记账不变式（代币余额等于所有悬赏余额、押金、待提取金额和协议费之和）经过了模糊测试。</p>
+<h3 id="s11-5-zh">11.5 中继</h3>
+<p>中继能看到哪个钱包在什么时候操作，也可能拒绝服务。它没法伪造或修改请求，因为转发合约校验 EIP-712 签名和 nonce，悬赏合约检查截止时间。任何人都能跑中继，用户也随时可以退回自己发交易。</p>
+<h2 id="s12-zh">12. 实现</h2>
+<p>参考实现是开源的。</p>
+<ul>
+<li><strong>合约：</strong> Solidity 0.8.24，OpenZeppelin 5.0.2（AccessControl、Pausable、ReentrancyGuard、ERC2771Context、ERC2771Forwarder）。悬赏合约约 810 行。</li>
+<li><strong>节点软件：</strong> 约 3,000 行 Python：矿工（用 libtorrent 做种、加密地址、存储证明）、验证节点（抽查、ML-KEM、先提交后揭示）、中继、部署工具和可用性指数。</li>
+<li><strong>网页应用：</strong> 纯静态网站，无需构建。在浏览器里算种子 infohash 和内容承诺，签署中继调用，完整中英双语。</li>
+<li><strong>测试：</strong> 46 个合约测试，含不变式模糊测试（行覆盖率约 95%）；64 个 Python 测试，覆盖本地链上的端到端悬赏、真实 BitTorrent 做种与抽查、隐私层和浏览器流程。</li>
+</ul>
+<p>自动化测试用本地 SOCKS5 代理和一个 <code>mixFetch</code> 替身代替 Nym。真实混淆网络上的证据另外用 <code>tools/nym_evidence.py</code> 生成。</p>
+<h2 id="s13-zh">13. 相关工作</h2>
+<p><strong>Filecoin</strong> 用复制证明（PoRep）和时空证明（PoSt）证明已封装副本的存储，检索是另一个市场。Seedstake 不改变数据怎么存；它为已经通过 BitTorrent 提供的副本付钱，而模型本来就是以这种格式下载的。</p>
+<p><strong>Arweave</strong> 用一次性付费、由捐赠基金支撑来出售永久存储。它适合小而永久的记录，不提供几百 GB 模型的 BitTorrent 种子群，也不保护做种人隐私。</p>
+<p><strong>付费存储网络</strong> 如 Storj 和 Sia，为主机在自家客户端背后提供的加密、纠删码存储付费。</p>
+<p><strong>代币激励的 BitTorrent</strong> 系统在自己的客户端和网络里为带宽付费；它们不验证特定文件集的完整副本，也不隐藏做种人。</p>
+<p><strong>镜像站和模型托管平台</strong> 仍然是主要分发渠道；Seedstake 的定位是在它们旁边做兜底。</p>
+<h2 id="s14-zh">14. 局限与后续工作</h2>
+<ul>
+<li><strong>女巫验证节点能收集地址</strong>（§11.2）。计划：只通过 Nym 地址访问的矿工、验证节点信誉、对能看到加密席位的验证节点提高押金。</li>
+<li><strong>委员会随机性</strong>可被出块者影响（§11.3）。计划：基于 VRF 抽选。</li>
+<li><strong>管理员和审核员是受信任角色</strong>（§11.4）。计划：先加时间锁，再交给治理。</li>
+<li><strong>ML-KEM 实现。</strong> 当前的 Python 实现通过 NIST 测试向量，但没有针对侧信道加固。钱包签名仍然是经典 ECDSA。</li>
+<li><strong>真实混淆网络上的评估。</strong> 设计已用替身做了端到端测试；下一步是在真实 Nym 网络上测量。</li>
+<li><strong>推理节点能看到提示词。</strong> 在支持带远程证明的机密计算之前，节点能看到它回答的每条提示词，但不知道是谁发的。</li>
+<li><strong>签发方在发券数量上是受信任的。</strong> 它不能兑现或关联券，但决定一笔存款能换多少券。计划：多个签发方、门限签名。</li>
+<li><strong>还没有外部审计。</strong> 审计之前，合约不得持有真实资金。</li>
+</ul>
+<h2 id="s15-zh">15. 结论</h2>
+<p>给人付钱让开源模型一直可下载，提出来容易，做安全难。Seedstake 只为随机委员会能逐块验证的副本付钱，用链上存储证明保护诚实矿工，让矿工的地址不上链、流量留在混淆网络里。剩下的缺口，主要是女巫验证节点，上文已经用数字写清楚，路线图会在任何主网部署之前解决它们。</p>
+<h2 id="h36-zh">参考文献</h2>
+<ol>
+<li>A. Norberg. <em>BEP 52: The BitTorrent Protocol Specification v2.</em> BitTorrent.org, 2017.</li>
+<li>NIST. <em>FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard.</em> 2024.</li>
+<li>H. Krawczyk, P. Eronen. <em>RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF).</em> IETF, 2010.</li>
+<li>M. Dworkin. <em>NIST SP 800-38D: Galois/Counter Mode (GCM) and GMAC.</em> 2007.</li>
+<li>C. Diaz, H. Halpin, A. Kiayias. <em>The Nym Network.</em> 2021.</li>
+<li>A. M. Piotrowska, J. Hayes, T. Elahi, S. Meiser, G. Danezis. <em>The Loopix Anonymity System.</em> USENIX Security, 2017.</li>
+<li>G. Danezis, I. Goldberg. <em>Sphinx: A Compact and Provably Secure Mix Format.</em> IEEE S&amp;P, 2009.</li>
+<li>R. Bloemen, L. Logvinov, J. Evans. <em>EIP-712: Typed structured data hashing and signing.</em> 2017.</li>
+<li>M. Lundfall. <em>EIP-2612: Permit extension for EIP-20 signed approvals.</em> 2020.</li>
+<li>R. Bulgakov et al. <em>ERC-2771: Secure protocol for native meta transactions.</em> 2020.</li>
+<li>Protocol Labs. <em>Filecoin: A Decentralized Storage Network.</em> 2017.</li>
+<li>S. Williams et al. <em>Arweave: A Protocol for Economically Sustainable Information Permanence.</em> 2019.</li>
+</ol></article>
+    </div>
+    <nav class="toc" id="toc" aria-label="On this page"></nav>
+  </div>
+</div></main>
+<footer class="sf"><div class="wrap">
+  <div class="sf-top">
+    <div class="sf-brand">
+      <a class="sh-brand" href="../"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#16314F"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>Seedstake</a>
+      <p><span data-l="en">Stablecoin bounties that keep open AI models seeded, verified every epoch, with seeders kept off the record.</span><span data-l="zh">用稳定币悬赏让开源大模型一直有人做种，每期验证，做种人不留记录。</span></p>
+      <a class="sf-status" href="../security/"><i></i><span data-l="en">Testnet · contracts unaudited</span><span data-l="zh">测试网 · 合约未审计</span></a>
+      
+    </div>
+    <div><h4><span data-l="en">Product</span><span data-l="zh">产品</span></h4><ul>
+      <li><a href="../app.html"><span data-l="en">App</span><span data-l="zh">应用</span></a></li>
+      <li><a href="../network/"><span data-l="en">Network</span><span data-l="zh">网络概况</span></a></li>
+      <li><a href="../docs/#/private-api"><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></a></li>
+      <li><a href="../docs/#/private-download"><span data-l="en">Private download</span><span data-l="zh">私密下载</span></a></li>
+      <li><a href="../app.html#index"><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></a></li>
+      <li><a href="../app.html#create"><span data-l="en">Post a bounty</span><span data-l="zh">挂悬赏</span></a></li></ul></div>
+    <div><h4><span data-l="en">Developers</span><span data-l="zh">开发者</span></h4><ul>
+      <li><a href="../docs/"><span data-l="en">Docs</span><span data-l="zh">文档</span></a></li>
+      <li><a href="../docs/#/quickstart"><span data-l="en">Quick start</span><span data-l="zh">快速开始</span></a></li>
+      <li><a href="../docs/#/contracts"><span data-l="en">Contracts</span><span data-l="zh">合约</span></a></li>
+      <li><a href="../docs/#/cli"><span data-l="en">Command line</span><span data-l="zh">命令行</span></a></li>
+      <li><a href="../llms.txt">llms.txt</a></li></ul></div>
+    <div><h4><span data-l="en">Learn</span><span data-l="zh">了解</span></h4><ul>
+      <li><a href="../whitepaper/"><span data-l="en">Whitepaper</span><span data-l="zh">白皮书</span></a></li>
+      <li><a href="../docs/#/how-it-works"><span data-l="en">How it works</span><span data-l="zh">工作原理</span></a></li>
+      <li><a href="../docs/#/privacy"><span data-l="en">Privacy model</span><span data-l="zh">隐私设计</span></a></li>
+      <li><a href="../routing/"><span data-l="en">Routing report</span><span data-l="zh">路由报告</span></a></li>
+      <li><a href="../docs/#/economics"><span data-l="en">Economics</span><span data-l="zh">经济参数</span></a></li>
+      <li><a href="../docs/#/faq"><span data-l="en">FAQ</span><span data-l="zh">常见问题</span></a></li></ul></div>
+    <div><h4><span data-l="en">Project</span><span data-l="zh">项目</span></h4><ul>
+      <li><a href="../roadmap/"><span data-l="en">Roadmap</span><span data-l="zh">路线图</span></a></li>
+      <li><a href="../security/"><span data-l="en">Security</span><span data-l="zh">安全</span></a></li>
+      <li><a href="../changelog/"><span data-l="en">Changelog</span><span data-l="zh">更新日志</span></a></li>
+      <li><a href="../brand/"><span data-l="en">Brand</span><span data-l="zh">品牌资源</span></a></li></ul></div>
+    <div><h4><span data-l="en">Legal</span><span data-l="zh">法律</span></h4><ul>
+      <li><a href="../terms/"><span data-l="en">Terms of use</span><span data-l="zh">使用条款</span></a></li>
+      <li><a href="../privacy-policy/"><span data-l="en">Privacy policy</span><span data-l="zh">隐私政策</span></a></li>
+      <li><a href="../security/#disclosure"><span data-l="en">Report a vulnerability</span><span data-l="zh">报告漏洞</span></a></li></ul></div>
+  </div>
+  <div class="sf-bot">
+    <span><span data-l="en">© 2026 Seedstake contributors. Code under the MIT license. “Seedstake” is a working name.</span><span data-l="zh">© 2026 Seedstake 贡献者。代码以 MIT 许可证开源。“Seedstake”是暂定名。</span></span>
+    <span><span data-l="en">Built for the BNB Chain Privacy Hackathon, Nym track.</span><span data-l="zh">为 BNB Chain 隐私黑客松 Nym 赛道而做。</span></span>
+  </div>
+</div></footer>
+<script src="../assets/site.js"></script>
+
+</body>
+</html>

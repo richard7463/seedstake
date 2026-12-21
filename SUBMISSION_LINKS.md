@@ -1,0 +1,27 @@
+# HackQuest 提交清单（BNB Chain Privacy Hackathon · Nym 赛道）
+
+截止：2027-01-15 23:59 UTC
+
+## 四个链接
+
+| 项目 | 链接 | 状态 |
+|---|---|---|
+| 代码仓库 | 待创建/填写公开仓库 URL | 本地代码在 `seedstake-mvp-v5/`，尚未推送到公开仓库 |
+| 网站 | http://43.133.140.70:8080 | 已上线（IP:端口直连，建议后续绑域名） |
+| 介绍产品的 X 帖 | 待发布，文案见下 | 未发布 |
+| 视频 | 本地 `seedstake-demo.mp4`（28 秒） | 未上传到公开平台 |
+
+## X 帖文案（可直接用）
+
+**英文：**
+> Seedstake keeps open AI models alive — and keeps the people behind them off the record. Stablecoin bounties pay only for copies that pass BitTorrent v2 Merkle checks. Miner addresses are sealed with ML-KEM-768 to each epoch's committee, and every control-plane request goes through @nymproject. Now with private download and private inference: blind-signed anonymous tokens, prompts sealed to a random node. Live on BSC testnet. #BNBChainPrivacyHackathon #Nym
+
+**中文：**
+> Seedstake 让开源大模型活下去，也让保住它们的人不被盯上。稳定币悬赏只为通过 BitTorrent v2 默克尔抽查的真实副本付款；矿工地址用 ML-KEM-768 只加密给当期委员会，所有控制面请求经 @nymproject 混淆网络。新增私密下载与私密调用：盲签匿名券付费，提示词加密后发给随机推理节点。已在 BSC 测试网跑通。#BNBChainPrivacyHackathon #Nym
+
+## 提交前仍需确认
+
+- [ ] 代码仓库公开可访问（README / MIT / 测试用例齐全）
+- [ ] 视频上传到公开平台并把链接贴进 X 帖或提交表单
+- [x] BscScan 5 个合约源码验证完成（Etherscan V2，全部 Verified）
+- [ ] 路由报告 `ROUTING_REPORT.md` 已生成；注意出口 requester 与服务器同机，IP 对比显示相同，提交时应如实说明

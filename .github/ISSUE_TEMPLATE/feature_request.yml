@@ -1,0 +1,19 @@
+name: Proposal
+description: Suggest a change to the protocol, the software or the docs
+labels: [proposal]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you propose?
+    validations: { required: true }
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Effect on privacy and security
+      description: Could this expose miners' addresses, link wallets, or weaken verification?

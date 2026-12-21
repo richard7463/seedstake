@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Example model (replace with a real torrent)",
+    "hf_repo": "org/model",
+    "torrent": "https://example.org/torrents/org-model.torrent"
+  }
+]

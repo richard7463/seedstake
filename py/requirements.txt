@@ -1,0 +1,9 @@
+web3>=7,<9
+eth-account>=0.13
+libtorrent>=2.0.9
+pytest>=8
+kyber-py==1.2.0
+PySocks>=1.7
+cryptography>=42
+pproxy>=2.7  # tests only: stands in for the Nym SOCKS5 client
+markdown>=3.5  # tools/build_site.py

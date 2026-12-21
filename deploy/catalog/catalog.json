@@ -1,0 +1,7 @@
+[
+  {
+    "name": "demo-model",
+    "hf_repo": "demo/local-model",
+    "torrent": "http://43.133.140.70:8080/demo/model.torrent"
+  }
+]

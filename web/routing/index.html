@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Routing report · Seedstake" data-title-zh="路由报告 · Seedstake">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var l="en";try{l=localStorage.getItem("seedstake.lang")||((navigator.language||"").toLowerCase().indexOf("zh")===0?"zh":"en")}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seedstake">
+<meta property="og:image" content="../og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C2036">
+
+<title>Routing report · Seedstake</title>
+<meta name="description" content="Every network flow in Seedstake, whether it goes through the Nym mixnet, why each exception exists, and the latest live routing evidence: exit IPs, bypass checks and latency.">
+<meta property="og:title" content="Seedstake routing report">
+<style>
+.rt{margin-top:40px;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
+.rt table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:900px}
+.rt th{text-align:left;font-size:13px;font-weight:600;color:var(--faint);padding:12px 16px;border-bottom:1px solid var(--rule)}
+.rt td{padding:12px 16px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.45}
+.rt tr:last-child td{border-bottom:0}
+.rt td.c{font-weight:600;white-space:nowrap}
+.rt td.why{color:var(--slate);max-width:38em}
+.route{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.route.nym{background:#E9F5EE;color:#1C7A4D}.route.clearnet{background:#FDF3DC;color:#8A5D00}.route.off{background:#F1F3F5;color:var(--slate)}
+.route.inbound,.route.both{background:#E2EFFA;color:var(--seed-ink)}
+.sum{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.sum div{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:16px 20px;min-width:150px}
+.sum b{display:block;font-size:30px;font-weight:300;font-stretch:118%;line-height:1.1}
+.sum span{font-size:13.5px;color:var(--slate)}
+h2.s{font-size:24px;font-weight:640;margin-top:56px}
+p.sub{color:var(--slate);margin-top:8px;max-width:52em}
+.pending{margin-top:20px}
+.ok{color:#1C7A4D;font-weight:700}.bad{color:#B3164A;font-weight:700}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="sh" id="sh"><div class="sh-in">
+  <a class="sh-brand" href="../" aria-label="Seedstake home">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0C2036"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
+    Seedstake
+  </a>
+  <nav class="sh-nav" id="shNav" aria-label="Main">
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Product</span><span data-l="zh">产品</span></button>
+      <div class="dd-p">
+        <a href="../app.html"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><b><span data-l="en">App</span><span data-l="zh">应用</span></b><small><span data-l="en">Post bounties, take slots, run a verifier</span><span data-l="zh">挂悬赏、接单、跑验证节点</span></small></a>
+        <a href="../network/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Network</span><span data-l="zh">网络概况</span></b><small><span data-l="en">Live bounties, copies and settlements on chain</span><span data-l="zh">链上实时的悬赏、副本和结算</span></small></a>
+        <a href="../docs/#/private-api"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></b><small><span data-l="en">Use open models; nobody can tie a prompt to you</span><span data-l="zh">用开源模型，没人能把提问和你连起来</span></small></a>
+        <a href="../docs/#/private-download"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Private download</span><span data-l="zh">私密下载</span></b><small><span data-l="en">Get a model without revealing which one</span><span data-l="zh">下载模型，不暴露你下了哪个</span></small></a>
+        <a href="../app.html#index"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i><b><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></b><small><span data-l="en">Independent copies of each open model</span><span data-l="zh">每个开源模型还有几份独立副本</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Developers</span><span data-l="zh">开发者</span></button>
+      <div class="dd-p">
+        <a href="../docs/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></i><b><span data-l="en">Documentation</span><span data-l="zh">文档</span></b><small><span data-l="en">Guides for sponsors, miners and verifiers</span><span data-l="zh">赞助方、矿工、验证节点指南</span></small></a>
+        <a href="../docs/#/quickstart"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Quick start</span><span data-l="zh">快速开始</span></b><small><span data-l="en">A local chain and a full bounty in 5 minutes</span><span data-l="zh">5 分钟跑通本地链和一份完整悬赏</span></small></a>
+        <a href="../docs/#/contracts"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></i><b><span data-l="en">Contracts</span><span data-l="zh">合约</span></b><small><span data-l="en">Functions, events and parameters</span><span data-l="zh">函数、事件和参数</span></small></a>
+        <a href="../docs/#/cli"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></i><b><span data-l="en">Command line</span><span data-l="zh">命令行</span></b><small><span data-l="en">Miner, verifier, relayer and deploy tools</span><span data-l="zh">矿工、验证节点、中继和部署工具</span></small></a>
+        <a href="../llms.txt"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></i><b>llms.txt</b><small><span data-l="en">The whole project, readable by AI agents</span><span data-l="zh">给 AI 读的整站说明</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Learn</span><span data-l="zh">了解</span></button>
+      <div class="dd-p">
+        <a href="../whitepaper/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg></i><b><span data-l="en">Whitepaper</span><span data-l="zh">白皮书</span></b><small><span data-l="en">Design, economics and security analysis</span><span data-l="zh">设计、经济模型和安全分析</span></small></a>
+        <a href="../docs/#/how-it-works"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4l6-6M11 12l6 6"/></svg></i><b><span data-l="en">How it works</span><span data-l="zh">工作原理</span></b><small><span data-l="en">Bounties, committees, probes and proofs</span><span data-l="zh">悬赏、委员会、抽查和证明</span></small></a>
+        <a href="../docs/#/privacy"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Privacy</span><span data-l="zh">隐私</span></b><small><span data-l="en">Sealed addresses and Nym, with the limits</span><span data-l="zh">加密地址和 Nym，以及局限</span></small></a>
+        <a href="../routing/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Routing report</span><span data-l="zh">路由报告</span></b><small><span data-l="en">Every network flow, and live Nym evidence</span><span data-l="zh">每条网络流量，以及真实 Nym 取证</span></small></a>
+        <a href="../docs/#/faq"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></i><b><span data-l="en">FAQ</span><span data-l="zh">常见问题</span></b><small><span data-l="en">Tokens, Filecoin, licensing and more</span><span data-l="zh">代币、Filecoin、许可证等</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Project</span><span data-l="zh">项目</span></button>
+      <div class="dd-p">
+        <a href="../roadmap/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></i><b><span data-l="en">Roadmap</span><span data-l="zh">路线图</span></b><small><span data-l="en">What is built, what is next, what blocks mainnet</span><span data-l="zh">做完了什么、下一步、上主网前要解决什么</span></small></a>
+        <a href="../security/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><b><span data-l="en">Security</span><span data-l="zh">安全</span></b><small><span data-l="en">Audit status, analysis results, disclosure</span><span data-l="zh">审计状态、分析结果、漏洞报告</span></small></a>
+        <a href="../changelog/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></i><b><span data-l="en">Changelog</span><span data-l="zh">更新日志</span></b><small><span data-l="en">Every release and what changed</span><span data-l="zh">每个版本改了什么</span></small></a>
+        <a href="../brand/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/></svg></i><b><span data-l="en">Brand</span><span data-l="zh">品牌资源</span></b><small><span data-l="en">Logo, colors and type</span><span data-l="zh">标志、颜色和字体</span></small></a>
+      </div></div>
+  </nav>
+  <div class="sh-r">
+    
+    <button class="sh-lang" type="button" data-lang-toggle><span data-l="en">中文</span><span data-l="zh">EN</span></button>
+    <a class="btn sh-cta" href="../app.html"><span data-l="en">Open app</span><span data-l="zh">打开应用</span></a>
+    <button class="sh-menu" id="shMenu" type="button" aria-label="Menu" aria-controls="shNav" aria-expanded="false"><span></span></button>
+  </div>
+</div></header>
+
+<main id="main"><div class="wrap" style="padding-bottom:96px">
+  <header class="ph">
+    <div class="kicker" data-zh="路由报告">Routing report</div>
+    <h1 data-zh="每一条网络流量，走哪条路，为什么">Every network flow, which way it goes, and why</h1>
+    <p class="lead" data-zh="链上不存 IP 还不够：查询、下载、公告这些网络痕迹本身就会暴露人。下面列出 Seedstake 的每一条对外流量，哪些经 Nym 混淆网络，哪些是明网例外以及原因；再往下是真实网络上的取证结果。">Keeping IPs off the chain is not enough: the queries, downloads and announces themselves give people away. Below is every outbound flow in Seedstake, which ones go through the Nym mixnet, which are clearnet exceptions and why, followed by evidence from the live network.</p>
+    <div class="sum" id="sum"></div>
+  </header>
+
+  <h2 class="s" data-zh="1. 流量清单">1. Flow inventory</h2>
+  <p class="sub" data-zh="来源：py/seedstake/flows.py，路由报告生成器用的是同一份清单。">Source: py/seedstake/flows.py, the same list the report generator uses.</p>
+  <div class="rt"><table><thead><tr><th data-zh="部分">Component</th><th data-zh="流量">Flow</th><th data-zh="对方">Destination</th><th data-zh="路线">Route</th><th data-zh="例外原因">Why (exceptions)</th><th data-zh="如何保证">Enforced by</th></tr></thead><tbody id="flows"></tbody></table></div>
+
+  <h2 class="s" data-zh="2–5. 真实网络取证">2–5. Live evidence</h2>
+  <div id="live"></div>
+</div></main>
+<footer class="sf"><div class="wrap">
+  <div class="sf-top">
+    <div class="sf-brand">
+      <a class="sh-brand" href="../"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#16314F"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>Seedstake</a>
+      <p><span data-l="en">Stablecoin bounties that keep open AI models seeded, verified every epoch, with seeders kept off the record.</span><span data-l="zh">用稳定币悬赏让开源大模型一直有人做种，每期验证，做种人不留记录。</span></p>
+      <a class="sf-status" href="../security/"><i></i><span data-l="en">Testnet · contracts unaudited</span><span data-l="zh">测试网 · 合约未审计</span></a>
+      
+    </div>
+    <div><h4><span data-l="en">Product</span><span data-l="zh">产品</span></h4><ul>
+      <li><a href="../app.html"><span data-l="en">App</span><span data-l="zh">应用</span></a></li>
+      <li><a href="../network/"><span data-l="en">Network</span><span data-l="zh">网络概况</span></a></li>
+      <li><a href="../docs/#/private-api"><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></a></li>
+      <li><a href="../docs/#/private-download"><span data-l="en">Private download</span><span data-l="zh">私密下载</span></a></li>
+      <li><a href="../app.html#index"><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></a></li>
+      <li><a href="../app.html#create"><span data-l="en">Post a bounty</span><span data-l="zh">挂悬赏</span></a></li></ul></div>
+    <div><h4><span data-l="en">Developers</span><span data-l="zh">开发者</span></h4><ul>
+      <li><a href="../docs/"><span data-l="en">Docs</span><span data-l="zh">文档</span></a></li>
+      <li><a href="../docs/#/quickstart"><span data-l="en">Quick start</span><span data-l="zh">快速开始</span></a></li>
+      <li><a href="../docs/#/contracts"><span data-l="en">Contracts</span><span data-l="zh">合约</span></a></li>
+      <li><a href="../docs/#/cli"><span data-l="en">Command line</span><span data-l="zh">命令行</span></a></li>
+      <li><a href="../llms.txt">llms.txt</a></li></ul></div>
+    <div><h4><span data-l="en">Learn</span><span data-l="zh">了解</span></h4><ul>
+      <li><a href="../whitepaper/"><span data-l="en">Whitepaper</span><span data-l="zh">白皮书</span></a></li>
+      <li><a href="../docs/#/how-it-works"><span data-l="en">How it works</span><span data-l="zh">工作原理</span></a></li>
+      <li><a href="../docs/#/privacy"><span data-l="en">Privacy model</span><span data-l="zh">隐私设计</span></a></li>
+      <li><a href="../routing/"><span data-l="en">Routing report</span><span data-l="zh">路由报告</span></a></li>
+      <li><a href="../docs/#/economics"><span data-l="en">Economics</span><span data-l="zh">经济参数</span></a></li>
+      <li><a href="../docs/#/faq"><span data-l="en">FAQ</span><span data-l="zh">常见问题</span></a></li></ul></div>
+    <div><h4><span data-l="en">Project</span><span data-l="zh">项目</span></h4><ul>
+      <li><a href="../roadmap/"><span data-l="en">Roadmap</span><span data-l="zh">路线图</span></a></li>
+      <li><a href="../security/"><span data-l="en">Security</span><span data-l="zh">安全</span></a></li>
+      <li><a href="../changelog/"><span data-l="en">Changelog</span><span data-l="zh">更新日志</span></a></li>
+      <li><a href="../brand/"><span data-l="en">Brand</span><span data-l="zh">品牌资源</span></a></li></ul></div>
+    <div><h4><span data-l="en">Legal</span><span data-l="zh">法律</span></h4><ul>
+      <li><a href="../terms/"><span data-l="en">Terms of use</span><span data-l="zh">使用条款</span></a></li>
+      <li><a href="../privacy-policy/"><span data-l="en">Privacy policy</span><span data-l="zh">隐私政策</span></a></li>
+      <li><a href="../security/#disclosure"><span data-l="en">Report a vulnerability</span><span data-l="zh">报告漏洞</span></a></li></ul></div>
+  </div>
+  <div class="sf-bot">
+    <span><span data-l="en">© 2026 Seedstake contributors. Code under the MIT license. “Seedstake” is a working name.</span><span data-l="zh">© 2026 Seedstake 贡献者。代码以 MIT 许可证开源。“Seedstake”是暂定名。</span></span>
+    <span><span data-l="en">Built for the BNB Chain Privacy Hackathon, Nym track.</span><span data-l="zh">为 BNB Chain 隐私黑客松 Nym 赛道而做。</span></span>
+  </div>
+</div></footer>
+<script src="../assets/site.js"></script>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let flows = [], rep = null;
+  const L = () => (window.seedstakeLang ? window.seedstakeLang() : "en");
+  const T = (en, zh) => (L() === "zh" ? zh : en);
+  const RN = { nym: ["Nym", "经 Nym"], clearnet: ["Clearnet exception", "明网例外"], off: ["Off", "关闭"], inbound: ["Inbound", "外部连入"], both: ["Both, to compare", "两种都有，用于对比"] };
+  function render() {
+    const zh = L() === "zh";
+    $("flows").innerHTML = flows.map((f) => `<tr><td class="c">${esc(f.component)}</td><td>${esc(f.flow)}</td><td>${esc(f.destination)}</td><td><span class="route ${f.route}">${RN[f.route][zh ? 1 : 0]}</span></td><td class="why">${esc((zh ? f.reason_zh : f.reason_en) || "–")}</td><td class="why">${esc(f.enforced)}</td></tr>`).join("");
+    const c = (r) => flows.filter((f) => f.route === r).length;
+    $("sum").innerHTML = `<div><b>${flows.length}</b><span>${T("flows listed", "条流量")}</span></div><div><b>${c("nym")}</b><span>${T("through Nym", "经 Nym")}</span></div><div><b>${c("clearnet")}</b><span>${T("clearnet exceptions, each explained", "条明网例外，逐条说明")}</span></div><div><b>${c("off")}</b><span>${T("switched off in private mode", "隐私模式下关闭")}</span></div>`;
+    if (!rep) {
+      $("live").innerHTML = `<div class="callout pending"><div><b>${T("Waiting for the live run.", "等待真实网络运行。")}</b> ${T("The report is produced by <code>tools/go_live.py</code> on a testnet with a running Nym client: exit IPs with and without the mixnet, bypass checks (including a negative control), latency of real flows, and the transactions sent. The same steps pass end to end against stand-ins in the automated tests.", "报告由 <code>tools/go_live.py</code> 在测试网上、连着真实 Nym 客户端时生成：走与不走混淆网络的出口 IP、绕过检测（含反向对照）、真实流量的延迟和发出的交易。同样的步骤已在自动化测试里用替身端到端跑通。")}</div></div>`;
+      return;
+    }
+    const tr = (cells) => `<tr>${cells.map((x) => `<td>${x}</td>`).join("")}</tr>`;
+    const tbl = (head, rows) => `<div class="rt"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    let h = `<p class="sub">${T("Generated", "生成于")} ${esc(rep.generated_at)} · chain ${esc(rep.chain_id)} · RPC ${esc(rep.rpc_host)}</p>`;
+    h += `<h2 class="s" style="font-size:20px">${T("Source IP seen by an echo service", "回显服务看到的来源 IP")}</h2>` + tbl([T("Service", "服务"), T("Without the mixnet (masked)", "不走混淆网络（已遮挡）"), T("Through Nym", "经 Nym"), T("Different", "不同")],
+      rep.echo.map((e) => tr([esc(e.service), `<code>${esc(e.direct || e.direct_error)}</code>`, `<code>${esc(e.via_nym || e.via_nym_error)}</code>`, e.different ? `<span class="ok">${T("yes", "是")}</span>` : `<span class="bad">${T("no", "否")}</span>`])));
+    h += `<h2 class="s" style="font-size:20px">${T("Bypass detection", "绕过检测")}</h2>` + tbl([T("Check", "检查"), T("Result", "结果")],
+      rep.bypass.map((b) => tr([esc(b.check), `<span class="${/LEAKED|FAIL/.test(b.result) ? "bad" : "ok"}">${esc(b.result)}</span>`])));
+    h += `<h2 class="s" style="font-size:20px">${T("Latency with and without the mixnet", "走与不走混淆网络的延迟")}</h2>` + tbl([T("Flow", "流量"), T("Direct median / p90 ms", "直连 中位 / p90 毫秒"), T("Through Nym median / p90 ms", "经 Nym 中位 / p90 毫秒"), T("Overhead", "倍数")],
+      rep.latency.map((x) => tr([esc(x.flow), `${x.direct.median_ms ?? "–"} / ${x.direct.p90_ms ?? "–"}`, `${x.via_nym.median_ms ?? "–"} / ${x.via_nym.p90_ms ?? "–"}`, x.overhead_x ? x.overhead_x + "×" : "–"])));
+    if (rep.transactions?.length) h += `<h2 class="s" style="font-size:20px">${T("Transactions sent through Nym", "经 Nym 发出的交易")}</h2><ul>${rep.transactions.map((t) => `<li class="mono">${t.url ? `<a href="${esc(t.url)}" rel="noopener">${esc(t.hash)}</a>` : esc(t.hash)}</li>`).join("")}</ul>`;
+    $("live").innerHTML = h;
+  }
+  addEventListener("langchange", render);
+  Promise.all([fetch("flows.json").then((r) => r.json()), fetch("report.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)])
+    .then(([f, r]) => { flows = f; rep = r; render(); });
+})();
+</script>
+</body>
+</html>

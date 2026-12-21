@@ -1,0 +1,56 @@
+import puppeteer from "puppeteer-core";
+import fs from "fs";
+const A = JSON.parse(fs.readFileSync("/tmp/video-accts.json"));
+const URL = "http://127.0.0.1:8099/app.html", RPC = "http://127.0.0.1:8545", OUT = "/tmp/vid/shots";
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--lang=en-US"], defaultViewport: { width: 1600, height: 900, deviceScaleFactor: 1 } });
+const page = await b.newPage();
+await page.evaluateOnNewDocument((rpc, account, key) => {
+  try { localStorage.setItem("seedstake.lang", "en"); } catch {}
+  let id = 0;
+  const call = async (m, p) => { const r = await fetch(rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method: m, params: p }) }); const j = await r.json(); if (j.error) throw Object.assign(new Error(j.error.message), j.error); return j.result; };
+  window.ethereum = { request: async ({ method, params = [] }) => {
+    if (method === "eth_requestAccounts" || method === "eth_accounts") return [account];
+    if (method === "wallet_switchEthereumChain") return null;
+    if (method === "eth_signTypedData_v4") { const t = JSON.parse(params[1]); const ty = { ...t.types }; delete ty.EIP712Domain; return new window.ethers.Wallet(key).signTypedData(t.domain, ty, t.message); }
+    return call(method, params); }, on: () => {} };
+}, RPC, A.dave, A.daveKey);
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const shot = (n) => page.screenshot({ path: `${OUT}/${n}.jpg`, type: "jpeg", quality: 92 });
+const idle = () => page.waitForNetworkIdle({ idleTime: 400, timeout: 20000 }).catch(() => {});
+await page.goto(URL, { waitUntil: "networkidle0" }); await page.waitForSelector(".bounty"); await nap(500);
+await page.click("#connectBtn"); await nap(1200); await idle();
+await page.mouse.move(1500, 880); await shot("01-list");
+await page.click('.bounty[data-id="2"]'); await nap(900); await shot("02-detail");
+await page.keyboard.press("Escape"); await nap(400);
+await page.click('.bounty[data-id="1"]'); await nap(900);
+await page.$eval("#detail .slots", (el) => el.closest(".d-sec").scrollIntoView({ block: "start" })); await nap(300); await shot("03-sealed-slots");
+await page.keyboard.press("Escape"); await nap(400);
+await page.goto(URL + "#create", { waitUntil: "networkidle0" }); await nap(500);
+const inp = await page.$("#torrentFile"); await inp.uploadFile("/tmp/vidmodel/Gemma-Lite-2B.torrent"); await nap(800);
+await page.$eval("#cMeta", (el) => { el.value = "https://seeds.example.org/Gemma-Lite-2B.torrent"; el.dispatchEvent(new Event("input")); });
+for (const [id, v] of [["cReplicas", "5"], ["cEpochs", "12"], ["cDays", "30"], ["cBudget", "12000"]]) await page.$eval("#" + id, (el, v) => { el.value = v; el.dispatchEvent(new Event("input")); }, v);
+await nap(300); await page.mouse.move(1500, 880); await shot("04-create");
+await page.goto(URL, { waitUntil: "networkidle0" }); await page.waitForSelector(".bounty"); await nap(500);
+await page.click("#nymBtn"); await nap(300); await shot("05-nym-off");
+await page.click("#nymToggle"); await page.waitForFunction(() => document.getElementById("nymBtn").classList.contains("on")); await idle();
+await page.reload({ waitUntil: "networkidle0" }); await page.waitForSelector(".bounty"); await idle(); await nap(600);
+await page.click("#nymBtn"); await nap(300); await shot("06-nym-on");
+await page.keyboard.press("Escape"); await nap(300);
+await page.click('.bounty[data-id="4"]'); await page.waitForSelector("#detail.on #topupAmt"); await nap(600);
+await page.$eval("#topupAmt", (el) => { el.value = "250"; el.dispatchEvent(new Event("input")); });
+await page.$eval("#topupForm", (el) => el.closest(".d-sec").scrollIntoView({ block: "center" })); await nap(300); await shot("07-topup-before");
+await page.click("#topupForm button[type=submit]");
+await page.waitForFunction(() => /done|failed/.test(document.getElementById("toast").textContent), { timeout: 60000 }); await nap(500);
+await shot("08-relay-done");
+await page.keyboard.press("Escape"); await nap(400); await page.click("#nymBtn"); await nap(300); await shot("09-relay-ledger");
+await page.keyboard.press("Escape"); await nap(300);
+await page.goto(URL + "#miner", { waitUntil: "networkidle0" }); await idle(); await nap(600);
+await page.$eval("#jBounty", (el) => { el.value = "4"; el.dispatchEvent(new Event("input")); });
+await page.$eval("#jEndpoint", (el) => { el.value = "198.51.100.23:51413"; el.dispatchEvent(new Event("input")); }); await nap(300);
+await page.click("#joinBtn");
+await page.waitForFunction(() => /done|failed/.test(document.getElementById("toast").textContent), { timeout: 60000 }); await nap(800); await idle();
+console.log(await page.$eval("#toast", (el) => el.textContent));
+await page.$eval("#jStateBox", (el) => el.scrollIntoView({ block: "center" })); await nap(300); await shot("10-miner-sealed");
+await page.evaluate(() => window.scrollTo(0, 0)); await nap(300); await shot("11-miner-top");
+await page.goto(URL + "#index", { waitUntil: "networkidle0" }); await nap(800); await shot("12-index");
+await b.close();

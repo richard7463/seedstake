@@ -1,0 +1,17 @@
+contracts/out/
+contracts/cache/
+contracts/node_modules/
+__pycache__/
+.pytest_cache/
+*.key
+*.db
+index-out/
+secrets/
+deploy/secrets/
+.venv/
+venv/
+live-run/
+demo/*.json
+web/tests/node_modules/
+*.log
+.DS_Store

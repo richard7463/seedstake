@@ -1,0 +1,111 @@
+# Three verifier nodes, the availability index, and the web app.
+#
+#   cp .env.example .env            # fill in RPC and HUB
+#   mkdir -p secrets && put verifier1.key ... verifier3.key in secrets/ (chmod 600)
+#   docker compose up -d --build
+#
+# In production run each verifier on a different provider and region, operated by a
+# different party; one compose file on one machine is for testnets and demos only.
+
+x-verifier: &verifier
+  build:
+    context: ../py
+    dockerfile: Dockerfile.verifier
+  restart: unless-stopped
+  environment:
+    SEEDSTAKE_RPC: ${RPC}
+    SEEDSTAKE_HUB: ${HUB}
+
+services:
+  verifier1:
+    <<: *verifier
+    secrets: [{ source: verifier1, target: verifier.key }]
+    volumes: ["v1:/data"]
+    ports: ["8871:8787"]
+  verifier2:
+    <<: *verifier
+    secrets: [{ source: verifier2, target: verifier.key }]
+    volumes: ["v2:/data"]
+    ports: ["8872:8787"]
+  verifier3:
+    <<: *verifier
+    secrets: [{ source: verifier3, target: verifier.key }]
+    volumes: ["v3:/data"]
+    ports: ["8873:8787"]
+
+  relayer:  # forwards signed web transactions (ERC-2771); users reach it through Nym with mixFetch
+    build:
+      context: ../py
+      dockerfile: Dockerfile.verifier
+    restart: unless-stopped
+    environment:
+      SEEDSTAKE_RPC: ${RPC}
+      SEEDSTAKE_HUB: ${HUB}
+    entrypoint: ["python", "-m", "seedstake", "--key-file", "/run/secrets/relayer.key", "relay", "--port", "8790"]
+    secrets: [{ source: relayer, target: relayer.key }]
+    ports: ["8874:8790"]
+
+  index:
+    build:
+      context: ../py
+      dockerfile: Dockerfile.verifier
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - while true; do python -m seedstake --rpc "$$SEEDSTAKE_RPC" --hub "$$SEEDSTAKE_HUB" index build /catalog/catalog.json --out /site; sleep ${INDEX_EVERY:-3600}; done
+    environment:
+      SEEDSTAKE_RPC: ${RPC}
+      SEEDSTAKE_HUB: ${HUB}
+    volumes:
+      - ./catalog:/catalog:ro
+      - site:/site
+
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["8080:80"]
+    volumes:
+      - ../web:/usr/share/nginx/html
+      - site:/usr/share/nginx/html/data:ro
+
+  issuer:  # signs blind credit tokens; reach it through Nym with mixFetch in production
+    build:
+      context: ../py
+      dockerfile: Dockerfile.verifier
+    restart: unless-stopped
+    environment:
+      SEEDSTAKE_RPC: ${RPC}
+      SEEDSTAKE_VAULT: ${VAULT}
+    entrypoint: ["python", "-m", "seedstake", "api", "issuer", "--host", "0.0.0.0", "--port", "8791",
+                 "--keys", "/run/secrets/issuer-keys.json", "--ledger", "/data/issuer-ledger.json"]
+    secrets: [{ source: issuer_keys, target: issuer-keys.json }]
+    volumes: ["ik:/data"]
+    ports: ["8876:8791"]
+
+  node:  # answers sealed prompts; swap --backend echo for a real OpenAI-compatible model server
+    build:
+      context: ../py
+      dockerfile: Dockerfile.verifier
+    restart: unless-stopped
+    environment:
+      SEEDSTAKE_RPC: ${RPC}
+      SEEDSTAKE_VAULT: ${VAULT}
+      SEEDSTAKE_REGISTRY: ${REGISTRY}
+    entrypoint: ["python", "-m", "seedstake", "--key-file", "/run/secrets/node.key", "api", "node",
+                 "--model", "Qwen2.5-0.5B-Instruct", "--backend", "echo", "--host", "0.0.0.0",
+                 "--port", "8792", "--kem-file", "/run/secrets/node-kem.json", "--spent", "/data/spent.json",
+                 "--redeem-every", "3600"]
+    secrets: [{ source: node, target: node.key }, { source: node_kem, target: node-kem.json }]
+    volumes: ["nk:/data"]
+    ports: ["8875:8792"]
+
+secrets:
+  verifier1: { file: ./secrets/verifier1.key }
+  verifier2: { file: ./secrets/verifier2.key }
+  verifier3: { file: ./secrets/verifier3.key }
+  relayer: { file: ./secrets/relayer.key }
+  issuer_keys: { file: ./secrets/issuer-keys.json }
+  node: { file: ./secrets/node.key }
+  node_kem: { file: ./secrets/node-kem.json }
+
+volumes: { v1: {}, v2: {}, v3: {}, site: {}, ik: {}, nk: {} }

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Archivo";src:url(archivo-wdth.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+:root{--navy:#0C2036;--frost:#EDF1F3;--seed:#2E8BD8;--tint:#CFE6F8;--flare:#E2336B;--slate:#5A6B7C;--rule:#D3DCE2;--sky:#8FD3FF}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--navy)}
+body{font-family:"Archivo",system-ui,sans-serif;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+.scene{position:absolute;inset:0;display:none}
+.scene.on{display:block}
+.dark{background:var(--navy);color:#fff}
+.light{background:var(--frost);color:var(--navy)}
+[data-at]{opacity:0}
+#fade{position:absolute;inset:0;background:var(--navy);pointer-events:none;z-index:99}
+.mono{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-feature-settings:normal}
+/* title */
+.title-wrap{position:absolute;left:160px;top:250px;width:1600px}
+.wordmark{font-size:150px;font-weight:650;font-stretch:112%;letter-spacing:-.02em;line-height:1}
+.tagline{font-size:46px;font-weight:300;line-height:1.25;max-width:22em;margin-top:34px;color:#DCE7F0}
+.tagline b{font-weight:600;color:#fff}
+.meta{position:absolute;left:160px;bottom:120px;font-size:24px;color:var(--sky);font-weight:500;letter-spacing:.01em}
+/* big statement scenes */
+.state{position:absolute;left:160px;top:170px;width:1600px}
+.state h1{font-size:68px;font-weight:600;line-height:1.12;letter-spacing:-.01em;max-width:21em}
+.beats{margin-top:70px;display:grid;gap:34px}
+.beat{display:grid;grid-template-columns:80px 1fr;align-items:baseline}
+.beat .n{font-size:30px;font-weight:300;font-stretch:120%;color:var(--sky)}
+.beat p{font-size:40px;font-weight:350;line-height:1.3;color:#DCE7F0}
+.beat.hot .n,.beat.hot p{color:#FF6F96}
+.beat.hot p{font-weight:550}
+/* how it works */
+.how{position:absolute;left:120px;right:120px;top:130px}
+.how h2{font-size:56px;font-weight:600;letter-spacing:-.01em}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:60px}
+.step{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:30px 28px;min-height:250px;position:relative}
+.step .k{font-size:22px;font-weight:300;font-stretch:120%;color:var(--seed)}
+.step h3{font-size:31px;font-weight:600;margin-top:12px;line-height:1.2}
+.step p{font-size:21px;color:var(--slate);margin-top:12px;line-height:1.4}
+.step::after{content:"";position:absolute;right:-24px;top:50%;width:18px;height:18px;border-top:3px solid var(--seed);border-right:3px solid var(--seed);transform:translateY(-50%) rotate(45deg)}
+.step:last-child::after{display:none}
+.gridrow{margin-top:56px;display:flex;align-items:center;gap:40px}
+.gridrow p{font-size:28px;color:var(--slate);max-width:18em;line-height:1.35}
+.gridrow p b{color:var(--navy)}
+/* demo scenes */
+.cap{position:absolute;left:72px;top:150px;width:350px}
+.chap{font-size:19px;font-weight:600;color:var(--seed);display:flex;align-items:center;gap:10px}
+.chap i{width:10px;height:10px;border-radius:2px;background:var(--seed);display:inline-block}
+.dark .chap{color:var(--sky)}
+.cap h2{font-size:44px;font-weight:600;line-height:1.12;letter-spacing:-.01em;margin-top:22px}
+.cap p{font-size:23px;line-height:1.45;color:var(--slate);margin-top:22px}
+.cap p code{font-family:ui-monospace,monospace;font-size:.85em;background:#E2E9EE;padding:1px 5px;border-radius:4px}
+.frame{position:absolute;left:464px;top:132px;width:1392px;height:815px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(12,32,54,.22),0 0 0 1px rgba(12,32,54,.08)}
+.frame .bar{height:32px;background:#E4EAEE;display:flex;align-items:center;gap:8px;padding:0 14px}
+.frame .bar i{width:11px;height:11px;border-radius:50%;background:#C4CED6}
+.frame .bar span{margin-left:14px;font-size:14px;color:var(--slate);background:#fff;border-radius:6px;padding:3px 14px}
+.view{position:absolute;left:0;top:32px;width:1392px;height:783px;overflow:hidden}
+.view img{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+.badge{position:absolute;left:18px;bottom:18px;z-index:5;background:rgba(12,32,54,.86);color:#fff;font-size:15px;font-weight:500;padding:7px 13px;border-radius:8px}
+.hl{position:absolute;border:3px solid var(--flare);border-radius:12px;z-index:4;box-shadow:0 0 0 6px rgba(226,51,107,.18)}
+/* sealed diagram */
+.diag{position:absolute;left:520px;top:150px;width:1300px}
+/* coverage table */
+.cov{position:absolute;left:120px;right:120px;top:165px}
+.cov h2{font-size:54px;font-weight:600;letter-spacing:-.01em}
+.cov .sub{font-size:25px;color:var(--slate);margin-top:14px}
+table{width:100%;border-collapse:collapse;margin-top:44px;font-size:26px}
+td{padding:19px 18px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td:first-child{color:var(--slate);width:42%}
+td .y{display:inline-flex;align-items:center;gap:12px;font-weight:600;color:var(--navy)}
+td .y::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--seed) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.5 3.5L16 8' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");flex:none}
+td .w{display:inline-flex;align-items:center;gap:12px;font-weight:600;color:#9A6A00}
+td .w::before{content:"";width:22px;height:22px;border-radius:50%;background:#F2C14E;flex:none}
+td small{display:block;font-size:20px;color:var(--slate);font-weight:400;margin-top:4px}
+/* evidence */
+.ev{position:absolute;left:120px;right:120px;top:110px}
+.ev h2{font-size:54px;font-weight:600}
+.term{margin-top:40px;background:#071626;border-radius:14px;padding:30px 34px;font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-size:22px;line-height:1.6;color:#CFE3F2;border:1px solid #1C3754}
+.term .c{color:var(--sky)}
+.term .g{color:#6BD49B}
+.term .d{color:#7F93A6}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:40px}
+.stat b{display:block;font-size:76px;font-weight:300;font-stretch:120%;line-height:1;color:#fff}
+.stat span{display:block;font-size:22px;color:#B8C9D8;margin-top:10px;line-height:1.35}
+.close-note{position:absolute;left:160px;bottom:90px;font-size:21px;color:#8FA7BC;max-width:60em;line-height:1.5}
+</style></head><body>
+
+<!-- 1 title -->
+<section class="scene dark" data-dur="6">
+  <div class="title-wrap">
+    <svg id="logoGrid" width="560" height="120" style="display:block;margin-bottom:46px" data-at="0.1"></svg>
+    <div class="wordmark" data-at="0.4">Seedstake</div>
+    <p class="tagline" data-at="1.1">Keep open AI models alive, and <b>keep the people who keep them hidden.</b></p>
+  </div>
+  <div class="meta" data-at="1.9">BNB Chain Privacy Hackathon, Nym track</div>
+</section>
+
+<!-- 2 problem -->
+<section class="scene dark" data-dur="13">
+  <div class="state">
+    <h1 data-at="0.3">Open models survive a takedown only if someone keeps seeding them.</h1>
+    <div class="beats">
+      <div class="beat" data-at="2.6"><span class="n">1</span><p>Volunteers seed for free, so the biggest models quietly fade out.</p></div>
+      <div class="beat" data-at="5.2"><span class="n">2</span><p>Pay seeders, and you create a list: who keeps which model, from which IP.</p></div>
+      <div class="beat hot" data-at="8.2"><span class="n">3</span><p>On takedown day, that list is a target list.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 how it works -->
+<section class="scene light" data-dur="14">
+  <div class="how">
+    <h2 data-at="0.2">Seedstake pays only for copies that are really there</h2>
+    <div class="flow">
+      <div class="step" data-at="1.0"><span class="k">1</span><h3>A sponsor locks USDT</h3><p>N copies of a model for M epochs, on BNB Chain.</p></div>
+      <div class="step" data-at="2.2"><span class="k">2</span><h3>Miners stake and seed</h3><p>Any BitTorrent v2 client. Any mirror of a shard counts.</p></div>
+      <div class="step" data-at="3.4"><span class="k">3</span><h3>A random committee checks</h3><p>64 random 16 KiB blocks, each with a Merkle proof, plus a random-read timing test.</p></div>
+      <div class="step" data-at="4.6"><span class="k">4</span><h3>Passing copies get paid</h3><p>Every epoch. Failing ones lose stake. On-chain storage proofs protect honest miners.</p></div>
+    </div>
+    <div class="gridrow" data-at="6.0"><svg id="howGrid" width="640" height="180"></svg><p><b>Each cell is one copy kept for one epoch.</b> Blue: verified and paid. Pink: failed, not paid.</p></div>
+  </div>
+</section>
+
+<!-- 4 demo list -->
+<section class="scene light" data-dur="9">
+  <div class="cap"><div class="chap" data-at="0.1"><i></i>Live demo</div><h2 data-at="0.3">Every bounty is a replica grid</h2><p data-at="0.9">Rows are slots, columns are epochs. You can see at a glance which models are kept, for how long, and who slipped.</p></div>
+  <div class="frame" data-at="0"><div class="bar"><i></i><i></i><i></i><span>seedstake · Bounties</span></div><div class="view"><img src="shots/01-list.jpg" data-kb="0,0,1600,900>90,160,1520,720"></div></div>
+</section>
+
+<!-- 5 demo detail -->
+<section class="scene light" data-dur="9">
+  <div class="cap"><div class="chap" data-at="0.1"><i></i>Live demo</div><h2 data-at="0.3">Open a bounty</h2><p data-at="0.9">Slots, this epoch's committee, and the commit and reveal windows that stop verifiers from copying each other.</p></div>
+  <div class="frame" data-at="0"><div class="bar"><i></i><i></i><i></i><span>seedstake · Bounty #2</span></div><div class="view"><img src="shots/02-detail.jpg" data-kb="0,0,1600,900>1000,40,1600,560"></div></div>
+</section>
+
+<!-- 6 demo create -->
+<section class="scene light" data-dur="8">
+  <div class="cap"><div class="chap" data-at="0.1"><i></i>Live demo</div><h2 data-at="0.3">Post a bounty from the browser</h2><p data-at="0.9">The torrent is parsed locally: infohash, v2 file roots and the content commitment. Nothing is uploaded.</p></div>
+  <div class="frame" data-at="0"><div class="bar"><i></i><i></i><i></i><span>seedstake · Post</span></div><div class="view"><img src="shots/04-create.jpg" data-kb="0,0,1600,900>60,90,1560,900"></div></div>
+</section>
+
+<!-- 7 privacy intro -->
+<section class="scene dark" data-dur="6">
+  <div class="state" style="top:260px">
+    <h1 data-at="0.2">Two things give a seeder away.</h1>
+    <div class="beats">
+      <div class="beat" data-at="1.3"><span class="n">1</span><p>Their address, written on chain.</p></div>
+      <div class="beat" data-at="2.3"><span class="n">2</span><p>Their IP, in every request they make.</p></div>
+      <div class="beat hot" data-at="3.5"><span class="n">→</span><p>Seedstake removes both.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 sealed diagram -->
+<section class="scene dark" data-dur="12">
+  <div class="cap" style="top:170px;width:390px"><div class="chap" data-at="0.1"><i></i>Privacy 1 of 2</div><h2 data-at="0.3" style="color:#fff">Sealed addresses, post-quantum</h2><p data-at="1.0" style="color:#B8C9D8">Only <span class="mono" style="color:#fff">keccak256(endpoint, salt)</span> goes on chain. Each epoch the address is encrypted with ML-KEM-768 to each of the 5 drawn verifiers, who check it against the commitment.</p></div>
+  <div class="diag" data-at="0.2"><svg id="sealDiag" width="1300" height="780" viewBox="0 0 1300 780"></svg></div>
+</section>
+
+<!-- 9 demo sealed slots -->
+<section class="scene light" data-dur="8">
+  <div class="cap"><div class="chap" data-at="0.1"><i></i>Privacy 1 of 2</div><h2 data-at="0.3">Sealed slots in the app</h2><p data-at="0.9">A public slot shows its address. A sealed slot shows nothing but a commitment, and published reports never contain it.</p></div>
+  <div class="frame" data-at="0"><div class="bar"><i></i><i></i><i></i><span>seedstake · Bounty #1</span></div><div class="view"><img src="shots/03-sealed-slots.jpg" data-kb="0,0,1600,900>1020,60,1600,560"></div></div>
+</section>
+
+<!-- 10 miner sealed join -->
+<section class="scene light" data-dur="8">
+  <div class="cap"><div class="chap" data-at="0.1"><i></i>Privacy 1 of 2</div><h2 data-at="0.3">Joining sealed</h2><p data-at="0.9">The browser makes the salt and commitment and hands the miner a state file. The CLI re-seals the address for every new committee.</p></div>
+  <div class="frame" data-at="0"><div class="bar"><i></i><i></i><i></i><span>seedstake · Miners</span></div><div class="view"><img src="shots/10-miner-sealed.jpg" data-kb="0,0,1600,900>500,0,1500,900"></div></div>
+</section>
+
+<!-- 11 nym on -->
+<section class="scene light" data-dur="11">
+  <div class="cap"><div class="chap" data-at="0.1"><i></i>Privacy 2 of 2</div><h2 data-at="0.3">Every read through the Nym mixnet</h2><p data-at="0.9">One switch routes the page's chain reads through Nym's mixFetch. After a reload: zero direct reads. If Nym is down, the page stops instead of falling back.</p></div>
+  <div class="frame" data-at="0"><div class="bar"><i></i><i></i><i></i><span>seedstake · Nym</span></div><div class="badge">Local demo chain, Nym stand-in</div>
+    <div class="view"><img src="shots/05-nym-off.jpg" data-kb="0,0,1600,900>1020,40,1600,720"><img src="shots/06-nym-on.jpg" data-at="5.0" data-kb="1020,40,1600,720>1060,180,1600,560"></div></div>
+</section>
+
+<!-- 12 relay -->
+<section class="scene light" data-dur="15">
+  <div class="cap"><div class="chap" data-at="0.1"><i></i>Privacy 2 of 2</div><h2 data-at="0.3">Transactions too, from a wallet with 0 BNB</h2><p data-at="0.9">The wallet only signs offline. The signed call goes through Nym to a relayer, which submits it through an ERC-2771 forwarder and pays the gas. Approvals are permits. The wallet sends nothing.</p></div>
+  <div class="frame" data-at="0"><div class="bar"><i></i><i></i><i></i><span>seedstake · Top up through Nym</span></div><div class="badge">Local demo chain, Nym stand-in</div>
+    <div class="view"><img src="shots/07-topup-before.jpg" data-kb="0,0,1600,900>1000,300,1600,860"><img src="shots/08-relay-done.jpg" data-at="5.0" data-kb="0,0,1600,900>300,450,1600,900"><img src="shots/09-relay-ledger.jpg" data-at="10.0" data-kb="1020,40,1600,720>1060,220,1600,480"></div></div>
+</section>
+
+<!-- 13 coverage -->
+<section class="scene light" data-dur="12">
+  <div class="cov">
+    <h2 data-at="0.2">What goes through Nym</h2>
+    <p class="sub" data-at="0.6">Measured by the connection ledger and covered by tests.</p>
+    <table>
+      <tr data-at="1.2"><td>Miner and verifier chain reads and transactions</td><td><span class="y">Through Nym</span><small>signed locally, sent through the Nym SOCKS5 client</small></td></tr>
+      <tr data-at="2.0"><td>Web chain reads</td><td><span class="y">Through Nym</span><small>mixFetch; 0 direct reads after reload</small></td></tr>
+      <tr data-at="2.8"><td>Web transactions</td><td><span class="y">Through Nym</span><small>offline signature, relayer pays gas</small></td></tr>
+      <tr data-at="3.6"><td>Torrent downloads and HTTP trackers</td><td><span class="y">Through Nym</span><small>UDP trackers skipped, never sent direct</small></td></tr>
+      <tr data-at="4.4"><td>Nym client down</td><td><span class="y">Fails closed</span><small>requests fail; nothing falls back to direct</small></td></tr>
+      <tr data-at="5.2"><td>Verifier probing a miner's data</td><td><span class="w">Direct by default</span><small>the timing test needs real latency; --probe-via-nym routes it too</small></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 14 evidence -->
+<section class="scene dark" data-dur="11">
+  <div class="ev">
+    <h2 data-at="0.2">Evidence you can rerun</h2>
+    <div class="term" data-at="0.8">
+      <div><span class="c">$</span> python tools/nym_evidence.py --socks socks5h://127.0.0.1:1080 --rpc $BSC_TESTNET</div>
+      <div class="d" data-at="1.8">  exit IP, direct vs through Nym ...... compared</div>
+      <div class="d" data-at="2.4">  chain RPC through Nym ............... logged with latency</div>
+      <div class="d" data-at="3.0">  proxy pointed at a dead port ........ <span class="g">request fails, 0 direct</span></div>
+      <div data-at="3.8"><span class="c">$</span> pytest &amp;&amp; forge test</div>
+      <div class="g" data-at="4.6">  90 passed</div>
+    </div>
+    <div class="stats">
+      <div class="stat" data-at="5.6"><b>39</b><span>contract tests: storage proofs, committees, sealed slots, relayed calls</span></div>
+      <div class="stat" data-at="6.2"><b>51</b><span>Python and browser tests, including two full end-to-end runs</span></div>
+      <div class="stat" data-at="6.8"><b>0</b><span>direct chain reads with Nym on</span></div>
+      <div class="stat" data-at="7.4"><b>0 BNB</b><span>needed in the user's wallet to transact</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 close -->
+<section class="scene dark" data-dur="8">
+  <div class="title-wrap" style="top:240px">
+    <svg id="logoGrid2" width="560" height="120" style="display:block;margin-bottom:46px"></svg>
+    <div class="wordmark" data-at="0.2">Seedstake</div>
+    <p class="tagline" data-at="0.8">Bounties for open models. <b>Sealed seeders. Every request through Nym.</b></p>
+  </div>
+  <p class="close-note" data-at="1.8">Demo recorded on a local chain with a stand-in for the Nym client. Live mixnet evidence: tools/nym_evidence.py. Contracts are unaudited and for testnet only.</p>
+</section>
+
+<div id="fade"></div>
+<script>
+const scenes = [...document.querySelectorAll(".scene")];
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const out = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3));
+const ns = "http://www.w3.org/2000/svg";
+const el = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+// replica grids: cells fill over time; pink cells are failures
+function makeGrid(svg, rows, cols, cell, gap, fails, light) {
+  const cells = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const rect = el("rect", { x: c * (cell + gap), y: r * (cell + gap), width: cell, height: cell, rx: 3 });
+    svg.appendChild(rect);
+    cells.push({ rect, r, c, fail: fails.some(([fr, fc]) => fr === r && fc === c) });
+  }
+  return (p) => {
+    for (const k of cells) {
+      const due = (k.c + k.r * 0.18) / (cols + rows * 0.18);
+      const on = p > due;
+      k.rect.setAttribute("fill", on ? (k.fail ? "#E2336B" : "#2E8BD8") : "none");
+      k.rect.setAttribute("stroke", on ? "none" : light ? "#C3CFD8" : "#3B5873");
+      k.rect.setAttribute("stroke-width", "1.5");
+    }
+  };
+}
+const g1 = makeGrid(document.getElementById("logoGrid"), 4, 16, 26, 7, [[2, 9]], false);
+const g2 = makeGrid(document.getElementById("logoGrid2"), 4, 16, 26, 7, [[2, 9]], false);
+const g3 = makeGrid(document.getElementById("howGrid"), 5, 16, 30, 6, [[2, 3], [2, 7], [4, 11]], true);
+
+// sealed diagram
+(function () {
+  const s = document.getElementById("sealDiag");
+  const add = (n, a, txt) => { const e = el(n, a); if (txt) e.textContent = txt; s.appendChild(e); return e; };
+  add("rect", { x: 20, y: 290, width: 260, height: 190, rx: 20, fill: "#123050", stroke: "#8FD3FF", "stroke-width": 2.5 });
+  add("text", { x: 150, y: 360, "text-anchor": "middle", fill: "#fff", "font-size": 34, "font-weight": 650 }, "Miner");
+  add("text", { x: 150, y: 400, "text-anchor": "middle", fill: "#B8C9D8", "font-size": 22 }, "address + salt");
+  add("rect", { x: 95, y: 425, width: 110, height: 32, rx: 6, fill: "#E2336B" });
+  add("text", { x: 150, y: 448, "text-anchor": "middle", fill: "#fff", "font-size": 18, "font-weight": 700 }, "ML-KEM-768");
+  const ys = [70, 205, 340, 475, 610];
+  ys.forEach((y, i) => {
+    add("rect", { x: 980, y, width: 280, height: 96, rx: 16, fill: "#123050", stroke: "#8FD3FF", "stroke-width": 2, class: "vbox", "data-i": i });
+    add("text", { x: 1120, y: y + 46, "text-anchor": "middle", fill: "#fff", "font-size": 26, "font-weight": 600 }, `Verifier ${i + 1}`);
+    add("text", { x: 1120, y: y + 76, "text-anchor": "middle", fill: "#8FD3FF", "font-size": 19 }, "opens only its copy");
+    const p = add("path", { d: `M282 385 C 560 385, 640 ${y + 48}, 972 ${y + 48}`, stroke: "#8FD3FF", "stroke-width": 3, fill: "none", class: "wire", "data-i": i });
+    const len = p.getTotalLength(); p.dataset.len = len; p.setAttribute("stroke-dasharray", len);
+    add("rect", { width: 34, height: 24, rx: 4, fill: "#E2336B", class: "pkt", "data-i": i });
+  });
+  add("rect", { x: 20, y: 640, width: 760, height: 110, rx: 18, fill: "#071626", stroke: "#3B5873", "stroke-dasharray": "8 8", class: "chainbox" });
+  add("text", { x: 50, y: 684, fill: "#B8C9D8", "font-size": 22, class: "chaintxt" }, "What the chain and everyone else can see");
+  add("text", { x: 50, y: 724, fill: "#fff", "font-size": 26, "font-family": "ui-monospace,monospace", class: "chaintxt" }, "commitment 0x7c1e…  +  a Nym exit gateway");
+})();
+function drawSeal(t) {
+  const s = document.getElementById("sealDiag");
+  s.querySelectorAll(".wire").forEach((w) => {
+    const i = +w.dataset.i, p = out((t - 1.6 - i * 0.35) / 1.2), len = +w.dataset.len;
+    w.setAttribute("stroke-dashoffset", len * (1 - p));
+    const pkt = s.querySelector(`.pkt[data-i="${i}"]`);
+    const q = out((t - 2.6 - i * 0.35) / 1.6);
+    const pt = w.getPointAtLength(len * Math.min(q, 1));
+    pkt.setAttribute("x", pt.x - 17); pkt.setAttribute("y", pt.y - 12);
+    pkt.setAttribute("opacity", q > 0 && q < 1 ? 1 : 0);
+    const box = s.querySelector(`.vbox[data-i="${i}"]`);
+    box.setAttribute("fill", q >= 1 ? "#1B4A78" : "#123050");
+  });
+  const c = out((t - 6.5) / 0.8);
+  s.querySelectorAll(".chainbox,.chaintxt").forEach((e) => e.setAttribute("opacity", c));
+}
+
+// Ken Burns: each img has data-kb="x0,y0,x1,y1>x0,y0,x1,y1" (focus rects in screenshot px)
+const VW = 1392, VH = 783;
+function kb(img, p) {
+  const [a, b] = img.dataset.kb.split(">").map((r) => r.split(",").map(Number));
+  const r = a.map((v, i) => v + (b[i] - v) * p);
+  const w = r[2] - r[0], h = r[3] - r[1];
+  let sc = Math.min(VW / w, VH / h);
+  sc = Math.max(VW / 1600, Math.min(sc, 2.2));
+  const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+  let tx = VW / 2 - cx * sc, ty = VH / 2 - cy * sc;
+  tx = Math.min(0, Math.max(VW - 1600 * sc, tx)); ty = Math.min(0, Math.max(VH - 900 * sc, ty));
+  img.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
+}
+
+window.render = (i, t) => {
+  scenes.forEach((s, k) => s.classList.toggle("on", k === i));
+  const s = scenes[i], dur = +s.dataset.dur;
+  s.querySelectorAll("[data-at]").forEach((e) => {
+    const p = out((t - +e.dataset.at) / 0.6);
+    e.style.opacity = p;
+    if (!e.classList.contains("frame") && e.tagName !== "IMG") e.style.transform = `translateY(${(1 - p) * 18}px)`;
+  });
+  const imgs = [...s.querySelectorAll(".view img")];
+  imgs.forEach((img, k) => {
+    const start = img.dataset.at ? +img.dataset.at : 0;
+    const end = imgs[k + 1]?.dataset.at ? +imgs[k + 1].dataset.at + 0.6 : dur;
+    kb(img, ease(Math.min(1, Math.max(0, (t - start - 0.8) / (end - start - 1.2)))));
+  });
+  if (i === 0) g1(out((t - 0.1) / 2.6));
+  if (i === 14) g2(1);
+  if (i === 2) g3(ease((t - 6.3) / 5.5));
+  if (i === 7) drawSeal(t);
+  const f = Math.max(1 - t / 0.45, (t - (dur - 0.45)) / 0.45);
+  document.getElementById("fade").style.opacity = Math.max(0, Math.min(1, f));
+};
+window.durations = scenes.map((s) => +s.dataset.dur);
+</script>
+</body></html>

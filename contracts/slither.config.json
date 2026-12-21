@@ -1,0 +1,8 @@
+{
+  "filter_paths": "node_modules|lib|test|script",
+  "solc_remaps": "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+  "solc_args": "--via-ir --optimize",
+  "compile_force_framework": "solc",
+  "detectors_to_exclude": "weak-prng",
+  "fail_on": "high"
+}

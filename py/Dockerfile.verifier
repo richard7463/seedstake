@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY seedstake ./seedstake
+# Mount the key file read-only at /run/secrets/verifier.key and a volume at /data.
+ENV SEEDSTAKE_RPC="" SEEDSTAKE_HUB=""
+EXPOSE 8787
+ENTRYPOINT ["python", "-m", "seedstake", "--key-file", "/run/secrets/verifier.key", "--cache", "/data/torrents", \
+            "verifier", "run", "--db", "/data/verifier.db", "--reports", "/data/reports"]

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Routing report · Seedstake" data-title-zh="路由报告 · Seedstake">
+<head>
+{{head}}
+<title>Routing report · Seedstake</title>
+<meta name="description" content="Every network flow in Seedstake, whether it goes through the Nym mixnet, why each exception exists, and the latest live routing evidence: exit IPs, bypass checks and latency.">
+<meta property="og:title" content="Seedstake routing report">
+<style>
+.rt{margin-top:40px;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
+.rt table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:900px}
+.rt th{text-align:left;font-size:13px;font-weight:600;color:var(--faint);padding:12px 16px;border-bottom:1px solid var(--rule)}
+.rt td{padding:12px 16px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.45}
+.rt tr:last-child td{border-bottom:0}
+.rt td.c{font-weight:600;white-space:nowrap}
+.rt td.why{color:var(--slate);max-width:38em}
+.route{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.route.nym{background:#E9F5EE;color:#1C7A4D}.route.clearnet{background:#FDF3DC;color:#8A5D00}.route.off{background:#F1F3F5;color:var(--slate)}
+.route.inbound,.route.both{background:#E2EFFA;color:var(--seed-ink)}
+.sum{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.sum div{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:16px 20px;min-width:150px}
+.sum b{display:block;font-size:30px;font-weight:300;font-stretch:118%;line-height:1.1}
+.sum span{font-size:13.5px;color:var(--slate)}
+h2.s{font-size:24px;font-weight:640;margin-top:56px}
+p.sub{color:var(--slate);margin-top:8px;max-width:52em}
+.pending{margin-top:20px}
+.ok{color:#1C7A4D;font-weight:700}.bad{color:#B3164A;font-weight:700}
+</style>
+</head>
+<body>
+{{header}}
+<main id="main"><div class="wrap" style="padding-bottom:96px">
+  <header class="ph">
+    <div class="kicker" data-zh="路由报告">Routing report</div>
+    <h1 data-zh="每一条网络流量，走哪条路，为什么">Every network flow, which way it goes, and why</h1>
+    <p class="lead" data-zh="链上不存 IP 还不够：查询、下载、公告这些网络痕迹本身就会暴露人。下面列出 Seedstake 的每一条对外流量，哪些经 Nym 混淆网络，哪些是明网例外以及原因；再往下是真实网络上的取证结果。">Keeping IPs off the chain is not enough: the queries, downloads and announces themselves give people away. Below is every outbound flow in Seedstake, which ones go through the Nym mixnet, which are clearnet exceptions and why, followed by evidence from the live network.</p>
+    <div class="sum" id="sum"></div>
+  </header>
+
+  <h2 class="s" data-zh="1. 流量清单">1. Flow inventory</h2>
+  <p class="sub" data-zh="来源：py/seedstake/flows.py，路由报告生成器用的是同一份清单。">Source: py/seedstake/flows.py, the same list the report generator uses.</p>
+  <div class="rt"><table><thead><tr><th data-zh="部分">Component</th><th data-zh="流量">Flow</th><th data-zh="对方">Destination</th><th data-zh="路线">Route</th><th data-zh="例外原因">Why (exceptions)</th><th data-zh="如何保证">Enforced by</th></tr></thead><tbody id="flows"></tbody></table></div>
+
+  <h2 class="s" data-zh="2–5. 真实网络取证">2–5. Live evidence</h2>
+  <div id="live"></div>
+</div></main>
+{{footer}}
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let flows = [], rep = null;
+  const L = () => (window.seedstakeLang ? window.seedstakeLang() : "en");
+  const T = (en, zh) => (L() === "zh" ? zh : en);
+  const RN = { nym: ["Nym", "经 Nym"], clearnet: ["Clearnet exception", "明网例外"], off: ["Off", "关闭"], inbound: ["Inbound", "外部连入"], both: ["Both, to compare", "两种都有，用于对比"] };
+  function render() {
+    const zh = L() === "zh";
+    $("flows").innerHTML = flows.map((f) => `<tr><td class="c">${esc(f.component)}</td><td>${esc(f.flow)}</td><td>${esc(f.destination)}</td><td><span class="route ${f.route}">${RN[f.route][zh ? 1 : 0]}</span></td><td class="why">${esc((zh ? f.reason_zh : f.reason_en) || "–")}</td><td class="why">${esc(f.enforced)}</td></tr>`).join("");
+    const c = (r) => flows.filter((f) => f.route === r).length;
+    $("sum").innerHTML = `<div><b>${flows.length}</b><span>${T("flows listed", "条流量")}</span></div><div><b>${c("nym")}</b><span>${T("through Nym", "经 Nym")}</span></div><div><b>${c("clearnet")}</b><span>${T("clearnet exceptions, each explained", "条明网例外，逐条说明")}</span></div><div><b>${c("off")}</b><span>${T("switched off in private mode", "隐私模式下关闭")}</span></div>`;
+    if (!rep) {
+      $("live").innerHTML = `<div class="callout pending"><div><b>${T("Waiting for the live run.", "等待真实网络运行。")}</b> ${T("The report is produced by <code>tools/go_live.py</code> on a testnet with a running Nym client: exit IPs with and without the mixnet, bypass checks (including a negative control), latency of real flows, and the transactions sent. The same steps pass end to end against stand-ins in the automated tests.", "报告由 <code>tools/go_live.py</code> 在测试网上、连着真实 Nym 客户端时生成：走与不走混淆网络的出口 IP、绕过检测（含反向对照）、真实流量的延迟和发出的交易。同样的步骤已在自动化测试里用替身端到端跑通。")}</div></div>`;
+      return;
+    }
+    const tr = (cells) => `<tr>${cells.map((x) => `<td>${x}</td>`).join("")}</tr>`;
+    const tbl = (head, rows) => `<div class="rt"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    let h = `<p class="sub">${T("Generated", "生成于")} ${esc(rep.generated_at)} · chain ${esc(rep.chain_id)} · RPC ${esc(rep.rpc_host)}</p>`;
+    h += `<h2 class="s" style="font-size:20px">${T("Source IP seen by an echo service", "回显服务看到的来源 IP")}</h2>` + tbl([T("Service", "服务"), T("Without the mixnet (masked)", "不走混淆网络（已遮挡）"), T("Through Nym", "经 Nym"), T("Different", "不同")],
+      rep.echo.map((e) => tr([esc(e.service), `<code>${esc(e.direct || e.direct_error)}</code>`, `<code>${esc(e.via_nym || e.via_nym_error)}</code>`, e.different ? `<span class="ok">${T("yes", "是")}</span>` : `<span class="bad">${T("no", "否")}</span>`])));
+    h += `<h2 class="s" style="font-size:20px">${T("Bypass detection", "绕过检测")}</h2>` + tbl([T("Check", "检查"), T("Result", "结果")],
+      rep.bypass.map((b) => tr([esc(b.check), `<span class="${/LEAKED|FAIL/.test(b.result) ? "bad" : "ok"}">${esc(b.result)}</span>`])));
+    h += `<h2 class="s" style="font-size:20px">${T("Latency with and without the mixnet", "走与不走混淆网络的延迟")}</h2>` + tbl([T("Flow", "流量"), T("Direct median / p90 ms", "直连 中位 / p90 毫秒"), T("Through Nym median / p90 ms", "经 Nym 中位 / p90 毫秒"), T("Overhead", "倍数")],
+      rep.latency.map((x) => tr([esc(x.flow), `${x.direct.median_ms ?? "–"} / ${x.direct.p90_ms ?? "–"}`, `${x.via_nym.median_ms ?? "–"} / ${x.via_nym.p90_ms ?? "–"}`, x.overhead_x ? x.overhead_x + "×" : "–"])));
+    if (rep.transactions?.length) h += `<h2 class="s" style="font-size:20px">${T("Transactions sent through Nym", "经 Nym 发出的交易")}</h2><ul>${rep.transactions.map((t) => `<li class="mono">${t.url ? `<a href="${esc(t.url)}" rel="noopener">${esc(t.hash)}</a>` : esc(t.hash)}</li>`).join("")}</ul>`;
+    $("live").innerHTML = h;
+  }
+  addEventListener("langchange", render);
+  Promise.all([fetch("flows.json").then((r) => r.json()), fetch("report.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)])
+    .then(([f, r]) => { flows = f; rep = r; render(); });
+})();
+</script>
+</body>
+</html>

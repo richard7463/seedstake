@@ -1,0 +1,52 @@
+# Seedstake
+
+> Seedstake pays stablecoin (USDT) bounties on BNB Chain to people who keep seeding open-weight AI models over BitTorrent. Each epoch a random committee of five staked verifiers probes every copy (64 random 16 KiB blocks with BitTorrent v2 Merkle proofs, plus a timing test against relays) and only passing copies are paid. Miner addresses never go on chain: they are sealed each epoch with ML-KEM-768 to that epoch's committee, and miners, verifiers and the web app can send every request, transactions included, through the Nym mixnet.
+
+Key facts:
+
+- Roles: sponsors lock USDT for N copies x M epochs; miners stake 2x one epoch's reward and seed; verifiers stake and vote; anyone reads the availability index.
+- Money: each cell (one copy for one epoch) is worth budget / (copies x epochs); a passing cell pays the miner minus a 10% protocol fee, half of which goes to verifiers who revealed; failed or empty cells return to the sponsor.
+- Verdict: commit-reveal voting, pass at 2/3 of reveals, epoch void below 3 reveals; 2 hard strikes slash a miner, 3 soft strikes (with a valid on-chain storage proof) evict with stake returned.
+- Privacy limits: each epoch's five verifiers can open the miner's address, so sybil verifiers can collect addresses over time; wallets and payouts are public on chain; the relayer sees which addresses act, not their IPs.
+- Status: working prototype for the BNB Chain Privacy Hackathon (Nym track); contracts unaudited; testnet only; no token.
+
+## Start here
+
+- [Whitepaper](whitepaper/index.en.md): The Seedstake whitepaper: bounty design, random-committee verification over BitTorrent v2, on-chain storage proofs, post-quantum sealed endpoints, Nym routing, economics and a security analysis with its known limits.
+- [Roadmap](roadmap/index.en.md): Seedstake's roadmap: the working prototype, the testnet phase, the hardening work required before mainnet (Nym-only miner endpoints, VRF committees, an external audit) and later plans.
+- [Security](security/index.en.md): Seedstake's security status: unaudited, testnet only. Test coverage, Slither static-analysis results with triage, trusted roles, known limits, and how to report a vulnerability.
+
+## Start
+
+- [What is Seedstake](docs/en/introduction.md): what Seedstake is, why open models need paid and private seeding, who does what, current status
+- [Quick start](docs/en/quickstart.md): run the local demo in 5 minutes, use the testnet app, run a miner or verifier, deploy your own
+
+## Guides
+
+- [For sponsors](docs/en/sponsors.md): post a bounty: choosing scope, copies, epochs and budget; where the money goes; top-ups and refunds
+- [For miners](docs/en/miners.md): requirements, step-by-step commands (seed, join sealed, seal, prove, claim), failure rules, earnings
+- [For verifiers](docs/en/verifiers.md): staking, the verifier daemon, rewards and penalties, options such as --probe-via-nym
+- [Running with Nym](docs/en/nym.md): Setting up the Nym SOCKS5 client for miners and verifiers, the web app's Nym switch, relayed transactions, and how to produce routing evidence.
+- [Private inference](docs/en/private-api.md): Use open models through an API so nobody can tie a prompt to you: Nym routing, anonymous blind-signed tokens, ML-KEM sealed requests, running a node or an issuer.
+- [Private download](docs/en/private-download.md): Download a model without revealing which one: tracker, .torrent and peer connections through Nym, leaky features off, fail-closed.
+
+## Protocol
+
+- [How it works](docs/en/how-it-works.md): bounty lifecycle, one epoch (probe, commit, reveal, settle), what a v2 probe checks, storage proofs, per-file bounties, availability index
+- [Privacy](docs/en/privacy.md): post-quantum sealed endpoints (ML-KEM-768), Nym routing coverage, relayed transactions, evidence tools, known limits
+- [Economics](docs/en/economics.md): all protocol parameters (mainnet and testnet), a worked payout example, incentives
+
+## Reference
+
+- [Contracts](docs/en/contracts.md): SeedstakeHub functions and events, the ERC-2771 forwarder, MockUSD, deployment addresses
+- [Command line](docs/en/cli.md): every python -m seedstake command and option, plus deployment and evidence tools
+- [FAQ](docs/en/faq.md): short answers: no token, vs Filecoin/Arweave, cheating, who can see seeders, gas, audits
+- [Glossary](docs/en/glossary.md): Short definitions of every Seedstake term: slots, epochs, cells, committees, strikes, sealed endpoints, relayers and more.
+
+## Optional
+
+- [All English docs and the whitepaper in one file](llms-full.txt): every page above, concatenated
+- [Changelog](changelog/index.en.md): Every Seedstake release and what changed, from the first bounty contract to sealed endpoints, Nym routing, relayed transactions and the website.
+- [中文文档](docs/zh/introduction.md): the documentation in Chinese
+- [中文白皮书](whitepaper/index.zh.md): the whitepaper in Chinese
+- [Web app](app.html): bounties, posting, mining and verifier screens (English and Chinese)

@@ -1,0 +1,16 @@
+[project]
+name = "seedstake"
+version = "0.1.0"
+description = "Stablecoin bounties for keeping open-model torrents seeded, with BitTorrent v2 block-level proofs"
+requires-python = ">=3.11"
+dependencies = ["web3>=7,<9", "eth-account>=0.13", "libtorrent>=2.0.9"]
+
+[project.scripts]
+seedstake = "seedstake.__main__:main"
+
+[tool.setuptools.package-data]
+seedstake = ["abi/*.json"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
