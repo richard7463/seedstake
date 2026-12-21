@@ -4,6 +4,6 @@
   "license": "MIT",
   "description": "Seedstake smart contracts (Foundry). npm is used only to fetch OpenZeppelin.",
   "dependencies": {
-    "@openzeppelin/contracts": "5.0.2"
+    "@openzeppelin/contracts": "5.6.1"
   }
 }
