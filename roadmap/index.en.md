@@ -2,7 +2,7 @@
 
 ## Built <span class="chip done">Done</span>
 
-The prototype runs end to end on a local chain and is covered by 110 automated tests.
+The prototype runs end to end on a local chain and is covered by 116 automated tests.
 
 - **Bounty contracts.** Per-copy, per-epoch payments; top-ups; refunds of unpaid cells; curation of licences.
 - **Verification.** An open verifier set; random five-member committees per bounty and epoch; commit–reveal voting; BitTorrent v2 probes with 64 Merkle-proven random blocks and a timing test against relays.
@@ -30,6 +30,15 @@ These items close the gaps listed in the [whitepaper](../whitepaper/#s14). Mainn
 - **Hardened cryptography.** Move ML-KEM to a reviewed, constant-time implementation.
 - **External audit** of the contracts and the sealing code, with the report published on the [security page](../security/).
 - **Bug bounty**, with amounts published before any real funds are accepted.
+
+## Private access, next <span class="chip next">Next</span>
+
+- **Attested inference.** Nodes running in confidential-computing hardware, with clients verifying remote attestation before sending a prompt, so the node operator cannot read it either.
+- **Nym zk-nym credentials** as the anonymous payment token, in place of our own blind signatures.
+- **SDK and agent-framework integrations**, so an agent switches to private inference with one setting.
+- **Buying tokens in the browser** with a wallet, through the relayer.
+- **Third-party APIs as an optional node backend.** The same private pipeline in front of other providers' models, with the node operator responsible for the provider's terms. The prompt then also reaches that provider, without your identity.
+- **Canary checks** that catch a node answering with a cheaper model than it registered.
 
 ## Mainnet beta <span class="chip later">Later</span>
 

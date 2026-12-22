@@ -22,6 +22,12 @@ Use open models through an API without anyone being able to tie a prompt to you.
 
 The issuer knows who deposited and how many tokens they bought. It cannot tell which token was spent where, even with unlimited computing power, because blinding is information-theoretically hiding. A future quantum computer could forge tokens of an old key (keys are short-lived for that reason) but could not link spent tokens to buyers.
 
+## Try it in the browser
+
+The [try page](../try/) does everything in the browser: a proof of work of a few seconds buys three anonymous trial tokens (no wallet, no identity), the question is sealed with ML-KEM-768 to a random node, sent through Nym's mixFetch, and the answer is decrypted locally. The page shows who saw what for each request. Configure it with `issuer`, `registry`, `vault` and `models` in `config.json`.
+
+Nodes publish their ML-KEM key at `GET /v1/key`; clients check it against the hash registered on chain, so no event-log scan is needed.
+
 ## Use it
 
 ```bash
@@ -30,6 +36,7 @@ N="--nym socks5h://127.0.0.1:1080"
 
 python -m seedstake $N --key-file me.key api deposit 1                      # 1 USD of credit
 python -m seedstake $N --key-file me.key api buy --issuer https://issuer.example --count 100
+python -m seedstake $N api trial --issuer https://issuer.example                  # or: free trial tokens, no wallet
 python -m seedstake $N api ask --model Qwen2.5-0.5B-Instruct "Explain BNB Greenfield in one paragraph"
 
 # an OpenAI-compatible endpoint on your machine: point any app at http://127.0.0.1:8000/v1
@@ -60,7 +67,8 @@ Nodes stake 100 USDT in the `InferenceRegistry` and publish an ML-KEM key. Token
 
 ```bash
 python -m seedstake --key-file admin.key api issuer-init --value 0.01 --days 30   # registers a key on the vault
-python -m seedstake $N api issuer --host 0.0.0.0 --port 8791
+python -m seedstake $N api issuer --host 0.0.0.0 --port 8791 \
+  --trial-account 0xSponsor --trial-count 3 --trial-bits 22     # optional anonymous trial, paid from 0xSponsor's deposit
 ```
 
 The issuer keeps only totals per account, never blinded values or serials.

@@ -2,7 +2,21 @@
 
 Pick the path that fits you.
 
-## Try it locally in 5 minutes
+## Ask a model privately in one minute
+
+Open the [try page](../try/), type a question and press **Seal and send**. The first time, your browser solves a proof of work of a few seconds for free anonymous tokens. No wallet, no account.
+
+From the command line, with a [Nym SOCKS5 client](#/nym) running:
+
+```bash
+python -m seedstake --nym socks5h://127.0.0.1:1080 --rpc $RPC api trial --issuer $ISSUER --vault $VAULT --registry $REGISTRY
+python -m seedstake --nym socks5h://127.0.0.1:1080 --rpc $RPC api ask "What does a mixnet hide?" \
+  --model Qwen2.5-0.5B-Instruct --vault $VAULT --registry $REGISTRY
+```
+
+For agents, see [For AI agents (MCP)](#/agents).
+
+## Try the seeding demo locally in 5 minutes
 
 You need Python 3.11+, [Foundry](https://book.getfoundry.sh/) (for `anvil`) and a browser.
 

@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | External audit | <span class="chip warn">Not yet</span> Required before mainnet |
-| Automated tests | <span class="chip done">110 passing</span> 46 contract, 64 Python |
+| Automated tests | <span class="chip done">116 passing</span> 46 contract, 70 Python |
 | Contract line coverage | About 95% |
 | Invariant fuzzing | Token balance always equals tracked liabilities |
 | Static analysis | Slither 0.11, 102 detectors, findings triaged below |

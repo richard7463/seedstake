@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-title-en="Seedstake: paid, verified and private seeding for open AI models · Seedstake" data-title-zh="Seedstake：给开源大模型付费做种、可验证、不暴露做种人 · Seedstake">
+<html lang="en" data-title-en="Seedstake: the private access layer for open AI · Seedstake" data-title-zh="Seedstake：开源 AI 的隐私访问层 · Seedstake">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,16 +14,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0C2036">
 
-<title>Seedstake: paid, verified and private seeding for open AI models · Seedstake</title>
+<title>Seedstake: the private access layer for open AI · Seedstake</title>
 <meta name="description" content="The Seedstake whitepaper: bounty design, random-committee verification over BitTorrent v2, on-chain storage proofs, post-quantum sealed endpoints, Nym routing, economics and a security analysis with its known limits.">
-<meta property="og:title" content="Seedstake: paid, verified and private seeding for open AI models">
+<meta property="og:title" content="Seedstake: the private access layer for open AI">
 <meta property="og:description" content="The Seedstake whitepaper: bounty design, random-committee verification over BitTorrent v2, on-chain storage proofs, post-quantum sealed endpoints, Nym routing, economics and a security analysis with its known limits.">
 </head>
 <body>
 <a class="skip" href="#main" style="position:absolute;left:-9999px">Skip to content</a>
 <header class="sh" id="sh"><div class="sh-in">
   <a class="sh-brand" href="../" aria-label="Seedstake home">
-    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0C2036"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#000"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
     Seedstake
   </a>
   <nav class="sh-nav" id="shNav" aria-label="Main">
@@ -31,6 +31,7 @@
       <div class="dd-p">
         <a href="../app.html"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><b><span data-l="en">App</span><span data-l="zh">应用</span></b><small><span data-l="en">Post bounties, take slots, run a verifier</span><span data-l="zh">挂悬赏、接单、跑验证节点</span></small></a>
         <a href="../network/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Network</span><span data-l="zh">网络概况</span></b><small><span data-l="en">Live bounties, copies and settlements on chain</span><span data-l="zh">链上实时的悬赏、副本和结算</span></small></a>
+        <a href="../try/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></b><small><span data-l="en">Ask an open model privately, no wallet needed</span><span data-l="zh">私密地问开源模型，不用钱包</span></small></a>
         <a href="../docs/#/private-api"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></b><small><span data-l="en">Use open models; nobody can tie a prompt to you</span><span data-l="zh">用开源模型，没人能把提问和你连起来</span></small></a>
         <a href="../docs/#/private-download"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Private download</span><span data-l="zh">私密下载</span></b><small><span data-l="en">Get a model without revealing which one</span><span data-l="zh">下载模型，不暴露你下了哪个</span></small></a>
         <a href="../app.html#index"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i><b><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></b><small><span data-l="en">Independent copies of each open model</span><span data-l="zh">每个开源模型还有几份独立副本</span></small></a>
@@ -62,20 +63,21 @@
   <div class="sh-r">
     
     <button class="sh-lang" type="button" data-lang-toggle><span data-l="en">中文</span><span data-l="zh">EN</span></button>
-    <a class="btn sh-cta" href="../app.html"><span data-l="en">Open app</span><span data-l="zh">打开应用</span></a>
+    <a class="btn sh-cta" href="../try/"><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></a>
     <button class="sh-menu" id="shMenu" type="button" aria-label="Menu" aria-controls="shNav" aria-expanded="false"><span></span></button>
   </div>
 </div></header>
 
 <main id="main"><div class="wrap">
   <header class="ph">
-    <div data-l="en"><div class="kicker">Whitepaper</div><h1>Seedstake: paid, verified and private seeding for open AI models</h1><p class="meta">Version 0.6 · December 2026 · Draft</p></div><div data-l="zh"><div class="kicker">白皮书</div><h1>Seedstake：给开源大模型付费做种、可验证、不暴露做种人</h1><p class="meta">0.6 版 · 2026 年 12 月 · 草案</p></div>
+    <div data-l="en"><div class="kicker">Whitepaper</div><h1>Seedstake: the private access layer for open AI</h1><p class="meta">Version 0.9 · December 2026 · Draft</p></div><div data-l="zh"><div class="kicker">白皮书</div><h1>Seedstake：开源 AI 的隐私访问层</h1><p class="meta">0.9 版 · 2026 年 12 月 · 草案</p></div>
     <div class="ph-actions"><a class="btn" data-l="en" href="seedstake-whitepaper-en.pdf" download>Download PDF</a><a class="btn" data-l="zh" href="seedstake-whitepaper-zh.pdf" download>下载 PDF</a></div>
   </header>
   <div class="page ">
     <div>
       <article class="prose" data-l="en"><h2 id="abstract">Abstract</h2>
-<p>Open-weight AI models are distributed from a handful of hosts. BitTorrent can spread that load, but volunteers seed what is popular, and the largest or least fashionable models lose their seeders first. Paying seeders fixes the incentive and creates a new problem: a public record of who keeps which model, from which IP address. On the day a model is taken down, that record is a target list.</p>
+<p>Open models are becoming infrastructure that people use to write code, ask about their health and plan trades. Access to them has become a surveillance surface: an API provider knows who asked what, a download log shows who uses which model, and even with nothing on chain, network metadata identifies people. Seedstake is a private access layer for open AI. It lets anyone call open models through an API, download them, and keep them available, so that no party can connect what someone uses to who they are, and every claim comes with routing evidence.</p>
+<p>On the supply side, open-weight AI models are distributed from a handful of hosts. BitTorrent can spread that load, but volunteers seed what is popular, and the largest or least fashionable models lose their seeders first. Paying seeders fixes the incentive and creates a new problem: a public record of who keeps which model, from which IP address. On the day a model is taken down, that record is a target list.</p>
 <p>Seedstake is a protocol that pays stablecoin bounties for copies of a model that are verifiably being served in ordinary BitTorrent v2 swarms, and keeps the people serving them private. A sponsor locks funds for a number of copies over a number of epochs. Miners stake to take slots. Each epoch a randomly drawn committee of verifiers probes every copy with random Merkle-proven block requests and a timing test against on-demand relaying, and votes with commit–reveal. Only passing copies are paid; whatever is not paid returns to the sponsor. Miners can add an on-chain storage proof that makes it impossible for a dishonest committee to take their stake.</p>
 <p>On the privacy side, a miner's network address never appears on chain. The chain holds only a commitment; each epoch the address is encrypted with ML-KEM-768 to the five verifiers of that epoch alone. Every request the software makes, including chain reads and the web app's transactions, can travel through the Nym mixnet, with transactions signed offline and submitted by a relayer, so a user's address never sends a transaction or holds gas. The same privacy extends to the people who use the models: a private download mode fetches a model with every tracker and peer connection through Nym, and private inference lets anyone call an open model through an API, paying with blind-signed anonymous tokens and sending prompts sealed with ML-KEM to a random node, so that no party can tie a prompt to the person who asked it. We describe the design, analyse its incentives and attacks, state its limits plainly, and report on a working implementation with 110 automated tests.</p>
 <h2 id="s1">1. Introduction</h2>
@@ -477,7 +479,8 @@
 <li>S. Williams et al. <em>Arweave: A Protocol for Economically Sustainable Information Permanence.</em> 2019.</li>
 </ol></article>
       <article class="prose" data-l="zh"><h2 id="h1-zh">摘要</h2>
-<p>开源权重的大模型集中在少数几个站点分发。BitTorrent 能分担流量，但志愿者只做热门模型的种，体积最大、最不时髦的模型最先没人做种。给做种人付钱能解决动力问题，却带来新问题：一份公开记录，写着谁在哪个 IP 上保存了哪个模型。模型被下架的那天，这份记录就是追查名单。</p>
+<p>开源模型正在变成基础设施，人们用它写代码、问健康问题、做交易计划。访问它本身也成了监控面：API 服务商知道谁问了什么，下载记录暴露谁在用哪个模型，就算链上什么都没有，网络元数据也能认出人来。Seedstake 是开源 AI 的隐私访问层：任何人都可以通过 API 调用开源模型、下载模型、让模型一直可用，没有任何一方能把一个人用了什么和他是谁连起来，而且每一条说法都有路由证据支撑。</p>
+<p>在供给侧，开源权重的大模型集中在少数几个站点分发。BitTorrent 能分担流量，但志愿者只做热门模型的种，体积最大、最不时髦的模型最先没人做种。给做种人付钱能解决动力问题，却带来新问题：一份公开记录，写着谁在哪个 IP 上保存了哪个模型。模型被下架的那天，这份记录就是追查名单。</p>
 <p>Seedstake 是一个协议：为在普通 BitTorrent v2 种子群里可验证地对外提供的模型副本支付稳定币悬赏，同时不暴露提供副本的人。赞助方为若干份副本、若干个周期锁定资金；矿工押金接单。每一期，随机抽出的验证委员会用带 Merkle 证明的随机数据块请求和一项防临时转取的计时测试抽查每份副本，并用"先提交后揭示"的方式投票。只有通过的副本拿钱，没花出去的钱退还赞助方。矿工还可以提交链上存储证明，使不诚实的委员会无法拿走他们的押金。</p>
 <p>隐私方面，矿工的网络地址从不上链。链上只有一个承诺；每一期，地址用 ML-KEM-768 只加密给这一期的五个验证节点。软件发出的每个请求，包括链上读取和网页应用的交易，都可以走 Nym 混淆网络；交易离线签名后由中继提交，用户地址从不自己发交易，也不需要持有 gas。同样的隐私延伸到使用模型的人：私密下载让每个 tracker 和节点连接都经 Nym；私密调用让任何人通过 API 使用开源模型，用盲签名的匿名券付费，提示词用 ML-KEM 加密后发给随机节点，没有任何一方能把一次提问和提问的人连起来。本文介绍设计，分析激励和攻击，直说局限，并报告一个带 110 个自动化测试的可运行实现。</p>
 <h2 id="s1-zh">1. 引言</h2>
@@ -885,13 +888,14 @@
   <div class="sf-top">
     <div class="sf-brand">
       <a class="sh-brand" href="../"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#16314F"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>Seedstake</a>
-      <p><span data-l="en">Stablecoin bounties that keep open AI models seeded, verified every epoch, with seeders kept off the record.</span><span data-l="zh">用稳定币悬赏让开源大模型一直有人做种，每期验证，做种人不留记录。</span></p>
+      <p><span data-l="en">The private access layer for open AI. Use, get and keep open models without leaving a trace of you.</span><span data-l="zh">开源 AI 的隐私访问层。用、取、存开源模型，不留下"是你"的痕迹。</span></p>
       <a class="sf-status" href="../security/"><i></i><span data-l="en">Testnet · contracts unaudited</span><span data-l="zh">测试网 · 合约未审计</span></a>
       
     </div>
     <div><h4><span data-l="en">Product</span><span data-l="zh">产品</span></h4><ul>
       <li><a href="../app.html"><span data-l="en">App</span><span data-l="zh">应用</span></a></li>
       <li><a href="../network/"><span data-l="en">Network</span><span data-l="zh">网络概况</span></a></li>
+      <li><a href="../try/"><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></a></li>
       <li><a href="../docs/#/private-api"><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></a></li>
       <li><a href="../docs/#/private-download"><span data-l="en">Private download</span><span data-l="zh">私密下载</span></a></li>
       <li><a href="../app.html#index"><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></a></li>

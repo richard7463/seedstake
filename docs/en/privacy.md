@@ -1,6 +1,18 @@
 # Privacy
 
-The most sensitive thing a seeding network produces is a list of **who keeps which model, from which IP**. Seedstake removes both halves of that list from public view.
+Using open AI leaves three trails: **who asked what** (inference), **who downloads which model** (distribution) and **who keeps which model, from which IP** (seeding). Seedstake removes the link between each of them and the person behind it.
+
+## Against BNB Chain's privacy model
+
+BNB Chain's privacy whitepaper (December 2026, "Public Settlement, Private Books") names five areas where users are exposed. This is what Seedstake covers in each, and what it leaves to other tools.
+
+| Exposure area | Seedstake | How |
+|---|---|---|
+| Identity | **Covered** | Every request from the CLI, the agent server and the web pages goes through the Nym mixnet, so issuers, RPC providers, nodes and swarms see a Nym exit. No account; trial tokens need no wallet. |
+| Assets and balances | Not covered | Deposits into the credit vault are public on BSC. Fund them from a shielded pool (Privacy Pools, Hinkal) if the depositing address matters. |
+| Data and credentials | **Covered** | Prompts are sealed with ML-KEM-768 to one node; tokens are blind-signed, so the issuer cannot recognise them when they are spent; miners' addresses are sealed to that epoch's verifiers only. |
+| Transaction relationships | **Partly** | Blind signatures break the link between a purchase and each use; web transactions are signed offline and relayed (ERC-2771), so your address sends none. The deposit itself is visible. |
+| Intent and execution | **Covered at the network layer** | What you ask, which model you fetch and when are hidden from everyone on the path. The answering node reads one question at a time without knowing who sent it; attested nodes, which could not read it either, are on the roadmap. |
 
 ## Sealed endpoints, post-quantum
 

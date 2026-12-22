@@ -22,6 +22,12 @@
 
 签发方知道谁充了值、买了多少张券，但即使算力无限也分不清哪张券花在了哪里，因为盲化在信息论意义上是完美隐藏的。将来的量子计算机可以伪造旧密钥的券（所以密钥有效期很短），但没法把花掉的券和买券的人对上。
 
+## 在浏览器里试
+
+[现在就试](../try/)页面全部在浏览器里完成：做一个几秒钟的工作量证明，换 3 张匿名试用券（不用钱包、不用身份）；问题用 ML-KEM-768 加密给随机节点，经 Nym 的 mixFetch 发出，回答在本地解密。页面会显示每次请求各方看到了什么。在 `config.json` 里配置 `issuer`、`registry`、`vault` 和 `models` 即可。
+
+节点在 `GET /v1/key` 公布自己的 ML-KEM 公钥，客户端对照链上登记的哈希核对，不需要扫描事件日志。
+
 ## 用法
 
 ```bash
@@ -30,6 +36,7 @@ N="--nym socks5h://127.0.0.1:1080"
 
 python -m seedstake $N --key-file me.key api deposit 1                      # 充值 1 美元额度
 python -m seedstake $N --key-file me.key api buy --issuer https://issuer.example --count 100
+python -m seedstake $N api trial --issuer https://issuer.example                  # 或者：免费试用券，不用钱包
 python -m seedstake $N api ask --model Qwen2.5-0.5B-Instruct "用一段话介绍 BNB Greenfield"
 
 # 本机的 OpenAI 兼容接口：任何应用把地址指向 http://127.0.0.1:8000/v1 即可
@@ -60,7 +67,8 @@ python -m seedstake $N --key-file node.key api node --model Qwen2.5-0.5B-Instruc
 
 ```bash
 python -m seedstake --key-file admin.key api issuer-init --value 0.01 --days 30   # 在合约上登记一把密钥
-python -m seedstake $N api issuer --host 0.0.0.0 --port 8791
+python -m seedstake $N api issuer --host 0.0.0.0 --port 8791 \
+  --trial-account 0x赞助账户 --trial-count 3 --trial-bits 22     # 可选：匿名试用，从赞助账户的充值里出
 ```
 
 签发方只按账户记总数，从不保存盲化值或券号。
