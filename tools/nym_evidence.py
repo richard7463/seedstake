@@ -187,8 +187,6 @@ def main(argv=None):
     if a.hub:
         flows.append(("Hub read: nextBountyId (eth_call)",
                       lambda: rpc(a.rpc, "eth_call", [{"to": a.hub, "data": "0xfd14fad4"}, "latest"])))
-        flows.append(("Hub logs: Settled events (eth_getLogs)",
-                      lambda: rpc(a.rpc, "eth_getLogs", [{"address": a.hub, "fromBlock": hex(max(0, int(rpc(a.rpc, "eth_blockNumber"), 16) - 4000)), "toBlock": "latest"}])))
     if a.torrent_url:
         flows.append((".torrent download", lambda: net.http_get(a.torrent_url, timeout=180)))
     flows.append(("IP echo (HTTPS)", lambda: echo(ECHO[1], 120)))

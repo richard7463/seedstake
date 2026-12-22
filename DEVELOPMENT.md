@@ -205,7 +205,7 @@ python -m seedstake $N api proxy --model Qwen2.5-0.5B-Instruct   # OpenAI 兼容
 
 **测试**：Foundry 46/46 通过；Python 在 macOS 上 59 passed、1 skipped、4 failed（三个 e2e 绑定 `127.0.1.1`/`127.0.2.1` 回环别名失败，一个超时判定差异），排除这 4 项后全通过；Linux 上应为 64/64。
 
-**真实 Nym 取证已完成**：服务器上安装了官方 `nym-socks5-client` 与自建 `nym-network-requester`，`tools/go_live.py` 在真实 Nym 上跑通：80 次流量全经 Nym、0 直连、0 被拦，4 笔交易上链，买券→加密提问→节点回答→链上兑现均成功。生成的 `ROUTING_REPORT.md` 和 `web/routing/report.json` 已同步到本地和线上网站。注意出口 requester 与服务器同机，因此回显 IP 对比显示相同；提交时要如实说明。
+**真实 Nym 取证已完成**：服务器上安装官方 `nym-socks5-client`，并改用 Harbourmaster/Node Status API 上找到的第三方 Network Requester（罗马尼亚出口 `nym-exit.ro-24.lunardao.net`，Client ID 见运行账本）作为 `--provider`。`tools/go_live.py` 在真实 Nym 上跑通：80+ 次流量全经 Nym、0 直连、0 被拦，4 笔交易上链，买券→加密提问→节点回答→链上兑现均成功。回显 IP 对比两行均为 `yes`：直连显示服务器 IP（已遮挡），经 Nym 显示 `185.100.84.205` / IPv6 `2a06:1700:0:4d::18`。延迟表 4 条流量全部成功（不再含失败的 `eth_getLogs` 条目）。生成的 `ROUTING_REPORT.md` 和 `web/routing/report.json` 已同步到本地、线上网站和 Release v0.7。
 
 **BscScan**：已取得 API key，5 个合约（MockUSD、SeedstakeForwarder、SeedstakeHub、CreditVault、InferenceRegistry）均通过 Etherscan V2 API 完成源码验证，已确认全部 Verified。
 

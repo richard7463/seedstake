@@ -1,6 +1,6 @@
 # Seedstake routing report (Nym track)
 
-Generated 2026-12-21 08:33 UTC · chain id 97 · RPC `data-seed-prebsc-1-s1.bnbchain.org:8545` · proxy `socks5h://127.0.0.1:1080`
+Generated 2026-12-22 02:51 UTC · chain id 97 · RPC `data-seed-prebsc-1-s1.bnbchain.org:8545` · proxy `socks5h://127.0.0.1:1080`
 
 ## 1. Every outbound flow
 
@@ -33,14 +33,14 @@ Observed in real runs (run-ledger.json):
 | Kind | Routes |
 |---|---|
 | http | nym: 1 |
-| rpc | nym: 79 |
+| rpc | nym: 80 |
 
 ## 2. Source IP seen by an echo service
 
 | Service | Without the mixnet | Through Nym | Different |
 |---|---|---|---|
-| api.ipify.org | `43.133.x.x` | `43.133.140.70` | **no** |
-| icanhazip.com | `43.133.x.x` | `43.133.140.70` | **no** |
+| api.ipify.org | `43.133.x.x` | `185.100.84.205` | yes |
+| icanhazip.com | `43.133.x.x` | `2a06:1700:0:4d::18` | yes |
 
 The direct address is masked; the Nym address is a public exit gateway.
 
@@ -60,15 +60,14 @@ The tripwire (`seedstake.net.arm_tripwire`, on whenever `--nym` is set) refuses 
 
 | Flow | Direct median / p90 (ms) | Through Nym median / p90 (ms) | Overhead |
 |---|---|---|---|
-| eth_blockNumber (RPC) | 322 / 358 | 4065 / 5283 | 12.6× |
-| eth_getBlockByNumber latest (RPC) | 322 / 329 | 3454 / 3631 | 10.7× |
-| Hub read: nextBountyId (eth_call) | 328 / 334 | 3876 / 3932 | 11.8× |
-| Hub logs: Settled events (eth_getLogs) | – / – | – / – | – |
-| IP echo (HTTPS) | 75 / 77 | 2487 / 2559 | 33.2× |
+| eth_blockNumber (RPC) | 336 / 383 | 3024 / 3643 | 9.0× |
+| eth_getBlockByNumber latest (RPC) | 330 / 354 | 3295 / 4649 | 10.0× |
+| Hub read: nextBountyId (eth_call) | 327 / 360 | 3001 / 3223 | 9.2× |
+| IP echo (HTTPS) | 69 / 71 | 1829 / 1951 | 26.5× |
 
 ## 5. Transactions sent through Nym
 
-- [0x9a07f6baf57c1c811242742bd81d59d5776f4ac73407d9d69a49c732a9f0ee49](https://testnet.bscscan.com/tx/0x9a07f6baf57c1c811242742bd81d59d5776f4ac73407d9d69a49c732a9f0ee49)
-- [0x7de10c0afbf2d90de5b001cb28d455d7bbc53c4303aab7b326538f3a39d9824b](https://testnet.bscscan.com/tx/0x7de10c0afbf2d90de5b001cb28d455d7bbc53c4303aab7b326538f3a39d9824b)
-- [0x392cebfdad3c6fb73f0aff586b952136f746fb14f189e7c21a72c1a7fcebaf42](https://testnet.bscscan.com/tx/0x392cebfdad3c6fb73f0aff586b952136f746fb14f189e7c21a72c1a7fcebaf42)
-- [0x53f8b667a12ecd594a1e1341db3f05c6493b290629a6281b0af5bff3a4c4c127](https://testnet.bscscan.com/tx/0x53f8b667a12ecd594a1e1341db3f05c6493b290629a6281b0af5bff3a4c4c127)
+- [0x9f8293e776a3e98a94eea2de7b9c378c3d233f265620f1fd5ea34f003c8a9db1](https://testnet.bscscan.com/tx/0x9f8293e776a3e98a94eea2de7b9c378c3d233f265620f1fd5ea34f003c8a9db1)
+- [0x7b99dc80d84d5c6d6a4ab092823d1b1935daacb7d8c2fcf1fa4926df7260d23d](https://testnet.bscscan.com/tx/0x7b99dc80d84d5c6d6a4ab092823d1b1935daacb7d8c2fcf1fa4926df7260d23d)
+- [0x13faa7e70b5ceb3dca7cae2854156d2a8350202042ba9562ce67d48346151b9f](https://testnet.bscscan.com/tx/0x13faa7e70b5ceb3dca7cae2854156d2a8350202042ba9562ce67d48346151b9f)
+- [0x90b4fac68e522c78f0e3d8c6d90ea2aff54d174d4d409ac96d42f8fff6aa1116](https://testnet.bscscan.com/tx/0x90b4fac68e522c78f0e3d8c6d90ea2aff54d174d4d409ac96d42f8fff6aa1116)

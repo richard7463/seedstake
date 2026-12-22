@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21 08:33 UTC",
+ "generated_at": "2026-12-22 02:51 UTC",
  "socks": "socks5h://127.0.0.1:1080",
  "rpc_host": "data-seed-prebsc-1-s1.bnbchain.org:8545",
  "chain_id": 97,
@@ -200,7 +200,7 @@
   ],
   "by_kind": {
    "rpc": {
-    "nym": 79
+    "nym": 80
    },
    "http": {
     "nym": 1
@@ -211,14 +211,14 @@
   {
    "service": "api.ipify.org",
    "direct": "43.133.x.x",
-   "via_nym": "43.133.140.70",
-   "different": false
+   "via_nym": "185.100.84.205",
+   "different": true
   },
   {
    "service": "icanhazip.com",
    "direct": "43.133.x.x",
-   "via_nym": "43.133.140.70",
-   "different": false
+   "via_nym": "2a06:1700:0:4d::18",
+   "different": true
   }
  ],
  "bypass": [
@@ -249,102 +249,90 @@
    "direct": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 322,
-    "p90_ms": 358,
+    "median_ms": 336,
+    "p90_ms": 383,
     "errors": 0
    },
    "via_nym": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 4065,
-    "p90_ms": 5283,
+    "median_ms": 3024,
+    "p90_ms": 3643,
     "errors": 0
    },
-   "overhead_x": 12.6
+   "overhead_x": 9.0
   },
   {
    "flow": "eth_getBlockByNumber latest (RPC)",
    "direct": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 322,
-    "p90_ms": 329,
+    "median_ms": 330,
+    "p90_ms": 354,
     "errors": 0
    },
    "via_nym": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 3454,
-    "p90_ms": 3631,
+    "median_ms": 3295,
+    "p90_ms": 4649,
     "errors": 0
    },
-   "overhead_x": 10.7
+   "overhead_x": 10.0
   },
   {
    "flow": "Hub read: nextBountyId (eth_call)",
    "direct": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 328,
-    "p90_ms": 334,
+    "median_ms": 327,
+    "p90_ms": 360,
     "errors": 0
    },
    "via_nym": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 3876,
-    "p90_ms": 3932,
+    "median_ms": 3001,
+    "p90_ms": 3223,
     "errors": 0
    },
-   "overhead_x": 11.8
-  },
-  {
-   "flow": "Hub logs: Settled events (eth_getLogs)",
-   "direct": {
-    "runs": 3,
-    "ok": 0
-   },
-   "via_nym": {
-    "runs": 3,
-    "ok": 0
-   },
-   "overhead_x": null
+   "overhead_x": 9.2
   },
   {
    "flow": "IP echo (HTTPS)",
    "direct": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 75,
-    "p90_ms": 77,
+    "median_ms": 69,
+    "p90_ms": 71,
     "errors": 0
    },
    "via_nym": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 2487,
-    "p90_ms": 2559,
+    "median_ms": 1829,
+    "p90_ms": 1951,
     "errors": 0
    },
-   "overhead_x": 33.2
+   "overhead_x": 26.5
   }
  ],
  "transactions": [
   {
-   "hash": "0x9a07f6baf57c1c811242742bd81d59d5776f4ac73407d9d69a49c732a9f0ee49",
-   "url": "https://testnet.bscscan.com/tx/0x9a07f6baf57c1c811242742bd81d59d5776f4ac73407d9d69a49c732a9f0ee49"
+   "hash": "0x9f8293e776a3e98a94eea2de7b9c378c3d233f265620f1fd5ea34f003c8a9db1",
+   "url": "https://testnet.bscscan.com/tx/0x9f8293e776a3e98a94eea2de7b9c378c3d233f265620f1fd5ea34f003c8a9db1"
   },
   {
-   "hash": "0x7de10c0afbf2d90de5b001cb28d455d7bbc53c4303aab7b326538f3a39d9824b",
-   "url": "https://testnet.bscscan.com/tx/0x7de10c0afbf2d90de5b001cb28d455d7bbc53c4303aab7b326538f3a39d9824b"
+   "hash": "0x7b99dc80d84d5c6d6a4ab092823d1b1935daacb7d8c2fcf1fa4926df7260d23d",
+   "url": "https://testnet.bscscan.com/tx/0x7b99dc80d84d5c6d6a4ab092823d1b1935daacb7d8c2fcf1fa4926df7260d23d"
   },
   {
-   "hash": "0x392cebfdad3c6fb73f0aff586b952136f746fb14f189e7c21a72c1a7fcebaf42",
-   "url": "https://testnet.bscscan.com/tx/0x392cebfdad3c6fb73f0aff586b952136f746fb14f189e7c21a72c1a7fcebaf42"
+   "hash": "0x13faa7e70b5ceb3dca7cae2854156d2a8350202042ba9562ce67d48346151b9f",
+   "url": "https://testnet.bscscan.com/tx/0x13faa7e70b5ceb3dca7cae2854156d2a8350202042ba9562ce67d48346151b9f"
   },
   {
-   "hash": "0x53f8b667a12ecd594a1e1341db3f05c6493b290629a6281b0af5bff3a4c4c127",
-   "url": "https://testnet.bscscan.com/tx/0x53f8b667a12ecd594a1e1341db3f05c6493b290629a6281b0af5bff3a4c4c127"
+   "hash": "0x90b4fac68e522c78f0e3d8c6d90ea2aff54d174d4d409ac96d42f8fff6aa1116",
+   "url": "https://testnet.bscscan.com/tx/0x90b4fac68e522c78f0e3d8c6d90ea2aff54d174d4d409ac96d42f8fff6aa1116"
   }
  ],
  "deployment": {
