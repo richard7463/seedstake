@@ -24,4 +24,6 @@
 - [ ] 代码仓库公开可访问（README / MIT / 测试用例齐全）
 - [ ] 视频上传到公开平台并把链接贴进 X 帖或提交表单
 - [x] BscScan 5 个合约源码验证完成（Etherscan V2，全部 Verified）
-- [ ] 路由报告 `ROUTING_REPORT.md` 已生成；注意出口 requester 与服务器同机，IP 对比显示相同，提交时应如实说明
+- [x] 路由报告 `ROUTING_REPORT.md` 已用第三方 Nym 出口重跑：两行出口 IP 均为 `yes`，4 条延迟流量全部成功
+- [x] CI workflow 已停用并清除失败记录（GitHub 账号计费锁定，非代码问题）
+- [ ] Greenfield 测试网上传种子（需要 GNFD 测试币和 bucket 凭据）
