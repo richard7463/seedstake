@@ -6,7 +6,7 @@
 <meta name="description" content="Every network flow in Seedstake, whether it goes through the Nym mixnet, why each exception exists, and the latest live routing evidence: exit IPs, bypass checks and latency.">
 <meta property="og:title" content="Seedstake routing report">
 <style>
-.rt{margin-top:40px;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
+.rt{margin-top:40px;background:#fff;border:1px solid var(--rule);border-radius:6px;overflow-x:auto}
 .rt table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:900px}
 .rt th{text-align:left;font-size:13px;font-weight:600;color:var(--faint);padding:12px 16px;border-bottom:1px solid var(--rule)}
 .rt td{padding:12px 16px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.45}
@@ -15,15 +15,16 @@
 .rt td.why{color:var(--slate);max-width:38em}
 .route{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .route.nym{background:#E9F5EE;color:#1C7A4D}.route.clearnet{background:#FDF3DC;color:#8A5D00}.route.off{background:#F1F3F5;color:var(--slate)}
-.route.inbound,.route.both{background:#E2EFFA;color:var(--seed-ink)}
+.route.inbound,.route.both,.route.local{background:#E2EFFA;color:var(--seed-ink)}
 .sum{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.sum div{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:16px 20px;min-width:150px}
+.sum div{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:16px 20px;min-width:150px}
 .sum b{display:block;font-size:30px;font-weight:300;font-stretch:118%;line-height:1.1}
 .sum span{font-size:13.5px;color:var(--slate)}
 h2.s{font-size:24px;font-weight:640;margin-top:56px}
 p.sub{color:var(--slate);margin-top:8px;max-width:52em}
 .pending{margin-top:20px}
 .ok{color:#1C7A4D;font-weight:700}.bad{color:#B3164A;font-weight:700}
+.txs li{overflow-wrap:anywhere;word-break:break-all}
 </style>
 </head>
 <body>
@@ -51,10 +52,10 @@ p.sub{color:var(--slate);margin-top:8px;max-width:52em}
   let flows = [], rep = null;
   const L = () => (window.seedstakeLang ? window.seedstakeLang() : "en");
   const T = (en, zh) => (L() === "zh" ? zh : en);
-  const RN = { nym: ["Nym", "经 Nym"], clearnet: ["Clearnet exception", "明网例外"], off: ["Off", "关闭"], inbound: ["Inbound", "外部连入"], both: ["Both, to compare", "两种都有，用于对比"] };
+  const RN = { nym: ["Nym", "经 Nym"], clearnet: ["Clearnet exception", "明网例外"], off: ["Off", "关闭"], inbound: ["Inbound", "外部连入"], both: ["Both, to compare", "两种都有，用于对比"], local: ["Local only", "仅本机"] };
   function render() {
     const zh = L() === "zh";
-    $("flows").innerHTML = flows.map((f) => `<tr><td class="c">${esc(f.component)}</td><td>${esc(f.flow)}</td><td>${esc(f.destination)}</td><td><span class="route ${f.route}">${RN[f.route][zh ? 1 : 0]}</span></td><td class="why">${esc((zh ? f.reason_zh : f.reason_en) || "–")}</td><td class="why">${esc(f.enforced)}</td></tr>`).join("");
+    $("flows").innerHTML = flows.map((f) => `<tr><td class="c">${esc(zh ? f.component_zh || f.component : f.component)}</td><td>${esc(zh ? f.flow_zh || f.flow : f.flow)}</td><td>${esc(zh ? f.destination_zh || f.destination : f.destination)}</td><td><span class="route ${f.route}">${(RN[f.route] || [f.route, f.route])[zh ? 1 : 0]}</span></td><td class="why">${esc((zh ? f.reason_zh : f.reason_en) || "–")}</td><td class="why">${esc(f.enforced)}</td></tr>`).join("");
     const c = (r) => flows.filter((f) => f.route === r).length;
     $("sum").innerHTML = `<div><b>${flows.length}</b><span>${T("flows listed", "条流量")}</span></div><div><b>${c("nym")}</b><span>${T("through Nym", "经 Nym")}</span></div><div><b>${c("clearnet")}</b><span>${T("clearnet exceptions, each explained", "条明网例外，逐条说明")}</span></div><div><b>${c("off")}</b><span>${T("switched off in private mode", "隐私模式下关闭")}</span></div>`;
     if (!rep) {
@@ -70,7 +71,16 @@ p.sub{color:var(--slate);margin-top:8px;max-width:52em}
       rep.bypass.map((b) => tr([esc(b.check), `<span class="${/LEAKED|FAIL/.test(b.result) ? "bad" : "ok"}">${esc(b.result)}</span>`])));
     h += `<h2 class="s" style="font-size:20px">${T("Latency with and without the mixnet", "走与不走混淆网络的延迟")}</h2>` + tbl([T("Flow", "流量"), T("Direct median / p90 ms", "直连 中位 / p90 毫秒"), T("Through Nym median / p90 ms", "经 Nym 中位 / p90 毫秒"), T("Overhead", "倍数")],
       rep.latency.map((x) => tr([esc(x.flow), `${x.direct.median_ms ?? "–"} / ${x.direct.p90_ms ?? "–"}`, `${x.via_nym.median_ms ?? "–"} / ${x.via_nym.p90_ms ?? "–"}`, x.overhead_x ? x.overhead_x + "×" : "–"])));
-    if (rep.transactions?.length) h += `<h2 class="s" style="font-size:20px">${T("Transactions sent through Nym", "经 Nym 发出的交易")}</h2><ul>${rep.transactions.map((t) => `<li class="mono">${t.url ? `<a href="${esc(t.url)}" rel="noopener">${esc(t.hash)}</a>` : esc(t.hash)}</li>`).join("")}</ul>`;
+    if (rep.transactions?.length) h += `<h2 class="s" style="font-size:20px">${T("Transactions sent through Nym", "经 Nym 发出的交易")}</h2><ul class="txs">${rep.transactions.map((t) => `<li class="mono">${t.url ? `<a href="${esc(t.url)}" rel="noopener">${esc(t.hash)}</a>` : esc(t.hash)}</li>`).join("")}</ul>`;
+    if (rep.inference) {
+      const i = rep.inference, tw = i.tripwire;
+      h += `<h2 class="s" style="font-size:20px">${T("Private inference, end to end through Nym", "私密调用，全程经 Nym")}</h2>` + tbl([T("Step", "步骤"), T("Result", "结果")], [
+        tr([T("Anonymous trial tokens (proof of work, blind signatures)", "匿名试用券（工作量证明 + 盲签名）"), esc(i.trial_tokens ?? i.trial_error ?? "–") + (i.trial_ms ? ` · ${i.trial_ms} ms` : "")]),
+        tr([T("Nodes whose ML-KEM key matched the on-chain hash", "公钥与链上哈希一致的节点"), esc(i.nodes_with_verified_key ?? "–")]),
+        tr([T("Sealed question answered", "加密提问得到回答"), i.answer_chars ? `${T("yes", "是")} · ${i.answer_chars} ${T("characters", "字符")} · ${i.ask_ms} ms` : esc(i.ask_error || "–")]),
+        tr([T("Connections through Nym / direct / blocked", "经 Nym / 直连 / 被拦下的连接"), `${tw.through_nym} / ${tw.direct} / ${tw.blocked}`]),
+        tr([T("Verdict", "结论"), `<span class="${i.ok ? "ok" : "bad"}">${i.ok ? "PASS" : "FAIL"}</span>`])]);
+    }
     $("live").innerHTML = h;
   }
   addEventListener("langchange", render);

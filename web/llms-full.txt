@@ -1,16 +1,18 @@
 # Seedstake (full)
 
-> Seedstake pays stablecoin (USDT) bounties on BNB Chain to people who keep seeding open-weight AI models over BitTorrent. Each epoch a random committee of five staked verifiers probes every copy (64 random 16 KiB blocks with BitTorrent v2 Merkle proofs, plus a timing test against relays) and only passing copies are paid. Miner addresses never go on chain: they are sealed each epoch with ML-KEM-768 to that epoch's committee, and miners, verifiers and the web app can send every request, transactions included, through the Nym mixnet.
+> Seedstake is the private access layer for open AI: call open models through an OpenAI-compatible API, download them, and keep them available, with every request routed through the Nym mixnet and paid with blind-signed anonymous tokens, so nobody can connect what you use to who you are. On the supply side it pays stablecoin (USDT) bounties on BNB Chain to people who keep seeding open-weight AI models over BitTorrent. Each epoch a random committee of five staked verifiers probes every copy (64 random 16 KiB blocks with BitTorrent v2 Merkle proofs, plus a timing test against relays) and only passing copies are paid. Miner addresses never go on chain: they are sealed each epoch with ML-KEM-768 to that epoch's committee, and miners, verifiers and the web app can send every request, transactions included, through the Nym mixnet.
 
 ---
 source: whitepaper/index.en.md
 ---
 
-# Seedstake: paid, verified and private seeding for open AI models
+# Seedstake: the private access layer for open AI
 
 ## Abstract
 
-Open-weight AI models are distributed from a handful of hosts. BitTorrent can spread that load, but volunteers seed what is popular, and the largest or least fashionable models lose their seeders first. Paying seeders fixes the incentive and creates a new problem: a public record of who keeps which model, from which IP address. On the day a model is taken down, that record is a target list.
+Open models are becoming infrastructure that people use to write code, ask about their health and plan trades. Access to them has become a surveillance surface: an API provider knows who asked what, a download log shows who uses which model, and even with nothing on chain, network metadata identifies people. Seedstake is a private access layer for open AI. It lets anyone call open models through an API, download them, and keep them available, so that no party can connect what someone uses to who they are, and every claim comes with routing evidence.
+
+On the supply side, open-weight AI models are distributed from a handful of hosts. BitTorrent can spread that load, but volunteers seed what is popular, and the largest or least fashionable models lose their seeders first. Paying seeders fixes the incentive and creates a new problem: a public record of who keeps which model, from which IP address. On the day a model is taken down, that record is a target list.
 
 Seedstake is a protocol that pays stablecoin bounties for copies of a model that are verifiably being served in ordinary BitTorrent v2 swarms, and keeps the people serving them private. A sponsor locks funds for a number of copies over a number of epochs. Miners stake to take slots. Each epoch a randomly drawn committee of verifiers probes every copy with random Merkle-proven block requests and a timing test against on-demand relaying, and votes with commit–reveal. Only passing copies are paid; whatever is not paid returns to the sponsor. Miners can add an on-chain storage proof that makes it impossible for a dishonest committee to take their stake.
 
@@ -390,7 +392,7 @@ source: roadmap/index.en.md
 
 ## Built <span class="chip done">Done</span>
 
-The prototype runs end to end on a local chain and is covered by 110 automated tests.
+The prototype runs end to end on a local chain and is covered by 116 automated tests.
 
 - **Bounty contracts.** Per-copy, per-epoch payments; top-ups; refunds of unpaid cells; curation of licences.
 - **Verification.** An open verifier set; random five-member committees per bounty and epoch; commit–reveal voting; BitTorrent v2 probes with 64 Merkle-proven random blocks and a timing test against relays.
@@ -419,6 +421,15 @@ These items close the gaps listed in the [whitepaper](../whitepaper/#s14). Mainn
 - **External audit** of the contracts and the sealing code, with the report published on the [security page](../security/).
 - **Bug bounty**, with amounts published before any real funds are accepted.
 
+## Private access, next <span class="chip next">Next</span>
+
+- **Attested inference.** Nodes running in confidential-computing hardware, with clients verifying remote attestation before sending a prompt, so the node operator cannot read it either.
+- **Nym zk-nym credentials** as the anonymous payment token, in place of our own blind signatures.
+- **SDK and agent-framework integrations**, so an agent switches to private inference with one setting.
+- **Buying tokens in the browser** with a wallet, through the relayer.
+- **Third-party APIs as an optional node backend.** The same private pipeline in front of other providers' models, with the node operator responsible for the provider's terms. The prompt then also reaches that provider, without your identity.
+- **Canary checks** that catch a node answering with a cheaper model than it registered.
+
 ## Mainnet beta <span class="chip later">Later</span>
 
 - Capped bounty sizes and a small curator multisig.
@@ -446,7 +457,7 @@ source: security/index.en.md
 | | |
 |---|---|
 | External audit | <span class="chip warn">Not yet</span> Required before mainnet |
-| Automated tests | <span class="chip done">110 passing</span> 46 contract, 64 Python |
+| Automated tests | <span class="chip done">116 passing</span> 46 contract, 70 Python |
 | Contract line coverage | About 95% |
 | Invariant fuzzing | Token balance always equals tracked liabilities |
 | Static analysis | Slither 0.11, 102 detectors, findings triaged below |
@@ -517,9 +528,19 @@ source: docs/en/introduction.md
 
 # What is Seedstake
 
-Seedstake pays stablecoin bounties to people who keep seeding open-weight AI models over BitTorrent. Every epoch a randomly drawn committee checks that each copy is really there, and only copies that pass get paid. Its privacy layer keeps the list of who seeds which model off the public record.
+Seedstake is the private access layer for open AI, on BNB Chain and the Nym mixnet. It lets anyone **use** open models (ask them questions), **get** them (download the weights) and **keep** them available (pay people to seed them), without anyone on the path being able to tie what they do to who they are.
 
-## Why it exists
+## Use, get, keep
+
+| | What you do | What stays private | How |
+|---|---|---|---|
+| **Use** | Ask an open model, from the [browser](../try/), the API or an agent ([MCP](#/agents)) | Who asked | Nym mixnet, blind-signed anonymous tokens, prompts sealed with ML-KEM-768 to a random node registered on BSC |
+| **Get** | Download a model's torrent | Who downloads which model | Tracker and peer traffic through Nym; DHT, uTP and UPnP off ([private download](#/private-download)) |
+| **Keep** | Seed a model for stablecoin bounties | Who keeps which model, from which IP | Miners' addresses sealed to each epoch's verifiers; every request through Nym |
+
+Every claim about routing is backed by a public [routing report](../routing/).
+
+## Why paid seeding exists
 
 - **Open weights live in a few places.** When a model is taken down from a platform, the copies people seed over BitTorrent are what remain.
 - **Volunteers seed what is popular.** Large or unfashionable models lose their seeders first, and nothing pays to keep them.
@@ -538,6 +559,9 @@ Seedstake fixes the first two with bounties that pay only for verified copies, a
 
 ## What makes it different
 
+- **Private inference with a public proof.** Anonymous tokens are blind-signed, so the issuer cannot recognise them when they are spent. The node is picked at random and its key is checked against the chain. The routing report shows a private question answered with zero direct connections.
+- **Built for agents too.** An MCP server gives Claude and other agents a `private_ask` tool, and refuses to start without Nym.
+
 - **Pays for proof, not promises.** Each probe asks for 64 random 16 KiB blocks and checks each against the torrent's own Merkle tree. A timing test catches miners who fetch data on demand.
 - **Native BitTorrent v2.** Miners use ordinary torrents. A per-file bounty covers one file wherever it appears, so every mirror of a shard can serve one bounty.
 - **Miners can prove storage on chain.** A storage proof checked by the contract protects an honest miner from a dishonest committee.
@@ -546,9 +570,9 @@ Seedstake fixes the first two with bounties that pay only for verified copies, a
 
 ## Status
 
-Seedstake is a working prototype built for the BNB Chain Privacy Hackathon (Nym track). Contracts, verifier, miner tools, relayer and web app are complete, with 110 automated tests. The contracts are unaudited: use them on a testnet only.
+Seedstake is a working prototype built for the BNB Chain Privacy Hackathon (Nym track). Contracts, private inference (issuer, node, client, try page, MCP server), private download, verifier, miner tools, relayer and web app are complete, with 116 automated tests. The contracts are unaudited: use them on a testnet only.
 
-Next: [Quick start](#/quickstart) · [How it works](#/how-it-works) · [Privacy](#/privacy)
+Next: [Try it](../try/) · [Private inference](#/private-api) · [For agents](#/agents) · [Quick start](#/quickstart) · [Privacy](#/privacy)
 
 ---
 source: docs/en/quickstart.md
@@ -558,7 +582,21 @@ source: docs/en/quickstart.md
 
 Pick the path that fits you.
 
-## Try it locally in 5 minutes
+## Ask a model privately in one minute
+
+Open the [try page](../try/), type a question and press **Seal and send**. The first time, your browser solves a proof of work of a few seconds for free anonymous tokens. No wallet, no account.
+
+From the command line, with a [Nym SOCKS5 client](#/nym) running:
+
+```bash
+python -m seedstake --nym socks5h://127.0.0.1:1080 --rpc $RPC api trial --issuer $ISSUER --vault $VAULT --registry $REGISTRY
+python -m seedstake --nym socks5h://127.0.0.1:1080 --rpc $RPC api ask "What does a mixnet hide?" \
+  --model Qwen2.5-0.5B-Instruct --vault $VAULT --registry $REGISTRY
+```
+
+For agents, see [For AI agents (MCP)](#/agents).
+
+## Try the seeding demo locally in 5 minutes
 
 You need Python 3.11+, [Foundry](https://book.getfoundry.sh/) (for `anvil`) and a browser.
 
@@ -847,6 +885,12 @@ Use open models through an API without anyone being able to tie a prompt to you.
 
 The issuer knows who deposited and how many tokens they bought. It cannot tell which token was spent where, even with unlimited computing power, because blinding is information-theoretically hiding. A future quantum computer could forge tokens of an old key (keys are short-lived for that reason) but could not link spent tokens to buyers.
 
+## Try it in the browser
+
+The [try page](../try/) does everything in the browser: a proof of work of a few seconds buys three anonymous trial tokens (no wallet, no identity), the question is sealed with ML-KEM-768 to a random node, sent through Nym's mixFetch, and the answer is decrypted locally. The page shows who saw what for each request. Configure it with `issuer`, `registry`, `vault` and `models` in `config.json`.
+
+Nodes publish their ML-KEM key at `GET /v1/key`; clients check it against the hash registered on chain, so no event-log scan is needed.
+
 ## Use it
 
 ```bash
@@ -855,6 +899,7 @@ N="--nym socks5h://127.0.0.1:1080"
 
 python -m seedstake $N --key-file me.key api deposit 1                      # 1 USD of credit
 python -m seedstake $N --key-file me.key api buy --issuer https://issuer.example --count 100
+python -m seedstake $N api trial --issuer https://issuer.example                  # or: free trial tokens, no wallet
 python -m seedstake $N api ask --model Qwen2.5-0.5B-Instruct "Explain BNB Greenfield in one paragraph"
 
 # an OpenAI-compatible endpoint on your machine: point any app at http://127.0.0.1:8000/v1
@@ -885,10 +930,94 @@ Nodes stake 100 USDT in the `InferenceRegistry` and publish an ML-KEM key. Token
 
 ```bash
 python -m seedstake --key-file admin.key api issuer-init --value 0.01 --days 30   # registers a key on the vault
-python -m seedstake $N api issuer --host 0.0.0.0 --port 8791
+python -m seedstake $N api issuer --host 0.0.0.0 --port 8791 \
+  --trial-account 0xSponsor --trial-count 3 --trial-bits 22     # optional anonymous trial, paid from 0xSponsor's deposit
 ```
 
 The issuer keeps only totals per account, never blinded values or serials.
+
+---
+source: docs/en/agents.md
+---
+
+# For AI agents (MCP)
+
+An agent's questions say more about the person behind it than almost anything else it does: what they are
+researching, what they are about to trade, what they are worried about. Even when the content is encrypted, the
+timing, the sequence of calls and the network address identify who is asking. Seedstake gives an agent private
+access to open models: every request goes through the Nym mixnet, is paid with an anonymous token and is
+encrypted to a randomly chosen node registered on BNB Chain.
+
+There are two ways in. Both refuse to run without a Nym SOCKS5 client unless you pass `--allow-clearnet`.
+
+## 1. MCP server (Claude, Cursor and other MCP clients)
+
+`seedstake api mcp` speaks the Model Context Protocol over stdio and exposes four tools:
+
+| Tool | What it does |
+|---|---|
+| `private_ask` | Ask an open model a question privately; takes `prompt`, optional `system`, `model`, `max_tokens`. Fetches free trial tokens by itself when the wallet is empty and `--issuer` is set. |
+| `token_balance` | Tokens left in the local wallet. |
+| `get_trial_tokens` | A few free tokens for a small proof of work: no wallet, no identity. |
+| `list_private_nodes` | Nodes for a model whose encryption key matches the on-chain hash. |
+
+Claude Desktop (`claude_desktop_config.json`) or any client that takes the same format:
+
+```json
+{
+  "mcpServers": {
+    "seedstake": {
+      "command": "python",
+      "args": ["-m", "seedstake", "--nym", "socks5h://127.0.0.1:1080",
+               "--rpc", "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+               "api", "mcp", "--model", "Qwen2.5-0.5B-Instruct",
+               "--vault", "0xfa13202a0e5912ed2E97aA808795509426c8cb9f",
+               "--registry", "0x3A7E48175AAB78e1Bc003c51b96461328aB46C75",
+               "--issuer", "https://YOUR-ISSUER"],
+      "env": {"PYTHONPATH": "/path/to/seedstake/py"}
+    }
+  }
+}
+```
+
+Claude Code:
+
+```bash
+claude mcp add seedstake -- python -m seedstake --nym socks5h://127.0.0.1:1080 --rpc $RPC \
+  api mcp --model Qwen2.5-0.5B-Instruct --vault $VAULT --registry $REGISTRY --issuer $ISSUER
+```
+
+The server writes protocol messages only to stdout; logs go to stderr. Pass `--ledger agent-ledger.json` before
+`api` to record every outbound connection and its route.
+
+## 2. OpenAI-compatible local endpoint (LangChain, the OpenAI SDK, n8n)
+
+```bash
+python -m seedstake --nym socks5h://127.0.0.1:1080 --rpc $RPC api proxy \
+  --model Qwen2.5-0.5B-Instruct --vault $VAULT --registry $REGISTRY --port 8000
+```
+
+Then point any OpenAI client at `http://127.0.0.1:8000/v1`:
+
+```python
+from langchain_openai import ChatOpenAI
+llm = ChatOpenAI(base_url="http://127.0.0.1:8000/v1", api_key="unused", model="Qwen2.5-0.5B-Instruct")
+print(llm.invoke("What does a mixnet hide that TLS does not?").content)
+```
+
+In n8n, use the OpenAI Chat Model node with a custom base URL. Get tokens first with `api trial --issuer ...` or
+`api buy`.
+
+## What this protects, and what it does not
+
+- **Protected:** who is asking. The issuer, the RPC provider and the node see a Nym exit, not your address; the
+  token cannot be linked to your purchase or proof of work; each request goes to a freshly chosen node.
+- **Not protected by the network:** the answering node reads the question in order to answer it. Do not put your
+  name in the prompt. Attested (confidential-computing) nodes are on the roadmap; `--require-tee` on `ask` and
+  `proxy` already restricts requests to nodes that registered an attestation.
+- **Timing across many questions** from one long-running agent is blurred by the mixnet, not removed.
+
+Examples: `examples/mcp_config.json`, `examples/langchain_private.py`.
 
 ---
 source: docs/en/private-download.md
@@ -1002,7 +1131,19 @@ source: docs/en/privacy.md
 
 # Privacy
 
-The most sensitive thing a seeding network produces is a list of **who keeps which model, from which IP**. Seedstake removes both halves of that list from public view.
+Using open AI leaves three trails: **who asked what** (inference), **who downloads which model** (distribution) and **who keeps which model, from which IP** (seeding). Seedstake removes the link between each of them and the person behind it.
+
+## Against BNB Chain's privacy model
+
+BNB Chain's privacy whitepaper (December 2026, "Public Settlement, Private Books") names five areas where users are exposed. This is what Seedstake covers in each, and what it leaves to other tools.
+
+| Exposure area | Seedstake | How |
+|---|---|---|
+| Identity | **Covered** | Every request from the CLI, the agent server and the web pages goes through the Nym mixnet, so issuers, RPC providers, nodes and swarms see a Nym exit. No account; trial tokens need no wallet. |
+| Assets and balances | Not covered | Deposits into the credit vault are public on BSC. Fund them from a shielded pool (Privacy Pools, Hinkal) if the depositing address matters. |
+| Data and credentials | **Covered** | Prompts are sealed with ML-KEM-768 to one node; tokens are blind-signed, so the issuer cannot recognise them when they are spent; miners' addresses are sealed to that epoch's verifiers only. |
+| Transaction relationships | **Partly** | Blind signatures break the link between a purchase and each use; web transactions are signed offline and relayed (ERC-2771), so your address sends none. The deposit itself is visible. |
+| Intent and execution | **Covered at the network layer** | What you ask, which model you fetch and when are hidden from everyone on the path. The answering node reads one question at a time without knowing who sent it; attested nodes, which could not read it either, are on the roadmap. |
 
 ## Sealed endpoints, post-quantum
 
@@ -1214,6 +1355,18 @@ source: docs/en/faq.md
 ---
 
 # FAQ
+
+**Can the answering node read my question?**
+Yes, it has to in order to answer it. What it cannot learn is who sent it: the request arrives from a Nym exit, the token is blind-signed and cannot be linked to its purchase, and each question goes to a freshly chosen node. Nodes running in confidential-computing hardware, which could not read it either, are on the roadmap. Don't put your name in the prompt.
+
+**Do I need a wallet to try it?**
+No. Trial tokens cost a proof of work of a few seconds in your browser. Buying more tokens takes a deposit into the credit vault on BSC.
+
+**Can my agent use it?**
+Yes: `seedstake api mcp` is an MCP server with a `private_ask` tool, and `seedstake api proxy` is an OpenAI-compatible endpoint for LangChain, the OpenAI SDK or n8n. Both refuse to run without Nym. See [For AI agents](#/agents).
+
+**How do I know traffic really goes through Nym?**
+Read the [routing report](../routing/): every flow and its route, exit IPs with and without the mixnet, bypass attempts that were stopped, latency, and a private question answered with zero direct connections. Run `tools/nym_evidence.py` to produce your own.
 
 **Is this a token?**
 No. Bounties and payouts are in a stablecoin (USDT on BNB Chain). There is no Seedstake token.

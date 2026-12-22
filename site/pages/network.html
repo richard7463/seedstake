@@ -3,7 +3,7 @@
 <head>
 {{head}}
 <title>Network · Seedstake</title>
-<meta name="description" content="Live Seedstake network data read straight from the contracts: bounties, copies being seeded, verifiers, settlements and contract addresses.">
+<meta name="description" content="Live Seedstake network data read straight from the contracts: anonymous credit deposited and redeemed, inference nodes, bounties, copies being seeded, verifiers, settlements and contract addresses.">
 <meta property="og:title" content="Seedstake network">
 <style>
 .netbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:24px;font-size:14.5px;color:var(--slate)}
@@ -14,7 +14,7 @@
 .pill.off i{background:var(--flare)}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(45,179,122,0)}100%{box-shadow:0 0 0 0 rgba(45,179,122,0)}}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:40px}
-.kpi{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.kpi{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:18px 20px}
 .kpi b{display:block;font-size:clamp(24px,2.4vw,32px);font-weight:300;font-stretch:118%;line-height:1.1}
 .kpi span{display:block;font-size:13.5px;color:var(--slate);margin-top:6px}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -22,7 +22,7 @@
 .sec{margin-top:56px}
 .sec h2{font-size:24px;font-weight:640}
 .sec .sub{color:var(--slate);font-size:15px;margin-top:6px}
-.tbl{margin-top:18px;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
+.tbl{margin-top:18px;background:#fff;border:1px solid var(--rule);border-radius:6px;overflow-x:auto}
 .tbl table{width:100%;border-collapse:collapse;font-size:15px;min-width:860px}
 .tbl th{text-align:left;font-size:13px;font-weight:600;color:var(--faint);padding:12px 18px;border-bottom:1px solid var(--rule)}
 .tbl td{padding:14px 18px;border-bottom:1px solid var(--rule2);vertical-align:middle}
@@ -39,7 +39,7 @@
 .st.Active i{background:var(--seed)}.st.Pending i{background:var(--warn)}.st.Ended i{background:var(--void,#B9C5CF)}.st.Rejected i{background:var(--flare)}
 .cols2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:980px){.cols2{grid-template-columns:1fr}}
-.feed{margin-top:18px;background:#fff;border:1px solid var(--rule);border-radius:12px}
+.feed{margin-top:18px;background:#fff;border:1px solid var(--rule);border-radius:6px}
 .ev{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 12px;padding:14px 18px;border-top:1px solid var(--rule2);align-items:start}
 .ev:first-child{border-top:0}
 .ev .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:700;grid-row:1/3;grid-column:1}
@@ -47,13 +47,13 @@
 .ev b{font-weight:600;font-size:15px;grid-column:2}
 .ev>span:not(.ic){font-size:13.5px;color:var(--slate);grid-column:2}
 .ev em{font-style:normal;font-size:12.5px;color:var(--faint);grid-row:1;grid-column:3;white-space:nowrap}
-.addr{display:grid;gap:0;margin-top:18px;background:#fff;border:1px solid var(--rule);border-radius:12px}
+.addr{display:grid;gap:0;margin-top:18px;background:#fff;border:1px solid var(--rule);border-radius:6px}
 .addr div{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 18px;border-top:1px solid var(--rule2);font-size:14.5px}
 .addr div:first-child{border-top:0}
 .addr span{color:var(--slate)}
 .addr code{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
 .addr button{border:1px solid var(--rule);background:#fff;border-radius:7px;font-size:12.5px;font-weight:600;padding:5px 10px;cursor:pointer;color:var(--seed-ink)}
-.empty{margin-top:40px;background:#fff;border:1px dashed #BFCBD4;border-radius:14px;padding:40px clamp(20px,4vw,48px);display:grid;gap:14px;justify-items:start}
+.empty{margin-top:40px;background:#fff;border:1px dashed #BFCBD4;border-radius:6px;padding:40px clamp(20px,4vw,48px);display:grid;gap:14px;justify-items:start}
 .empty h2{font-size:24px}
 .empty p{color:var(--slate);max-width:56em}
 .note{font-size:13.5px;color:var(--faint);margin-top:14px}
@@ -79,7 +79,7 @@
   <div id="empty" class="empty" hidden>
     <h2 data-zh="还没有可读的部署">No deployment to read yet</h2>
     <p data-zh="这个网站配置的链上还没有 Seedstake 合约，或者 RPC 连不上。合约部署到 BNB 测试网后，这里会显示实时数据。现在想看效果，可以在本地起一条演示链：">The chain this site is configured for has no Seedstake contracts yet, or its RPC can't be reached. Once the contracts are deployed to BNB testnet, live data appears here. To see it now, run the local demo chain:</p>
-    <pre class="mono" style="background:var(--ink);color:#DCE7F0;border-radius:10px;padding:16px 20px;margin:0;overflow-x:auto;max-width:100%">anvil --port 8545 &amp;
+    <pre class="mono" style="background:var(--ink);color:#DCE7F0;border-radius:6px;padding:16px 20px;margin:0;overflow-x:auto;max-width:100%">anvil --port 8545 &amp;
 python tools/demo_chain.py --rpc http://127.0.0.1:8545 --site /tmp/seedstake-demo
 cd /tmp/seedstake-demo &amp;&amp; python3 -m http.server 8080</pre>
     <a class="btn line" href="../docs/#/quickstart" data-zh="快速开始">Quick start</a>
@@ -94,6 +94,17 @@ cd /tmp/seedstake-demo &amp;&amp; python3 -m http.server 8080</pre>
       <div class="kpi"><b id="kCells">–</b><span data-zh="已验证并付款的格子">verified copy-epochs paid</span></div>
       <div class="kpi"><b id="kRate">–</b><span data-zh="抽查通过率">pass rate across settled epochs</span></div>
     </div>
+
+    <section class="sec" id="inferSec" hidden>
+      <h2 data-zh="私密调用">Private inference</h2>
+      <p class="sub" data-zh="充值进匿名券合约的总额、节点已兑现的总额，以及每个模型在线的推理节点。">Total deposited into the anonymous credit vault, total redeemed by nodes, and live inference nodes per model.</p>
+      <div class="kpis" style="margin-top:18px">
+        <div class="kpi"><b id="kDep">–</b><span data-zh="充值总额（USDT）">USDT deposited for credit</span></div>
+        <div class="kpi"><b id="kRed">–</b><span data-zh="节点已兑现（USDT）">USDT redeemed by nodes</span></div>
+        <div class="kpi"><b id="kNodes">–</b><span data-zh="在线推理节点">inference nodes</span></div>
+      </div>
+      <p class="note" id="nodeModels"></p>
+    </section>
 
     <section class="sec">
       <h2 data-zh="悬赏">Bounties</h2>
@@ -126,7 +137,7 @@ cd /tmp/seedstake-demo &amp;&amp; python3 -m http.server 8080</pre>
 (() => {
   const $ = (id) => document.getElementById(id);
   let lang = window.seedstakeLang ? window.seedstakeLang() : "en";
-  let data = null, failed = false;
+  let data = null, failed = false, inference = null;
   delete $("pillTxt").dataset.zh; delete $("pillTxt").dataset.en;
   const T = (en, zh) => (lang === "zh" ? zh : en);
   const STATUS = ["None", "Pending", "Active", "Rejected", "Ended"];
@@ -166,6 +177,11 @@ cd /tmp/seedstake-demo &amp;&amp; python3 -m http.server 8080</pre>
     $("kCopies").textContent = fmt(d.copies);
     $("kVerifiers").textContent = fmt(d.verifiers);
     $("kCells").textContent = fmt(d.paidCells);
+    if (inference) {
+      $("inferSec").hidden = false;
+      $("kDep").textContent = fmt(inference.dep, 2); $("kRed").textContent = fmt(inference.red, 2); $("kNodes").textContent = fmt(inference.nodes);
+      $("nodeModels").textContent = inference.per;
+    }
     $("kRate").textContent = d.paidCells + d.failedCells ? fmt((100 * d.paidCells) / (d.paidCells + d.failedCells), 1) + "%" : "–";
 
     $("rows").innerHTML = d.bounties.map((b) => {
@@ -260,6 +276,16 @@ cd /tmp/seedstake-demo &amp;&amp; python3 -m http.server 8080</pre>
     top.forEach((e) => (e.ts = ts.get(e.bn)));
     const copies = bounties.filter((b) => b.status === "Active").reduce((a, b) => a + b.slots.filter((s) => s.taken).length, 0);
     const chainName = cfg.name === "本地演示链" ? T("Local demo chain", "本地演示链") : cfg.name || `chain ${cfg.chainId}`;
+    if (cfg.vault && cfg.registry) {
+      try {
+        const V = new ethers.Contract(cfg.vault, ["function totalDeposited() view returns (uint256)", "function totalRedeemed() view returns (uint256)"], p);
+        const R = new ethers.Contract(cfg.registry, ["function nodesFor(bytes32) view returns (address[])"], p);
+        const models = cfg.models || [];
+        const counts = await Promise.all(models.map((m) => R.nodesFor(ethers.id(m)).then((a) => a.length).catch(() => 0)));
+        inference = { dep: Number(ethers.formatUnits(await V.totalDeposited(), 18)), red: Number(ethers.formatUnits(await V.totalRedeemed(), 18)),
+          nodes: counts.reduce((a, b) => a + b, 0), per: models.map((m, i) => `${m}: ${counts[i]}`).join(" · ") };
+      } catch {}
+    }
     data = { cfg, block, verifiers: Number(verifiers), locked: Number(ethers.formatUnits(lockedRaw, 18)), token, bounties, hist, events, paidCells, failedCells, copies, chainName, now: Number(head.timestamp) };
     $("live").hidden = false;
     $("empty").hidden = true;

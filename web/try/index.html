@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Try private inference · Seedstake" data-title-zh="现在就试：私密调用 · Seedstake">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self' https://data-seed-prebsc-1-s1.bnbchain.org:8545 https://validator.nymtech.net https://*.nymtech.net https://nym-frontdoor.global.ssl.fastly.net https://nym-frontdoor.vercel.app https://nymvpn-frontdoor.global.ssl.fastly.net wss:">
+<script>(function(){var l="en";try{l=localStorage.getItem("seedstake.lang")||((navigator.language||"").toLowerCase().indexOf("zh")===0?"zh":"en")}catch(e){}document.documentElement.dataset.lang=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preload" href="../fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seedstake">
+<meta property="og:image" content="../og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C2036">
+
+<title>Try private inference · Seedstake</title>
+<meta name="description" content="Ask an open AI model privately from your browser: anonymous tokens from a proof of work, a prompt sealed with post-quantum ML-KEM, sent through the Nym mixnet. Nobody can tie the prompt to you.">
+<meta property="og:title" content="Try private inference">
+<style>
+.tw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:36px}
+@media(max-width:980px){.tw{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:24px}
+.card h2{font-size:19px;font-weight:650;display:flex;align-items:center;gap:10px}
+.card h2 .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
+.card+.card{margin-top:16px}
+.card p.d{color:var(--slate);font-size:15px;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--slate)}
+.seg button.on{background:var(--ink);color:#fff}
+.st{font-size:14px;color:var(--slate)}
+.st b{color:var(--ink)}
+.st.ok b{color:#1C7A4D}.st.bad b{color:#B3164A}
+textarea{width:100%;min-height:110px;margin-top:14px;border:1px solid var(--rule);border-radius:6px;padding:12px 14px;font:inherit;font-size:16px;resize:vertical;background:#FAFAF8}
+textarea:focus{outline:2px solid var(--seed);outline-offset:1px}
+select{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.answer{margin-top:16px;padding:16px 18px;border-radius:6px;background:var(--frost);white-space:pre-wrap;font-size:16px;line-height:1.6;min-height:60px}
+.answer:empty::before{content:attr(data-empty);color:var(--faint)}
+.seen{display:grid;gap:0}
+.seen div{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:12px;padding:12px 0;border-top:1px solid var(--rule2);font-size:14.5px}
+.seen div:first-child{border-top:0;font-size:12.5px;color:var(--faint);font-weight:600;padding-top:0}
+.seen b{font-weight:650}
+.seen .y{color:#8A5D00}.seen .x{color:#1C7A4D}
+.tech{margin-top:14px;font-family:var(--mono);font-size:12.5px;color:var(--slate);line-height:1.7;overflow-wrap:anywhere}
+.warn{margin-top:12px}
+.tok{font-size:30px;font-weight:300;font-stretch:118%}
+.tryh{padding-bottom:0;border-bottom:0}
+.tryh h1{font-size:clamp(34px,4.6vw,64px)}
+.tryh .lead{margin-top:10px}
+.composer{margin-top:24px;padding:20px 22px;border-color:var(--ink)}
+.composer .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.composer textarea{min-height:96px;margin-top:12px}
+.composer .send{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
+.composer .wallet{margin-left:auto;font-size:14px;color:var(--slate);display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.composer .wallet b{color:var(--ink);font-size:16px}
+.linkbtn{border:0;background:none;padding:0;font:inherit;font-weight:650;color:var(--seed-ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn[disabled]{opacity:.45;cursor:not-allowed}
+.composer .meta{font-size:13px;color:var(--faint);margin-top:10px}
+.how{margin:14px 0 0;padding-left:20px;display:grid;gap:12px;font-size:15px;color:var(--slate)}
+.how b{color:var(--ink);font-weight:650}
+.tw{margin-top:28px}
+@media(max-width:640px){.composer .wallet{margin-left:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="sh" id="sh"><div class="sh-in">
+  <a class="sh-brand" href="../" aria-label="Seedstake home">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#000"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
+    Seedstake
+  </a>
+  <nav class="sh-nav" id="shNav" aria-label="Main">
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Product</span><span data-l="zh">产品</span></button>
+      <div class="dd-p">
+        <a href="../app.html"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><b><span data-l="en">App</span><span data-l="zh">应用</span></b><small><span data-l="en">Post bounties, take slots, run a verifier</span><span data-l="zh">挂悬赏、接单、跑验证节点</span></small></a>
+        <a href="../network/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Network</span><span data-l="zh">网络概况</span></b><small><span data-l="en">Live bounties, copies and settlements on chain</span><span data-l="zh">链上实时的悬赏、副本和结算</span></small></a>
+        <a href="../try/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></b><small><span data-l="en">Ask an open model privately, no wallet needed</span><span data-l="zh">私密地问开源模型，不用钱包</span></small></a>
+        <a href="../docs/#/private-api"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></b><small><span data-l="en">Use open models; nobody can tie a prompt to you</span><span data-l="zh">用开源模型，没人能把提问和你连起来</span></small></a>
+        <a href="../docs/#/private-download"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Private download</span><span data-l="zh">私密下载</span></b><small><span data-l="en">Get a model without revealing which one</span><span data-l="zh">下载模型，不暴露你下了哪个</span></small></a>
+        <a href="../app.html#index"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i><b><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></b><small><span data-l="en">Independent copies of each open model</span><span data-l="zh">每个开源模型还有几份独立副本</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Developers</span><span data-l="zh">开发者</span></button>
+      <div class="dd-p">
+        <a href="../docs/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></i><b><span data-l="en">Documentation</span><span data-l="zh">文档</span></b><small><span data-l="en">Guides for sponsors, miners and verifiers</span><span data-l="zh">赞助方、矿工、验证节点指南</span></small></a>
+        <a href="../docs/#/quickstart"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Quick start</span><span data-l="zh">快速开始</span></b><small><span data-l="en">A local chain and a full bounty in 5 minutes</span><span data-l="zh">5 分钟跑通本地链和一份完整悬赏</span></small></a>
+        <a href="../docs/#/contracts"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></i><b><span data-l="en">Contracts</span><span data-l="zh">合约</span></b><small><span data-l="en">Functions, events and parameters</span><span data-l="zh">函数、事件和参数</span></small></a>
+        <a href="../docs/#/cli"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></i><b><span data-l="en">Command line</span><span data-l="zh">命令行</span></b><small><span data-l="en">Miner, verifier, relayer and deploy tools</span><span data-l="zh">矿工、验证节点、中继和部署工具</span></small></a>
+        <a href="../llms.txt"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></i><b>llms.txt</b><small><span data-l="en">The whole project, readable by AI agents</span><span data-l="zh">给 AI 读的整站说明</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Learn</span><span data-l="zh">了解</span></button>
+      <div class="dd-p">
+        <a href="../whitepaper/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg></i><b><span data-l="en">Whitepaper</span><span data-l="zh">白皮书</span></b><small><span data-l="en">Design, economics and security analysis</span><span data-l="zh">设计、经济模型和安全分析</span></small></a>
+        <a href="../docs/#/how-it-works"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4l6-6M11 12l6 6"/></svg></i><b><span data-l="en">How it works</span><span data-l="zh">工作原理</span></b><small><span data-l="en">Bounties, committees, probes and proofs</span><span data-l="zh">悬赏、委员会、抽查和证明</span></small></a>
+        <a href="../docs/#/privacy"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Privacy</span><span data-l="zh">隐私</span></b><small><span data-l="en">Sealed addresses and Nym, with the limits</span><span data-l="zh">加密地址和 Nym，以及局限</span></small></a>
+        <a href="../routing/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Routing report</span><span data-l="zh">路由报告</span></b><small><span data-l="en">Every network flow, and live Nym evidence</span><span data-l="zh">每条网络流量，以及真实 Nym 取证</span></small></a>
+        <a href="../docs/#/faq"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></i><b><span data-l="en">FAQ</span><span data-l="zh">常见问题</span></b><small><span data-l="en">Tokens, Filecoin, licensing and more</span><span data-l="zh">代币、Filecoin、许可证等</span></small></a>
+      </div></div>
+    <div class="dd"><button class="dd-b" type="button" aria-expanded="false"><span data-l="en">Project</span><span data-l="zh">项目</span></button>
+      <div class="dd-p">
+        <a href="../roadmap/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></i><b><span data-l="en">Roadmap</span><span data-l="zh">路线图</span></b><small><span data-l="en">What is built, what is next, what blocks mainnet</span><span data-l="zh">做完了什么、下一步、上主网前要解决什么</span></small></a>
+        <a href="../security/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><b><span data-l="en">Security</span><span data-l="zh">安全</span></b><small><span data-l="en">Audit status, analysis results, disclosure</span><span data-l="zh">审计状态、分析结果、漏洞报告</span></small></a>
+        <a href="../changelog/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></i><b><span data-l="en">Changelog</span><span data-l="zh">更新日志</span></b><small><span data-l="en">Every release and what changed</span><span data-l="zh">每个版本改了什么</span></small></a>
+        <a href="../brand/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/></svg></i><b><span data-l="en">Brand</span><span data-l="zh">品牌资源</span></b><small><span data-l="en">Logo, colors and type</span><span data-l="zh">标志、颜色和字体</span></small></a>
+      </div></div>
+  </nav>
+  <div class="sh-r">
+    
+    <button class="sh-lang" type="button" data-lang-toggle><span data-l="en">中文</span><span data-l="zh">EN</span></button>
+    <a class="btn sh-cta" href="../try/"><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></a>
+    <button class="sh-menu" id="shMenu" type="button" aria-label="Menu" aria-controls="shNav" aria-expanded="false"><span></span></button>
+  </div>
+</div></header>
+
+<main id="main"><div class="wrap" style="padding-bottom:96px">
+  <header class="ph tryh">
+    <div class="kicker" data-zh="现在就试">Try it now</div>
+    <h1 data-zh="向开源模型提问，没人知道是你">Ask an open model. Nobody can tell it was you.</h1>
+    <p class="lead" data-zh="不用钱包，不用账户。问题经 Nym 混淆网络发出，用匿名券付费，只加密给一个随机节点。">No wallet, no account. The question goes through the Nym mixnet, is paid with an anonymous token and is sealed to one random node.</p>
+  </header>
+
+  <div id="notConfigured" class="callout warn" hidden><div><b data-zh="这个网站还没接上签发服务和推理节点。">This site is not connected to an issuer and inference nodes yet.</b> <span data-zh="在 config.json 里填上 issuer、registry 和 models，或者用命令行：python -m seedstake --nym socks5h://127.0.0.1:1080 api trial / ask。">Add issuer, registry and models to config.json, or use the command line: python -m seedstake --nym socks5h://127.0.0.1:1080 api trial / ask.</span></div></div>
+
+  <section class="card composer" aria-label="Ask">
+    <div class="bar">
+      <select id="model" aria-label="Model"></select>
+      <div class="seg" role="group" aria-label="Connection"><button id="mNym" class="on" type="button" data-zh="经 Nym（匿名）">Through Nym (private)</button><button id="mDirect" type="button" data-zh="直连（不匿名）">Direct (not private)</button></div>
+      <span class="st" id="netSt" role="status" aria-live="polite"></span>
+    </div>
+    <textarea id="prompt" aria-label="Your question" data-zh-ph="例如：用一段话解释什么是混淆网络。" placeholder="For example: explain in one paragraph what a mixnet is."></textarea>
+    <div class="send">
+      <button class="btn" id="ask" type="button" data-zh="加密并发送">Seal and send</button>
+      <span class="st" id="askSt" role="status" aria-live="polite"></span>
+      <span class="wallet"><b id="tokCount">0</b> <span data-zh="张匿名券">anonymous tokens</span> · <button class="linkbtn" id="getTrial" type="button" data-zh="免费领">get free ones</button><span class="st" id="trialSt"></span></span>
+    </div>
+    <div class="answer" id="answer" data-empty="The answer appears here." aria-live="polite"></div>
+    <p class="meta"><span id="nodeSt"></span></p>
+  </section>
+
+  <div class="tw">
+    <div>
+      <section class="card">
+        <h2 data-zh="按下发送之后">What happens when you press send</h2>
+        <ol class="how">
+          <li><b data-zh="连上 Nym。">Join the Nym mixnet.</b> <span data-zh="RPC、签发服务和节点都只看到 Nym 出口。连不上 Nym 时页面会停下，不会改走直连。">The RPC, the issuer and the node only see a Nym exit. If Nym cannot be reached the page stops; it never falls back to a direct connection.</span></li>
+          <li><b data-zh="领匿名券。">Get anonymous tokens.</b> <span data-zh="没有券时，浏览器做一个几秒钟的工作量证明，换几张盲签名的券。签发方签名时看不到券号，事后没法把券和你对上。">If you have none, your browser solves a proof of work of a few seconds for a few blind-signed tokens. The issuer never sees a token's serial, so it cannot match a token to you later.</span></li>
+          <li><b data-zh="加密给一个节点。">Seal to one node.</b> <span data-zh="随机挑一个节点，先核对它的公钥和链上登记的一致，再用抗量子 ML-KEM-768 把问题和一张券加密给它。回答用一次性密钥返回。">A random node is picked, its key is checked against the hash registered on BNB Chain, and the question and one token are sealed to it with post-quantum ML-KEM-768. The answer comes back under a one-time key.</span></li>
+        </ol>
+        <p class="d" style="font-size:13.5px" data-zh="券保存在这个浏览器里，是不记名的：谁拿到谁能用。想买更多：命令行 api deposit + api buy。">Tokens are stored in this browser and are bearer tokens: whoever holds one can spend it. To buy more: api deposit and api buy on the command line.</p>
+      </section>
+      <section class="card">
+        <h2 data-zh="说清楚">The fine print</h2>
+        <p class="d" data-zh="回答你的节点能看到这一次的问题内容，只是不知道是谁问的。要连节点也看不到，需要机密计算硬件，这在路线图上。别在这里粘贴你自己的密码或私钥。">The node that answers can read this one question; it just cannot tell who asked. Hiding it from the node too needs confidential-computing hardware, which is on the roadmap. Don't paste passwords or private keys here.</p>
+        <p class="d"><a href="../docs/#/private-api" data-zh="私密调用怎么运作">How private inference works</a> · <a href="../docs/#/agents" data-zh="给智能体用">For agents (MCP)</a> · <a href="../routing/" data-zh="路由报告">Routing report</a></p>
+      </section>
+    </div>
+    <aside>
+      <section class="card">
+        <h2 data-zh="这次请求，谁看到了什么">Who saw what, for this request</h2>
+        <div class="seen" id="seen"></div>
+        <div class="tech" id="tech"></div>
+      </section>
+    </aside>
+  </div>
+</div></main>
+<footer class="sf"><div class="wrap">
+  <div class="sf-top">
+    <div class="sf-brand">
+      <a class="sh-brand" href="../"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#16314F"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>Seedstake</a>
+      <p><span data-l="en">The private access layer for open AI. Use, get and keep open models without leaving a trace of you.</span><span data-l="zh">开源 AI 的隐私访问层。用、取、存开源模型，不留下"是你"的痕迹。</span></p>
+      <a class="sf-status" href="../security/"><i></i><span data-l="en">Testnet · contracts unaudited</span><span data-l="zh">测试网 · 合约未审计</span></a>
+      
+    </div>
+    <div><h4><span data-l="en">Product</span><span data-l="zh">产品</span></h4><ul>
+      <li><a href="../app.html"><span data-l="en">App</span><span data-l="zh">应用</span></a></li>
+      <li><a href="../network/"><span data-l="en">Network</span><span data-l="zh">网络概况</span></a></li>
+      <li><a href="../try/"><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></a></li>
+      <li><a href="../docs/#/private-api"><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></a></li>
+      <li><a href="../docs/#/private-download"><span data-l="en">Private download</span><span data-l="zh">私密下载</span></a></li>
+      <li><a href="../app.html#index"><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></a></li>
+      <li><a href="../app.html#create"><span data-l="en">Post a bounty</span><span data-l="zh">挂悬赏</span></a></li></ul></div>
+    <div><h4><span data-l="en">Developers</span><span data-l="zh">开发者</span></h4><ul>
+      <li><a href="../docs/"><span data-l="en">Docs</span><span data-l="zh">文档</span></a></li>
+      <li><a href="../docs/#/quickstart"><span data-l="en">Quick start</span><span data-l="zh">快速开始</span></a></li>
+      <li><a href="../docs/#/contracts"><span data-l="en">Contracts</span><span data-l="zh">合约</span></a></li>
+      <li><a href="../docs/#/cli"><span data-l="en">Command line</span><span data-l="zh">命令行</span></a></li>
+      <li><a href="../llms.txt">llms.txt</a></li></ul></div>
+    <div><h4><span data-l="en">Learn</span><span data-l="zh">了解</span></h4><ul>
+      <li><a href="../whitepaper/"><span data-l="en">Whitepaper</span><span data-l="zh">白皮书</span></a></li>
+      <li><a href="../docs/#/how-it-works"><span data-l="en">How it works</span><span data-l="zh">工作原理</span></a></li>
+      <li><a href="../docs/#/privacy"><span data-l="en">Privacy model</span><span data-l="zh">隐私设计</span></a></li>
+      <li><a href="../routing/"><span data-l="en">Routing report</span><span data-l="zh">路由报告</span></a></li>
+      <li><a href="../docs/#/economics"><span data-l="en">Economics</span><span data-l="zh">经济参数</span></a></li>
+      <li><a href="../docs/#/faq"><span data-l="en">FAQ</span><span data-l="zh">常见问题</span></a></li></ul></div>
+    <div><h4><span data-l="en">Project</span><span data-l="zh">项目</span></h4><ul>
+      <li><a href="../roadmap/"><span data-l="en">Roadmap</span><span data-l="zh">路线图</span></a></li>
+      <li><a href="../security/"><span data-l="en">Security</span><span data-l="zh">安全</span></a></li>
+      <li><a href="../changelog/"><span data-l="en">Changelog</span><span data-l="zh">更新日志</span></a></li>
+      <li><a href="../brand/"><span data-l="en">Brand</span><span data-l="zh">品牌资源</span></a></li></ul></div>
+    <div><h4><span data-l="en">Legal</span><span data-l="zh">法律</span></h4><ul>
+      <li><a href="../terms/"><span data-l="en">Terms of use</span><span data-l="zh">使用条款</span></a></li>
+      <li><a href="../privacy-policy/"><span data-l="en">Privacy policy</span><span data-l="zh">隐私政策</span></a></li>
+      <li><a href="../security/#disclosure"><span data-l="en">Report a vulnerability</span><span data-l="zh">报告漏洞</span></a></li></ul></div>
+  </div>
+  <div class="sf-bot">
+    <span><span data-l="en">© 2026 Seedstake contributors. Code under the MIT license. “Seedstake” is a working name.</span><span data-l="zh">© 2026 Seedstake 贡献者。代码以 MIT 许可证开源。“Seedstake”是暂定名。</span></span>
+    <span><span data-l="en">Built for the BNB Chain Privacy Hackathon, Nym track.</span><span data-l="zh">为 BNB Chain 隐私黑客松 Nym 赛道而做。</span></span>
+  </div>
+</div></footer>
+<script src="../assets/site.js"></script>
+
+<script src="../guard.js"></script>
+<script src="../vendor/ethers-6.13.5.umd.min.js"></script>
+<script type="module">
+import { seal, openReply, hex, unhex } from "../pqseal.js";
+import { blind, unblind, solvePow } from "../credit.js";
+
+const $ = (id) => document.getElementById(id);
+const L = () => (window.seedstakeLang ? window.seedstakeLang() : "en");
+const T = (en, zh) => (L() === "zh" ? zh : en);
+const te = new TextEncoder();
+const INFO = te.encode("seedstake.infer.v1");
+const REG = ["function nodesFor(bytes32) view returns (address[])",
+  "function nodes(address) view returns (bytes32 model, string endpoint, bytes32 kemKeyHash, bytes32 attestation, uint256 stake, uint64 unlockAt)"];
+const VAULT = ["function domain() view returns (bytes32)"];
+let cfg = {}, mode = "nym", mix = null, nymState = "off", nodes = [], last = null;
+
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("seedstake.credits") || "[]"); } catch { return []; } },
+  set(v) { try { localStorage.setItem("seedstake.credits", JSON.stringify(v)); } catch {} renderTok(); },
+};
+function renderTok() { $("tokCount").textContent = store.get().length; $("ask").disabled = !nodes.length || (!store.get().length && !cfg.issuer); }
+
+async function xfetch(url, init) {
+  if (mode === "nym") {
+    if (!mix) throw new Error(T("Nym is not connected", "Nym 未连接"));
+    return mix(url, init);
+  }
+  const g = window.__seedstakeGuard;
+  return g ? g.allow(() => fetch(url, init)) : fetch(url, init);
+}
+async function rpc(method, params) {
+  const r = await xfetch(cfg.rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message || "rpc error");
+  return j.result;
+}
+async function call(addr, abi, fn, args = []) {
+  const i = new ethers.Interface(abi);
+  return i.decodeFunctionResult(fn, await rpc("eth_call", [{ to: addr, data: i.encodeFunctionData(fn, args) }, "latest"]));
+}
+async function getJSON(url, init) {
+  const r = await xfetch(url, init);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+function setNet() {
+  $("mNym").classList.toggle("on", mode === "nym"); $("mDirect").classList.toggle("on", mode !== "nym");
+  const s = $("netSt");
+  if (mode !== "nym") { s.className = "st bad"; s.innerHTML = `<b>${T("Direct", "直连")}</b> · ${T("the RPC, issuer and node see your IP", "RPC、签发方和节点都能看到你的 IP")}`; return; }
+  s.className = "st " + (nymState === "on" ? "ok" : nymState === "error" ? "bad" : "");
+  s.innerHTML = nymState === "on" ? `<b>${T("Nym connected", "Nym 已连接")}</b>` : nymState === "error" ? `<b>${T("Nym unreachable: stopped, nothing sent", "连不上 Nym：已停止，什么都没发")}</b> · <button class="linkbtn" type="button" id="nymRetry">${T("retry", "重试")}</button>` : T("Connecting to Nym… the first time this page downloads the Nym client (about 7 MB) and joins the mixnet, which can take half a minute.", "正在连接 Nym……第一次会下载 Nym 客户端（约 7 MB）并加入混淆网络，可能要半分钟。");
+  const rb = document.getElementById("nymRetry"); if (rb) rb.onclick = async () => { await startNym(); if (mix) await loadNodes(); };
+}
+async function startNym() {
+  nymState = "loading"; setNet();
+  try {
+    const mod = await import(cfg.nymModule || "../vendor/mix-fetch/index.js");
+    const mf = await mod.createMixFetch(cfg.nymOptions || {});
+    mix = typeof mf === "function" ? mf : (mf?.mixFetch || mod.mixFetch);
+    nymState = "on";
+    const g = window.__seedstakeGuard;
+    if (g) { try { g.rpcHost = new URL(cfg.rpc).hostname; } catch {} g.armed = true; }
+  } catch (e) { nymState = "error"; mix = null; }
+  setNet();
+}
+
+async function loadNodes() {
+  nodes = [];
+  $("nodeSt").textContent = T("Finding nodes…", "正在找节点…");
+  try {
+    const model = $("model").value;
+    const [addrs] = await call(cfg.registry, REG, "nodesFor", [ethers.id(model)]);
+    for (const a of addrs) {
+      const n = await call(cfg.registry, REG, "nodes", [a]);
+      try {
+        const k = await getJSON(n.endpoint.replace(/\/$/, "") + "/v1/key");
+        if (ethers.keccak256("0x" + k.kem) === n.kemKeyHash) nodes.push({ address: a, endpoint: n.endpoint, kem: unhex(k.kem) });
+      } catch {}
+    }
+    $("nodeSt").textContent = nodes.length ? T(`${nodes.length} node(s), keys checked against the chain`, `${nodes.length} 个节点，公钥已对照链上核对`) : T("no reachable node for this model", "这个模型暂时没有可用节点");
+  } catch (e) { $("nodeSt").textContent = T("could not read the registry: ", "读不到节点登记：") + e.message; }
+  renderTok();
+}
+
+async function trial() {
+  const b = $("getTrial"); b.disabled = true; $("ask").disabled = true;
+  const st = $("trialSt");
+  try {
+    const keys = await getJSON(cfg.issuer.replace(/\/$/, "") + "/keys");
+    const k = keys.keys[0], n = BigInt(k.n), kid = Number(k.key_id);
+    const c = await getJSON(cfg.issuer.replace(/\/$/, "") + "/trial");
+    const t0 = performance.now();
+    const sol = await solvePow(c.challenge, c.bits, (i) => (st.textContent = T(`proof of work… ${(i / 1000).toFixed(0)}k hashes`, `工作量证明中… ${(i / 1000).toFixed(0)}k 次`)));
+    const [domain] = await call(cfg.vault, VAULT, "domain");
+    const chainId = Number(await rpc("eth_chainId", []));
+    const pend = Array.from({ length: c.count }, () => blind(kid, n, domain, chainId));
+    const r = await getJSON(cfg.issuer.replace(/\/$/, "") + "/trial", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ challenge: c.challenge, solution: sol, key_id: kid, blinded: pend.map((p) => "0x" + p.blinded.toString(16)) }) });
+    const toks = pend.map((p, i) => unblind(p, BigInt(r.signed[i]), kid, n, domain, chainId));
+    store.set(store.get().concat(toks));
+    st.textContent = T(`got ${toks.length} tokens (proof of work ${Math.round(performance.now() - t0)} ms)`, `领到 ${toks.length} 张（工作量证明 ${Math.round(performance.now() - t0)} 毫秒）`);
+  } catch (e) { st.textContent = T("could not get trial tokens: ", "领券失败：") + e.message; }
+  b.disabled = false; renderTok();
+}
+
+async function ask() {
+  const q = $("prompt").value.trim();
+  if (!q) return;
+  const st = $("askSt"); $("ask").disabled = true; $("answer").textContent = "";
+  if (!store.get().length && cfg.issuer) {  // first question: get free tokens on the way
+    st.textContent = T("getting free anonymous tokens…", "正在领免费匿名券…");
+    await trial();
+    if (!store.get().length) { st.textContent = T("no tokens: see the message next to the token count", "没领到券：看券数旁边的提示"); renderTok(); return; }
+  }
+  const toks = store.get();
+  const node = nodes[Math.floor(Math.random() * nodes.length)];
+  const tok = toks.shift(); store.set(toks); // spend before sending, so a token is never offered twice
+  try {
+    st.textContent = T("sealing…", "加密中…");
+    const replyKey = crypto.getRandomValues(new Uint8Array(32));
+    const payload = te.encode(JSON.stringify({ token: tok, reply_key: hex(replyKey), request: { model: $("model").value, messages: [{ role: "user", content: q }] } }));
+    const info = new Uint8Array([...INFO, ...unhex(node.address)]);
+    const blob = await seal(node.kem, payload, info);
+    st.textContent = mode === "nym" ? T("sending through Nym…", "经 Nym 发送中…") : T("sending directly…", "直连发送中…");
+    const t0 = performance.now();
+    let r;
+    try {
+      r = await getJSON(node.endpoint.replace(/\/$/, "") + "/v1/private", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ct: hex(blob) }) });
+    } catch (e) {
+      // a network failure (not an answer from the node): the token most likely was not spent, so keep it
+      if (e instanceof TypeError || /network|fetch|tunnel|timeout/i.test(e.message)) store.set([tok].concat(store.get()));
+      throw e;
+    }
+    const out = JSON.parse(new TextDecoder().decode(await openReply(replyKey, r.nonce, r.ct, INFO)));
+    $("answer").textContent = out.choices?.[0]?.message?.content || JSON.stringify(out);
+    last = { node: node.address, ms: Math.round(performance.now() - t0), ct: blob.length, serial: tok.serial, mode };
+    st.textContent = T(`answered in ${last.ms} ms`, `${last.ms} 毫秒后收到回答`);
+  } catch (e) { st.textContent = T("failed: ", "失败：") + e.message; }
+  renderSeen(); renderTok();
+}
+
+function renderSeen() {
+  const nym = (last?.mode ?? mode) === "nym";
+  const rows = [
+    [T("Who", "谁"), T("Saw", "看到了"), T("Did not see", "没看到")],
+    [T("The RPC provider", "RPC 服务商"), nym ? T("Registry reads from a Nym exit", "来自 Nym 出口的节点查询") : T("Registry reads from your IP", "来自你 IP 的节点查询"), nym ? T("Your IP", "你的 IP") : "–"],
+    [T("The token issuer", "签发方"), T("That someone solved a proof of work", "有人做了一个工作量证明"), T("Your tokens' serials, this question, your IP", "你的券号、这个问题、你的 IP")],
+    [T("The Nym network", "Nym 网络"), T("Encrypted packets", "加密的数据包"), T("The content", "内容")],
+    [T("The answering node", "回答的节点"), T("This question, one token", "这个问题、一张券"), nym ? T("Who you are; your other questions", "你是谁；你的其他问题") : T("Your other questions (but it sees your IP)", "你的其他问题（但看得到你的 IP）")],
+    [T("The chain, later", "链上（之后）"), T("A token serial redeemed by the node", "节点兑现了一个券号"), T("Which person it came from", "它来自哪个人")],
+  ];
+  $("seen").innerHTML = rows.map((r, i) => `<div>${i ? `<b>${r[0]}</b><span class="y">${r[1]}</span><span class="x">${r[2]}</span>` : r.map((x) => `<span>${x}</span>`).join("")}</div>`).join("");
+  $("tech").innerHTML = last ? `${T("node", "节点")} ${last.node}<br>ML-KEM-768 ${T("ciphertext", "密文")} ${last.ct} B · ${T("token", "券号")} ${last.serial.slice(0, 18)}…<br>${T("route", "路线")}: ${last.mode === "nym" ? "Nym mixnet" : T("direct", "直连")} · ${last.ms} ms` : "";
+}
+
+addEventListener("langchange", () => { setNet(); renderSeen(); renderTok(); $("answer").dataset.empty = T("The answer appears here.", "回答会显示在这里。"); $("prompt").placeholder = T("For example: explain in one paragraph what a mixnet is.", "例如：用一段话解释什么是混淆网络。"); });
+$("mNym").onclick = async () => { mode = "nym"; setNet(); if (!mix) await startNym(); if (mix) await loadNodes(); };
+$("mDirect").onclick = async () => { mode = "direct"; const g = window.__seedstakeGuard; if (g) g.armed = false; setNet(); await loadNodes(); };
+$("getTrial").onclick = trial;
+$("ask").onclick = ask;
+$("model").onchange = loadNodes;
+
+(async () => {
+  cfg = await (await fetch("../config.json", { cache: "no-store" })).json();
+  const models = cfg.models || [];
+  $("model").innerHTML = models.map((m) => `<option>${m}</option>`).join("");
+  renderTok(); renderSeen(); setNet();
+  dispatchEvent(new CustomEvent("langchange", { detail: L() }));
+  $("model").hidden = !models.length;
+  if (!cfg.issuer || !cfg.registry || !models.length) {
+    $("notConfigured").hidden = false; $("getTrial").disabled = true;
+    $("netSt").className = "st"; $("netSt").textContent = T("Not connected to a service yet", "还没接上服务");
+    return;
+  }
+  await startNym();
+  if (mix) await loadNodes();
+})();
+</script>
+</body>
+</html>

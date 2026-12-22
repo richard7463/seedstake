@@ -16,6 +16,9 @@ Writes <out>/ROUTING_REPORT.md and <out>/routing-report.json:
      by the tripwire) and fail-closed behaviour (proxy down: requests fail, nothing goes direct).
   4. Latency of at least three real flows, with and without the mixnet (median and p90 of --runs runs).
   5. End to end on BNB Chain: the transactions given with --tx, with explorer links.
+  6. Private inference end to end (with --issuer, --vault, --registry, --model): anonymous trial tokens by proof of
+     work, a node's ML-KEM key checked against the chain, and one sealed question and answer, all with the tripwire
+     armed, so any connection that is not to the proxy would be refused and counted.
 """
 
 from __future__ import annotations
@@ -90,6 +93,11 @@ def main(argv=None):
     p.add_argument("--runs", type=int, default=5)
     p.add_argument("--show-ip", action="store_true", help="print your direct IP unmasked")
     p.add_argument("--echo", action="append", default=[], help="IP echo URL to use instead of the defaults (repeatable)")
+    p.add_argument("--issuer", help="token issuer URL, to evidence the private inference flows")
+    p.add_argument("--vault", default=os.environ.get("SEEDSTAKE_VAULT"))
+    p.add_argument("--registry", default=os.environ.get("SEEDSTAKE_REGISTRY"))
+    p.add_argument("--model", default="Qwen2.5-0.5B-Instruct")
+    p.add_argument("--prompt", default="In one sentence, what does a mixnet hide?")
     p.add_argument("--out", default="routing-report")
     a = p.parse_args(argv)
     global ECHO
@@ -159,6 +167,23 @@ def main(argv=None):
         except net.BypassBlocked:
             checks.append({"check": "Local DNS lookup (would reveal the destination to the resolver)", "result": "CAUGHT"})
         try:
+            raw = socket.create_connection(("1.1.1.1", 443), 5)
+            raw.close()
+            checks.append({"check": "Raw TCP connect to 1.1.1.1:443", "result": "LEAKED"})
+        except net.BypassBlocked:
+            checks.append({"check": "Raw TCP connect to 1.1.1.1:443", "result": "CAUGHT"})
+        except OSError:
+            checks.append({"check": "Raw TCP connect to 1.1.1.1:443", "result": "LEAKED (attempted)"})
+        try:
+            u_ = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                u_.sendto(b"\x00", ("8.8.8.8", 53))
+                checks.append({"check": "UDP datagram to 8.8.8.8:53", "result": "LEAKED"})
+            finally:
+                u_.close()
+        except net.BypassBlocked:
+            checks.append({"check": "UDP datagram to 8.8.8.8:53", "result": "CAUGHT"})
+        try:
             echo(ECHO[0], 120)
             checks.append({"check": "The same request through the proxy", "result": "PASS"})
         except Exception as e:
@@ -204,10 +229,73 @@ def main(argv=None):
     ex = EXPLORERS.get(rep["chain_id"])
     rep["transactions"] = [{"hash": h, "url": f"{ex}/tx/{h}" if ex else None} for h in a.tx]
 
+    # ---- 6. private inference end to end
+    if a.issuer and a.vault and a.registry:
+        rep["inference"] = private_inference(a, rep["latency"])
+
     (out / "routing-report.json").write_text(json.dumps(rep, indent=1))
     (out / "ROUTING_REPORT.md").write_text(render(rep))
     print(render(rep))
     print(f"\nwrote {out / 'ROUTING_REPORT.md'} and {out / 'routing-report.json'}")
+
+
+def private_inference(a, lat: list) -> dict:
+    """Trial tokens, node key and one sealed question, through Nym with the tripwire armed."""
+    import tempfile
+    from seedstake import api
+    res: dict = {"issuer_host": urlparse(a.issuer).netloc, "model": a.model}
+    net.configure(a.socks)
+    w3 = api.w3_for(a.rpc)
+    vault, registry = api.contracts(w3, a.vault, a.registry)
+    # latency of the two public reads, with and without the mixnet (no tokens or prompts are sent directly)
+    try:
+        nodes = registry.functions.nodesFor(api.model_id(a.model)).call()
+        endpoint = registry.functions.nodes(nodes[0]).call()[1] if nodes else None
+    except Exception:
+        endpoint = None
+    reads = [("Issuer: token key (GET /keys)", lambda: net.http_get(a.issuer.rstrip("/") + "/keys", timeout=120))]
+    if endpoint:
+        reads.append(("Inference node: ML-KEM key (GET /v1/key)", lambda: net.http_get(endpoint.rstrip("/") + "/v1/key", timeout=120)))
+    for name, fn in reads:
+        net.configure(None)
+        d = timed(fn, a.runs)
+        net.configure(a.socks)
+        n = timed(fn, a.runs)
+        lat.append({"flow": name, "direct": d, "via_nym": n,
+                    "overhead_x": round(n["median_ms"] / d["median_ms"], 1) if d.get("median_ms") and n.get("median_ms") else None})
+    # the private flow itself: only ever through Nym
+    net.configure(a.socks)
+    net.reset_ledger()
+    was_armed = net.tripwire_armed()
+    net.arm_tripwire()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            c = api.Client(w3, vault, registry, os.path.join(tmp, "credits.json"))
+            t = time.monotonic()
+            try:
+                res["trial_tokens"] = c.trial(a.issuer)
+                res["trial_ms"] = round((time.monotonic() - t) * 1000)
+            except Exception as e:
+                res["trial_error"] = f"{type(e).__name__}: {e}"[:200]
+            if c.balance:
+                t = time.monotonic()
+                try:
+                    found = c.nodes(a.model)
+                    res["nodes_with_verified_key"] = len(found)
+                    out = c.ask(a.model, {"model": a.model, "messages": [{"role": "user", "content": a.prompt}]})
+                    res["ask_ms"] = round((time.monotonic() - t) * 1000)
+                    res["answer_chars"] = len(out["choices"][0]["message"]["content"])
+                    res["answer_preview"] = out["choices"][0]["message"]["content"][:160]
+                    res["tokens_left"] = c.balance
+                except Exception as e:
+                    res["ask_error"] = f"{type(e).__name__}: {e}"[:200]
+    finally:
+        if not was_armed:
+            net.disarm_tripwire()
+    s = net.summary()
+    res["tripwire"] = {"through_nym": s["via_nym"], "direct": s["direct"], "blocked": s["blocked"]}
+    res["ok"] = bool(res.get("answer_chars")) and s["direct"] == 0 and s["blocked"] == 0
+    return res
 
 
 def render(r: dict) -> str:
@@ -239,6 +327,20 @@ def render(r: dict) -> str:
     if r["transactions"]:
         L += ["", "## 5. Transactions sent through Nym", ""]
         L += [f"- [{t['hash']}]({t['url']})" if t["url"] else f"- `{t['hash']}`" for t in r["transactions"]]
+    if r.get("inference"):
+        i = r["inference"]
+        tw = i["tripwire"]
+        L += ["", "## 6. Private inference, end to end through Nym", "",
+              f"Issuer `{i['issuer_host']}`, model `{i['model']}`. The tripwire was armed for the whole flow.", "",
+              "| Step | Result |", "|---|---|",
+              f"| Anonymous trial tokens (proof of work, blind signatures) | {i.get('trial_tokens', i.get('trial_error'))}"
+              + (f" in {i['trial_ms']} ms" if i.get("trial_ms") else "") + " |",
+              f"| Nodes whose ML-KEM key matched the on-chain hash | {i.get('nodes_with_verified_key', '–')} |",
+              f"| Sealed question answered | {('yes, ' + str(i['answer_chars']) + ' characters in ' + str(i['ask_ms']) + ' ms') if i.get('answer_chars') else i.get('ask_error', '–')} |",
+              f"| Connections through Nym / direct / blocked | {tw['through_nym']} / {tw['direct']} / {tw['blocked']} |",
+              f"| Verdict | **{'PASS' if i['ok'] else 'FAIL'}** |"]
+        if i.get("answer_preview"):
+            L += ["", f"> {i['answer_preview']}"]
     return "\n".join(L) + "\n"
 
 

@@ -6,7 +6,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "SOCKS5 + tripwire"
+  "enforced": "SOCKS5 + tripwire",
+  "component_zh": "矿工",
+  "flow_zh": "链上读取和交易（JSON-RPC）",
+  "destination_zh": "RPC 服务商"
  },
  {
   "component": "miner",
@@ -15,7 +18,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "SOCKS5 + tripwire"
+  "enforced": "SOCKS5 + tripwire",
+  "component_zh": "矿工",
+  "flow_zh": "下载 .torrent 文件",
+  "destination_zh": "种子托管方或 BNB Greenfield"
  },
  {
   "component": "miner",
@@ -24,7 +30,10 @@
   "route": "nym",
   "reason_en": "Sealed miners do not announce at all.",
   "reason_zh": "加密做种的矿工根本不公告。",
-  "enforced": "SOCKS5 + tripwire"
+  "enforced": "SOCKS5 + tripwire",
+  "component_zh": "矿工",
+  "flow_zh": "HTTP tracker 通告",
+  "destination_zh": "Tracker"
  },
  {
   "component": "miner",
@@ -33,7 +42,10 @@
   "route": "off",
   "reason_en": "SOCKS5 through the mixnet carries TCP only, so these are skipped or switched off instead of leaking.",
   "reason_zh": "混淆网络的 SOCKS5 只走 TCP，所以这些直接跳过或关闭，而不是漏到明网。",
-  "enforced": "Skipped in code; libtorrent settings"
+  "enforced": "Skipped in code; libtorrent settings",
+  "component_zh": "矿工",
+  "flow_zh": "UDP tracker、DHT、LSD、UPnP",
+  "destination_zh": "Tracker、DHT 节点、路由器"
  },
  {
   "component": "miner",
@@ -42,7 +54,10 @@
   "route": "inbound",
   "reason_en": "Bulk data plane: hundreds of GB. Only the five verifiers who can open the sealed address ever connect.",
   "reason_zh": "数据面：几百 GB。只有能解开加密地址的 5 个验证节点会连进来。",
-  "enforced": "Sealed endpoint"
+  "enforced": "Sealed endpoint",
+  "component_zh": "矿工",
+  "flow_zh": "向当期验证节点提供模型数据",
+  "destination_zh": "5 个委员会验证节点（对方连进来）"
  },
  {
   "component": "verifier",
@@ -51,7 +66,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "SOCKS5 + tripwire"
+  "enforced": "SOCKS5 + tripwire",
+  "component_zh": "验证节点",
+  "flow_zh": "链上读取、提交、揭示、结算",
+  "destination_zh": "RPC 服务商"
  },
  {
   "component": "verifier",
@@ -60,7 +78,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "SOCKS5 + tripwire"
+  "enforced": "SOCKS5 + tripwire",
+  "component_zh": "验证节点",
+  "flow_zh": "下载 .torrent 文件",
+  "destination_zh": "种子托管方或 BNB Greenfield"
  },
  {
   "component": "verifier",
@@ -69,7 +90,10 @@
   "route": "clearnet",
   "reason_en": "The timing test against relaying measures real latency, which a mixnet hides on purpose. The probe reaches only an address the verifier already holds. --probe-via-nym routes it too, without the timing test.",
   "reason_zh": "防转取的计时测试要测真实延迟，而混淆网络会故意打乱延迟。抽查只连验证节点本来就知道的地址。加 --probe-via-nym 也可以走 Nym，但不做计时。",
-  "enforced": "Declared exception (allow_direct), logged"
+  "enforced": "Declared exception (allow_direct), logged",
+  "component_zh": "验证节点",
+  "flow_zh": "对矿工的计时抽查（BitTorrent 协议）",
+  "destination_zh": "被抽查的矿工"
  },
  {
   "component": "verifier",
@@ -78,7 +102,10 @@
   "route": "inbound",
   "reason_en": "Reports name sealed slots only by commitment.",
   "reason_zh": "报告里加密席位只写承诺。",
-  "enforced": "Report format, tested"
+  "enforced": "Report format, tested",
+  "component_zh": "验证节点",
+  "flow_zh": "公开报告服务",
+  "destination_zh": "读者（对方连进来）"
  },
  {
   "component": "relayer",
@@ -87,7 +114,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "SOCKS5 + tripwire (run with --nym)"
+  "enforced": "SOCKS5 + tripwire (run with --nym)",
+  "component_zh": "中继",
+  "flow_zh": "提交用户签好的请求",
+  "destination_zh": "RPC 服务商"
  },
  {
   "component": "downloader",
@@ -96,7 +126,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "SOCKS5 + tripwire"
+  "enforced": "SOCKS5 + tripwire",
+  "component_zh": "下载器",
+  "flow_zh": "查找悬赏和模型",
+  "destination_zh": "RPC 服务商"
  },
  {
   "component": "downloader",
@@ -105,7 +138,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "SOCKS5 + tripwire"
+  "enforced": "SOCKS5 + tripwire",
+  "component_zh": "下载器",
+  "flow_zh": "下载 .torrent 和 tracker 通告",
+  "destination_zh": "种子托管方、Greenfield、tracker"
  },
  {
   "component": "downloader",
@@ -114,7 +150,10 @@
   "route": "nym",
   "reason_en": "Slow for large models over the 5-hop mixnet; run inside NymVPN's fast mode to trade some anonymity for speed.",
   "reason_zh": "大模型走 5 跳混淆网络会很慢；想快可以在 NymVPN 快速模式里运行，用一部分匿名性换速度。",
-  "enforced": "libtorrent SOCKS5 proxy, proxy_peer_connections, anonymous mode, DHT off"
+  "enforced": "libtorrent SOCKS5 proxy, proxy_peer_connections, anonymous mode, DHT off",
+  "component_zh": "下载器",
+  "flow_zh": "从节点下载模型数据",
+  "destination_zh": "公开做种者"
  },
  {
   "component": "web app",
@@ -123,7 +162,10 @@
   "route": "clearnet",
   "reason_en": "A page has to come from somewhere. No third-party CDN, fonts or analytics; open it from IPFS or a local copy if the host must not see you.",
   "reason_zh": "页面总得从某处加载。没有第三方 CDN、字体或统计；如果不想让托管方看到你，从 IPFS 或本地副本打开。",
-  "enforced": "CSP: same-origin only"
+  "enforced": "CSP: same-origin only",
+  "component_zh": "网页应用",
+  "flow_zh": "页面加载（HTML、JS、字体）",
+  "destination_zh": "网站托管方"
  },
  {
   "component": "web app",
@@ -132,7 +174,10 @@
   "route": "clearnet",
   "reason_en": "This is how a browser enters the mixnet. It reveals only that you use Nym.",
   "reason_zh": "这是浏览器进入混淆网络的方式，只暴露你在用 Nym。",
-  "enforced": "By design"
+  "enforced": "By design",
+  "component_zh": "网页应用",
+  "flow_zh": "进入 Nym（目录和入口网关）",
+  "destination_zh": "Nym 基础设施"
  },
  {
   "component": "web app",
@@ -141,7 +186,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "mixFetch; CSP blocks direct RPC; JS tripwire"
+  "enforced": "mix-fetch 3; CSP blocks direct RPC; JS request guard",
+  "component_zh": "网页应用",
+  "flow_zh": "链上读取",
+  "destination_zh": "RPC 服务商"
  },
  {
   "component": "web app",
@@ -150,7 +198,10 @@
   "route": "nym",
   "reason_en": "The wallet signs offline; the relayer pays gas, so your address sends no transaction.",
   "reason_zh": "钱包离线签名；中继付 gas，你的地址不发交易。",
-  "enforced": "mixFetch; CSP; JS tripwire"
+  "enforced": "mix-fetch 3; CSP; JS request guard",
+  "component_zh": "网页应用",
+  "flow_zh": "写入（EIP-712 签名请求）",
+  "destination_zh": "中继"
  },
  {
   "component": "web app",
@@ -159,7 +210,10 @@
   "route": "clearnet",
   "reason_en": "Outside any page's control. The app only asks the wallet for offline signatures; run the browser in NymVPN to cover the extension too.",
   "reason_zh": "任何网页都管不到。应用只请求钱包离线签名；想连钱包插件一起保护，就在 NymVPN 里运行浏览器。",
-  "enforced": "Documented"
+  "enforced": "Documented",
+  "component_zh": "网页应用",
+  "flow_zh": "钱包插件自己的流量",
+  "destination_zh": "钱包服务商"
  },
  {
   "component": "web app",
@@ -168,7 +222,94 @@
   "route": "both",
   "reason_en": "Asks once directly and once through Nym, to show the difference.",
   "reason_zh": "直连问一次、经 Nym 问一次，用来对比。",
-  "enforced": "On request only"
+  "enforced": "On request only",
+  "component_zh": "网页应用",
+  "flow_zh": "Nym 面板里的出口 IP 检查",
+  "destination_zh": "IP 回显服务"
+ },
+ {
+  "component": "private API client",
+  "flow": "Token key and trial challenge (issuer GET /keys, GET /trial)",
+  "destination": "Token issuer",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire (run with --nym)",
+  "component_zh": "私密调用客户端",
+  "flow_zh": "券公钥和试用题目（签发方 GET /keys、GET /trial）",
+  "destination_zh": "券签发方"
+ },
+ {
+  "component": "private API client",
+  "flow": "Blinded tokens: trial (proof of work) or purchase (POST /trial, /issue)",
+  "destination": "Token issuer",
+  "route": "nym",
+  "reason_en": "The issuer signs blinded serials, so it cannot link a token to the request it later pays for.",
+  "reason_zh": "签发方签的是盲化序列号，之后认不出哪张券付了哪次请求。",
+  "enforced": "SOCKS5 + tripwire (run with --nym)",
+  "component_zh": "私密调用客户端",
+  "flow_zh": "盲化券：试用（工作量证明）或购买（POST /trial、/issue）",
+  "destination_zh": "券签发方"
+ },
+ {
+  "component": "private API client",
+  "flow": "Node list and key hashes (registry reads)",
+  "destination": "RPC provider",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire (run with --nym)",
+  "component_zh": "私密调用客户端",
+  "flow_zh": "节点列表和公钥哈希（读取登记合约）",
+  "destination_zh": "RPC 服务商"
+ },
+ {
+  "component": "private API client",
+  "flow": "Node ML-KEM key (GET /v1/key), checked against the on-chain hash",
+  "destination": "Inference node",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "SOCKS5 + tripwire (run with --nym)",
+  "component_zh": "私密调用客户端",
+  "flow_zh": "节点 ML-KEM 公钥（GET /v1/key），对照链上哈希核对",
+  "destination_zh": "推理节点"
+ },
+ {
+  "component": "private API client",
+  "flow": "Sealed request and reply (POST /v1/private)",
+  "destination": "Inference node",
+  "route": "nym",
+  "reason_en": "Sealed to the node with ML-KEM-768; the reply comes back under a one-time key.",
+  "reason_zh": "用 ML-KEM-768 只加密给这个节点；回答用一次性密钥返回。",
+  "enforced": "SOCKS5 + tripwire (run with --nym)",
+  "component_zh": "私密调用客户端",
+  "flow_zh": "加密请求和回答（POST /v1/private）",
+  "destination_zh": "推理节点"
+ },
+ {
+  "component": "try page",
+  "flow": "Trial tokens, node keys and sealed requests",
+  "destination": "Issuer, RPC, inference node",
+  "route": "nym",
+  "reason_en": "",
+  "reason_zh": "",
+  "enforced": "mix-fetch 3 (smolmix); CSP; JS request guard",
+  "component_zh": "试用页",
+  "flow_zh": "试用券、节点公钥和加密请求",
+  "destination_zh": "签发方、RPC、推理节点"
+ },
+ {
+  "component": "inference node",
+  "flow": "Local model backend",
+  "destination": "127.0.0.1 model server",
+  "route": "local",
+  "reason_en": "Loopback only: the prompt is opened on the node and handed to a model on the same machine.",
+  "reason_zh": "只走本机回环：问题在节点上解开，交给同一台机器上的模型。",
+  "enforced": "Backend URL must be loopback in production",
+  "component_zh": "推理节点",
+  "flow_zh": "本机模型后端",
+  "destination_zh": "127.0.0.1 上的模型服务"
  },
  {
   "component": "index",
@@ -177,7 +318,10 @@
   "route": "nym",
   "reason_en": "",
   "reason_zh": "",
-  "enforced": "SOCKS5 + tripwire (run with --nym)"
+  "enforced": "SOCKS5 + tripwire (run with --nym)",
+  "component_zh": "可用性指数",
+  "flow_zh": "探测公开种子群",
+  "destination_zh": "公开节点、tracker"
  },
  {
   "component": "all CLI",
@@ -186,6 +330,9 @@
   "route": "clearnet",
   "reason_en": "The client's own connection into the mixnet.",
   "reason_zh": "客户端自己进入混淆网络的连接。",
-  "enforced": "By design"
+  "enforced": "By design",
+  "component_zh": "所有命令行",
+  "flow_zh": "Nym SOCKS5 客户端进入混淆网络",
+  "destination_zh": "Nym 入口网关"
  }
 ]

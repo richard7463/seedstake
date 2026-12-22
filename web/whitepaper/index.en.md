@@ -1,8 +1,10 @@
-# Seedstake: paid, verified and private seeding for open AI models
+# Seedstake: the private access layer for open AI
 
 ## Abstract
 
-Open-weight AI models are distributed from a handful of hosts. BitTorrent can spread that load, but volunteers seed what is popular, and the largest or least fashionable models lose their seeders first. Paying seeders fixes the incentive and creates a new problem: a public record of who keeps which model, from which IP address. On the day a model is taken down, that record is a target list.
+Open models are becoming infrastructure that people use to write code, ask about their health and plan trades. Access to them has become a surveillance surface: an API provider knows who asked what, a download log shows who uses which model, and even with nothing on chain, network metadata identifies people. Seedstake is a private access layer for open AI. It lets anyone call open models through an API, download them, and keep them available, so that no party can connect what someone uses to who they are, and every claim comes with routing evidence.
+
+On the supply side, open-weight AI models are distributed from a handful of hosts. BitTorrent can spread that load, but volunteers seed what is popular, and the largest or least fashionable models lose their seeders first. Paying seeders fixes the incentive and creates a new problem: a public record of who keeps which model, from which IP address. On the day a model is taken down, that record is a target list.
 
 Seedstake is a protocol that pays stablecoin bounties for copies of a model that are verifiably being served in ordinary BitTorrent v2 swarms, and keeps the people serving them private. A sponsor locks funds for a number of copies over a number of epochs. Miners stake to take slots. Each epoch a randomly drawn committee of verifiers probes every copy with random Merkle-proven block requests and a timing test against on-demand relaying, and votes with commit–reveal. Only passing copies are paid; whatever is not paid returns to the sponsor. Miners can add an on-chain storage proof that makes it impossible for a dishonest committee to take their stake.
 

@@ -2,7 +2,22 @@
 
 [English](README.md) · 中文
 
-给开源大模型的种子付工资、并证明它们脱离 Hugging Face 也下得到。
+**开源 AI 的隐私访问层：用开源 AI，不留下"是你"的痕迹。**
+
+调用、下载、托管开源模型都会留下痕迹：API 服务商知道谁问了什么，种子群看得到谁在下哪个模型，RPC 服务商光凭查询规律就能认出谁在提供什么。Seedstake 切断"你做的事"和"你是谁"之间的联系：
+
+- **私密调用**（[现在就试](web/try/index.html)）：兼容 OpenAI 的接口，经 Nym 混淆网络访问，用盲签名匿名券付费（试用券只要工作量证明），问题用 ML-KEM-768 加密给一个随机节点。
+- **给智能体用**（[文档](web/docs/zh/agents.md)）：`seedstake api mcp` 是 MCP 服务，Claude 等智能体可以调用 `private_ask`；`api proxy` 是兼容 OpenAI 的本地接口，LangChain、n8n 直接可用。
+- **私密下载**：`seedstake get`，tracker 和每个节点连接都走 Nym。
+- **让模型一直有人保**：给验证通过的副本付稳定币悬赏，矿工地址只加密给当期验证节点（下面详述）。
+
+对照 BNB Chain 隐私白皮书的五类暴露面：身份、数据和凭证、意图和执行在网络层覆盖；交易关系部分覆盖；资产和余额交给隐私池。表格见 [docs/privacy](web/docs/zh/privacy.md)。每一条路由说法都有公开的[路由报告](ROUTING_REPORT.md)。
+
+**本次黑客松新做的部分**（2026-12-15 开始）：v0.4–v0.9 的所有隐私和 Nym 相关功能。v0.1–v0.3 的保种悬赏 MVP 是之前已有的工作。详见英文 README 的 "What existed before, and what is new in this hackathon"。
+
+## 供给侧：付费保种
+
+给开源大模型的种子付工资，并证明它们脱离 Hugging Face 也下得到。
 
 - **赞助方**用稳定币挂悬赏："这个模型保 N 份副本 × M 个周期"。
 - **矿工**押金占位，用任何 BT 客户端做种，合格就按周期领钱。

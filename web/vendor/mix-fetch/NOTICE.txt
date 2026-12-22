@@ -1,2 +1,4 @@
-@nymproject/mix-fetch-full-fat 1.4.4, Apache-2.0, Nym Technologies SA. https://www.npmjs.com/package/@nymproject/mix-fetch-full-fat
+@nymproject/mix-fetch 3.1.2 with @nymproject/mix-tunnel 0.3.7 (smolmix-wasm), Apache-2.0, Nym Technologies SA.
+https://www.npmjs.com/package/@nymproject/mix-fetch
+Bundled with esbuild from the npm packages; exports mixFetch, createMixFetch, setupMixTunnel, disconnectMixTunnel (also as disconnectMixFetch), getTunnelState, mixGetUrl.
 Loaded only when the visitor turns on Nym mode.

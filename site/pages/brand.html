@@ -13,7 +13,7 @@
 .bhead p{color:var(--slate);margin-top:10px;font-size:16px}
 @media(max-width:900px){.bhead{grid-template-columns:1fr}}
 .logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.lg{border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:#fff}
+.lg{border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
 .lg .show{height:200px;display:grid;place-items:center;padding:24px}
 .lg .show img{max-width:80%;height:auto}
 .lg.dk .show{background:var(--ink)}
@@ -22,23 +22,23 @@
 .lg .bar a{font-weight:650;color:var(--seed-ink);text-underline-offset:3px}
 @media(max-width:700px){.logos{grid-template-columns:1fr}}
 .sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.s{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff}
+.s{border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
 .s i{display:block;height:96px}
 .s div{padding:12px 14px;display:grid;gap:2px;font-size:13.5px}
 .s b{font-size:15px}
 .s code{font-family:var(--mono);font-size:12.5px;color:var(--slate);cursor:pointer}
 .s span{color:var(--slate)}
 @media(max-width:900px){.sw{grid-template-columns:1fr 1fr}}
-.type{display:grid;gap:0;border:1px solid var(--rule);border-radius:14px;background:#fff;overflow:hidden}
+.type{display:grid;gap:0;border:1px solid var(--rule);border-radius:6px;background:#fff;overflow:hidden}
 .type div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 24px;border-top:1px solid var(--rule2);align-items:baseline}
 .type div:first-child{border-top:0}
 .type small{color:var(--slate);font-size:13px}
 .grid-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
-.grid-demo .box{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:28px;display:grid;place-items:center}
+.grid-demo .box{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:28px;display:grid;place-items:center}
 .grid-demo ul{margin:0;padding-left:20px;color:#24384C;display:grid;gap:8px}
 @media(max-width:900px){.grid-demo{grid-template-columns:1fr}}
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.rules div{border-radius:12px;padding:20px 22px;background:#fff;border:1px solid var(--rule)}
+.rules div{border-radius:6px;padding:20px 22px;background:#fff;border:1px solid var(--rule)}
 .rules h3{font-size:16px;margin-bottom:10px}
 .rules ul{margin:0;padding-left:20px;color:#24384C;display:grid;gap:6px;font-size:15.5px}
 .rules .no h3{color:#B3164A}.rules .yes h3{color:#1C7A4D}
@@ -88,7 +88,7 @@
       <div class="type">
         <div><small data-zh="标题 · 640 字重">Headline · weight 640</small><span style="font-size:40px;font-weight:640;line-height:1.1;letter-spacing:-.01em">Keep open models alive</span></div>
         <div><small data-zh="数字 · 300 字重，118% 字宽">Figures · weight 300, width 118%</small><span style="font-size:44px;font-weight:300;font-stretch:118%;line-height:1">32,700 USDT</span></div>
-        <div><small data-zh="正文 · 400 字重">Body · weight 400</small><span style="font-size:17px;color:#24384C">Each epoch a random committee checks every copy, and only real copies get paid.</span></div>
+        <div><small data-zh="正文 · 400 字重">Body · weight 400</small><span style="font-size:17px;color:#24384C" data-zh="每次提问都经 Nym 发出，没有人能把它和你连起来。">Every question goes out through Nym, and nobody can tie it to you.</span></div>
         <div><small data-zh="代码 · 系统等宽">Code · system mono</small><span class="mono" style="font-size:15px">python -m seedstake miner join 3</span></div>
       </div>
     </div>

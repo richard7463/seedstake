@@ -120,7 +120,7 @@ async function enableNym(reload = true) {
   try {
     const mod = await import(state.cfg.nymModule || "./vendor/mix-fetch/index.js");
     const mf = await mod.createMixFetch(state.cfg.nymOptions || {});
-    state.nym.mix = mf?.mixFetch || mod.mixFetch;
+    state.nym.mix = typeof mf === "function" ? mf : (mf?.mixFetch || mod.mixFetch);
     state.nym.status = "on";
     armGuard(true);
     buildRead();
@@ -148,7 +148,7 @@ function armGuard(on) {
 async function disableNym() {
   state.nym.want = false;
   try { localStorage.setItem("seedstake.nym", "0"); } catch {}
-  try { await (await import(state.cfg.nymModule || "./vendor/mix-fetch/index.js")).disconnectMixFetch?.(); } catch {}
+  try { await (await import(state.cfg.nymModule || "./vendor/mix-fetch/index.js")).disconnectMixTunnel?.(); } catch {}
   state.nym.status = "off";
   state.nym.mix = null;
   armGuard(false);

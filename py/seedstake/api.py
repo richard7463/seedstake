@@ -130,11 +130,26 @@ class ApiError(Exception):
 
 # ====================================================================== issuer
 
-class Issuer:
-    """Signs blinded token serials for depositors, up to what they deposited. Learns nothing about serials."""
+def pow_ok(challenge: bytes, nonce: bytes, bits: int) -> bool:
+    """sha256(challenge || nonce) starts with `bits` zero bits."""
+    import hashlib
+    h = int.from_bytes(hashlib.sha256(challenge + nonce).digest(), "big")
+    return h >> (256 - bits) == 0
 
-    def __init__(self, w3: Web3, vault, keys: list[blind.IssuerKey], ledger_path: str):
+
+class Issuer:
+    """Signs blinded token serials for depositors, up to what they deposited. Learns nothing about serials.
+
+    Anonymous trial: anyone who solves a small proof of work gets a few tokens paid from a sponsor account's
+    deposit (--trial-account). No identity, wallet or signature is involved, so trial tokens are as unlinkable
+    as bought ones; the proof of work only makes draining the sponsor budget slow."""
+
+    def __init__(self, w3: Web3, vault, keys: list[blind.IssuerKey], ledger_path: str,
+                 trial_account: str | None = None, trial_count: int = 3, trial_bits: int = 22):
         self.w3, self.vault = w3, vault
+        self.trial_account = Web3.to_checksum_address(trial_account) if trial_account else None
+        self.trial_count, self.trial_bits = trial_count, trial_bits
+        self.secret = secrets.token_bytes(32)
         self.keys = {k.key_id: k for k in keys}
         self.ledger_path = ledger_path
         self.lock = threading.Lock()
@@ -186,8 +201,55 @@ class Issuer:
             self._save()
         return 200, {"signed": signed}
 
+    # ---- anonymous trial
+
+    def trial_challenge(self, _body=None):
+        if not self.trial_account:
+            raise ApiError("this issuer offers no trial", 404)
+        import hmac
+        exp = int(time.time()) + 600
+        nonce = secrets.token_bytes(16)
+        body = nonce + exp.to_bytes(8, "big")
+        mac = hmac.new(self.secret, body, "sha256").digest()[:16]
+        return 200, {"challenge": (body + mac).hex(), "bits": self.trial_bits, "count": self.trial_count}
+
+    def trial(self, body):
+        import hmac
+        if not self.trial_account:
+            raise ApiError("this issuer offers no trial", 404)
+        try:
+            ch, sol = bytes.fromhex(body["challenge"]), bytes.fromhex(body["solution"])
+            key_id, blinded = int(body["key_id"]), list(body["blinded"])
+        except (KeyError, ValueError, TypeError) as e:
+            raise ApiError(f"malformed request: {e}")
+        if len(ch) != 40 or not hmac.compare_digest(hmac.new(self.secret, ch[:24], "sha256").digest()[:16], ch[24:]):
+            raise ApiError("unknown challenge", 401)
+        if int.from_bytes(ch[16:24], "big") < time.time():
+            raise ApiError("challenge expired; get a new one", 401)
+        if not pow_ok(ch, sol, self.trial_bits):
+            raise ApiError("proof of work does not check out", 401)
+        if not 1 <= len(blinded) <= self.trial_count or key_id not in self.keys:
+            raise ApiError(f"ask for 1 to {self.trial_count} tokens of a current key")
+        k = self.vault.functions.keyOf(key_id).call()
+        value = int(k[1])
+        with self.lock:
+            used = self.ledger.setdefault("trial_challenges", [])
+            if ch.hex() in used:
+                raise ApiError("challenge already used", 401)
+            acct = self.trial_account
+            issued = int(self.ledger["issued"].get(acct, "0"))
+            if issued + value * len(blinded) > int(self.vault.functions.deposited(acct).call()):
+                raise ApiError("the trial budget is used up", 402)
+            signed = [hex(self.keys[key_id].sign_blinded(int(b, 16))) for b in blinded]
+            self.ledger["issued"][acct] = str(issued + value * len(blinded))
+            used.append(ch.hex())
+            del used[:-5000]
+            self._save()
+        return 200, {"signed": signed}
+
     def serve(self, host: str, port: int):
-        return _json_server({("GET", "/keys"): self.key_info, ("POST", "/issue"): self.issue}, host, port)
+        return _json_server({("GET", "/keys"): self.key_info, ("POST", "/issue"): self.issue,
+                             ("GET", "/trial"): self.trial_challenge, ("POST", "/trial"): self.trial}, host, port)
 
 
 # ====================================================================== node
@@ -195,10 +257,12 @@ class Issuer:
 class Node:
     """Answers sealed requests paid with tokens; redeems the tokens on chain."""
 
-    def __init__(self, w3: Web3, vault, kem: pq.KemKeys, address: str, backend: str, spent_path: str, model: str):
+    def __init__(self, w3: Web3, vault, kem: pq.KemKeys, address: str, backend: str, spent_path: str, model: str,
+                 backend_model: str | None = None, allow_remote_backend: bool = False):
         self.w3, self.vault, self.kem = w3, vault, kem
         self.address = Web3.to_checksum_address(address)
-        self.backend, self.model = backend, model
+        self.backend, self.model = normalize_backend(backend, allow_remote_backend), model
+        self.backend_model = backend_model  # the backend's own name for the model, e.g. "qwen2.5:0.5b" in Ollama
         self.spent_path = spent_path
         self.lock = threading.Lock()
         self.spent = json.load(open(spent_path)) if os.path.exists(spent_path) else {"tokens": []}
@@ -223,8 +287,11 @@ class Node:
         import requests
         s = requests.Session()
         s.trust_env = False
+        body = {**req, "stream": False}
+        if self.backend_model:
+            body["model"] = self.backend_model
         with net.allow_direct("local model backend"):  # a local process (e.g. llama.cpp), not a network flow
-            r = s.post(self.backend, json={**req, "stream": False}, timeout=600)
+            r = s.post(self.backend, json=body, timeout=600)
         r.raise_for_status()
         return r.json()
 
@@ -280,8 +347,27 @@ class Node:
         return hashes
 
     def serve(self, host: str, port: int):
-        return _json_server({("POST", "/v1/private"): self.handle,
-                             ("GET", "/health"): lambda b: (200, {"model": self.model, "node": self.address})}, host, port)
+        info = lambda b: (200, {"model": self.model, "node": self.address, "kem": self.kem.ek.hex()})  # noqa: E731
+        return _json_server({("POST", "/v1/private"): self.handle, ("GET", "/health"): info, ("GET", "/v1/key"): info},
+                            host, port)
+
+
+def normalize_backend(backend: str, allow_remote: bool = False) -> str:
+    """An OpenAI-compatible base URL (".../v1") or full chat-completions URL -> the chat-completions URL.
+
+    The node opens prompts and hands them to this backend, so by default it must be on this machine: a remote
+    backend would send every decrypted prompt over the network to someone else."""
+    if backend == "echo":
+        return backend
+    from urllib.parse import urlparse
+    u = urlparse(backend)
+    if u.scheme not in ("http", "https") or not u.hostname:
+        raise ValueError(f"backend must be an http(s) URL or 'echo', got {backend!r}")
+    if not allow_remote and u.hostname not in ("127.0.0.1", "localhost", "::1"):
+        raise ValueError("the model backend must be on this machine (127.0.0.1); pass --allow-remote-backend to "
+                         "send decrypted prompts to another host")
+    b = backend.rstrip("/")
+    return b if b.endswith("/chat/completions") else b + "/chat/completions"
 
 
 # ====================================================================== client
@@ -329,35 +415,49 @@ class Client:
         self._save()
         return len(toks)
 
+    def trial(self, issuer_url: str) -> int:
+        """Get free trial tokens by solving the issuer's proof of work: no wallet, no identity."""
+        s = net.session()
+        base = issuer_url.rstrip("/")
+        info = s.get(base + "/keys", timeout=120).json()["keys"][0]
+        n, kid = int(info["n"], 16), int(info["key_id"])
+        c = s.get(base + "/trial", timeout=120).json()
+        ch, bits = bytes.fromhex(c["challenge"]), int(c["bits"])
+        i = 0
+        while not pow_ok(ch, i.to_bytes(8, "big"), bits):
+            i += 1
+        chain_id, domain = self.w3.eth.chain_id, bytes(self.vault.functions.domain().call())
+        pend = [blind.blind(kid, n, domain, chain_id) for _ in range(int(c["count"]))]
+        r = s.post(base + "/trial", json={"challenge": c["challenge"], "solution": i.to_bytes(8, "big").hex(), "key_id": kid,
+                                          "blinded": [hex(p.blinded) for p in pend]}, timeout=180)
+        if r.status_code != 200:
+            raise ApiError(r.json().get("error", r.text), r.status_code)
+        toks = [blind.unblind(p, int(x, 16), kid, n, domain, chain_id) for p, x in zip(pend, r.json()["signed"])]
+        self.wallet["tokens"] += [t.to_json() for t in toks]
+        self._save()
+        return len(toks)
+
     def nodes(self, model: str, require_tee: bool = False) -> list[dict]:
+        """Registered nodes for a model, each with its ML-KEM key checked against the on-chain hash.
+
+        The key is fetched from the node itself (GET /v1/key, through Nym) rather than by scanning event logs,
+        which public testnet RPCs limit. A key that does not match the registered hash is ignored."""
         mid = model_id(model)
         out = []
-        addrs = self.registry.functions.nodesFor(mid).call()
-        if not addrs:
-            return out
-        override = os.environ.get("SEEDSTAKE_NODE_KEMS")
-        if override:
-            # Explicit KEMs for a known deployment, when public RPCs cannot serve old logs.
-            keys = {Web3.to_checksum_address(k): (bytes.fromhex(v), "") for k, v in json.loads(override).items()}
-        else:
-            # Public RPCs cap the block range; walk it in small windows from the deployment block.
-            latest = self.w3.eth.get_block("latest")["number"]
-            logs = []
-            start = min(self.from_block, latest)
-            while start <= latest:
-                end = min(start + 4999, latest)
-                logs += self.registry.events.NodeRegistered().get_logs(
-                    from_block=start, to_block=end, argument_filters={"model": mid})
-                start = end + 1
-            keys = {Web3.to_checksum_address(l.args.node): (bytes(l.args.kemKey), l.args.endpoint) for l in logs}
-        for a in addrs:
+        for a in self.registry.functions.nodesFor(mid).call():
             n = self.registry.functions.nodes(a).call()
-            kem, endpoint = keys.get(Web3.to_checksum_address(a), (b"", ""))
-            if Web3.keccak(kem) != bytes(n[2]):
-                continue  # key in the event does not match the registered hash
-            if require_tee and bytes(n[3]) == b"\x00" * 32:
+            endpoint, kem_hash, att = n[1], bytes(n[2]), bytes(n[3])
+            if require_tee and att == b"\x00" * 32:
                 continue
-            out.append({"address": Web3.to_checksum_address(a), "endpoint": n[1] or endpoint, "kem": kem})
+            kem = b""
+            try:
+                j = net.session().get(endpoint.rstrip("/") + "/v1/key", timeout=120).json()
+                kem = bytes.fromhex(j["kem"])
+            except Exception:
+                pass
+            if Web3.keccak(kem) != kem_hash:
+                continue  # unreachable, or the key it serves is not the one it registered
+            out.append({"address": Web3.to_checksum_address(a), "endpoint": endpoint, "kem": kem})
         return out
 
     def ask(self, model: str, request: dict, require_tee: bool = False) -> dict:
@@ -373,7 +473,15 @@ class Client:
         payload = json.dumps({"token": tok, "reply_key": reply_key.hex(), "request": request}).encode()
         blob = pq.seal(node["kem"], payload, INFO + bytes.fromhex(node["address"][2:]))
         t0 = time.monotonic()
-        r = net.session().post(node["endpoint"].rstrip("/") + "/v1/private", json={"ct": blob.hex()}, timeout=600)
+        import requests
+        try:
+            r = net.session().post(node["endpoint"].rstrip("/") + "/v1/private", json={"ct": blob.hex()}, timeout=600)
+        except requests.ConnectionError:
+            # the request did not get through, so the token was most likely not spent: keep it. If the node did get
+            # it, the next use is refused as already spent and nothing is lost but that request.
+            self.wallet["tokens"].insert(0, tok)
+            self._save()
+            raise
         if r.status_code != 200:
             raise ApiError(r.json().get("error", r.text), r.status_code)
         j = r.json()

@@ -2,7 +2,21 @@
 
 选一条适合你的路。
 
-## 5 分钟在本地跑起来
+## 一分钟私密地问一次模型
+
+打开[试用页](../try/)，输入问题，按 **加密并发送**。第一次会由浏览器做一个几秒钟的工作量证明，换几张免费匿名券。不用钱包，不用账户。
+
+命令行（先开着 [Nym SOCKS5 客户端](#/nym)）：
+
+```bash
+python -m seedstake --nym socks5h://127.0.0.1:1080 --rpc $RPC api trial --issuer $ISSUER --vault $VAULT --registry $REGISTRY
+python -m seedstake --nym socks5h://127.0.0.1:1080 --rpc $RPC api ask "混淆网络能藏住什么？" \
+  --model Qwen2.5-0.5B-Instruct --vault $VAULT --registry $REGISTRY
+```
+
+智能体接入见[给 AI 智能体用（MCP）](#/agents)。
+
+## 5 分钟在本地跑保种演示
 
 需要 Python 3.11+、[Foundry](https://book.getfoundry.sh/)（用其中的 `anvil`）和一个浏览器。
 

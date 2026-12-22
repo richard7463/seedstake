@@ -2,7 +2,7 @@
   <img src="web/brand/seedstake-logo.svg" alt="Seedstake" height="48">
 </p>
 
-<p align="center"><b>Stablecoin bounties that keep open AI models seeded, verified every epoch, with seeders kept off the record.</b></p>
+<p align="center"><b>The private access layer for open AI. Use open models without leaving a trace of you.</b></p>
 
 <p align="center">
   <a href="web/whitepaper/index.en.md">Whitepaper</a> ·
@@ -17,7 +17,16 @@
 
 ## What it does
 
-Open-weight models are distributed from a few hosts. BitTorrent can spread the load, but volunteers seed what's popular, and paying seeders creates a public list of who keeps which model from which IP. Seedstake fixes both halves:
+Calling, downloading and hosting open models all leave traces: an API provider knows who asked what, a swarm sees who downloads which model, and an RPC provider learns who serves what from query patterns alone. Seedstake removes the link between what you do and who you are:
+
+- **Private inference** ([try it](web/try/index.html)): an OpenAI-compatible API reached through Nym, paid with blind-signed anonymous tokens (free trial tokens by proof of work), prompts sealed with ML-KEM-768 to a random node.
+- **Agents** ([docs](web/docs/en/agents.md)): an MCP server (`seedstake api mcp`) gives Claude and other agents a `private_ask` tool; an OpenAI-compatible local endpoint serves LangChain, the OpenAI SDK and n8n.
+- **Private download**: `seedstake get` with every tracker and peer connection through Nym.
+- **Models kept available**: stablecoin bounties for verified seeding, described below.
+
+Against the five exposure areas in BNB Chain's privacy whitepaper: identity, data and credentials, and intent and execution are covered at the network layer; transaction relationships partly; assets and balances are left to shielded pools. The table is in [docs/privacy](web/docs/en/privacy.md).
+
+On the supply side, open-weight models are distributed from a few hosts. BitTorrent can spread the load, but volunteers seed what's popular, and paying seeders creates a public list of who keeps which model from which IP. Seedstake fixes both halves:
 
 - **Sponsors** lock USDT for *N* copies of a model over *M* epochs. Unspent funds come back.
 - **Miners** stake to take a slot and seed the model in an ordinary BitTorrent v2 swarm.
@@ -27,6 +36,21 @@ Open-weight models are distributed from a few hosts. BitTorrent can spread the l
 - **Nym everywhere:** miners, verifiers and the web app can send every request through the **Nym mixnet**, failing closed. Web transactions are signed offline and relayed (ERC-2771 + EIP-2612), so the user's address sends no transaction and needs no gas.
 
 The [whitepaper](web/whitepaper/index.en.md) has the full design, the economics and a security analysis with numbers, including the attacks the current design does not stop.
+
+## What existed before, and what is new in this hackathon
+
+The hackathon opened on 2026-12-15. To be conservative, everything up to v0.3 is listed as existing work, even though parts of it may fall inside the window.
+
+**Before (v0.1–v0.3): a seeding-bounty MVP with no privacy.** A bounty contract paying per verified copy per epoch, open verifier committees with commit–reveal, BitTorrent v2 Merkle spot checks, the miner and verifier command line, and a web app for posting and claiming bounties.
+
+**New in this hackathon (v0.4–v0.9):** everything about privacy and everything on Nym.
+
+- Private inference: CreditVault and InferenceRegistry contracts, blind-signature token issuer with anonymous proof-of-work trial tokens, inference node, client, OpenAI-compatible local endpoint, MCP server for agents, and the browser try page (ML-KEM and blind signatures in the browser).
+- Private download of model torrents through Nym.
+- Nym routing everywhere: SOCKS5 with a tripwire that refuses direct connections in the CLI, node software and agent server; mix-fetch 3 (smolmix) with a CSP and request guard in the browser.
+- Sealed miner endpoints (ML-KEM-768 to each epoch's committee) and relayed transactions (EIP-712 + ERC-2771) so users' addresses send none.
+- The routing report tool and the live report from a real Nym run, the /routing/ page, `tools/go_live.py`, `deploy/private_api.sh`.
+- Deployment and BscScan verification of all five contracts on BSC testnet; website, docs, whitepaper and video.
 
 ## Live (BNB Smart Chain testnet, chain 97)
 
@@ -41,7 +65,7 @@ The [whitepaper](web/whitepaper/index.en.md) has the full design, the economics 
 # tools: Foundry (forge, anvil), Python 3.11+, Node 22+ for browser tests
 pip install -r py/requirements.txt
 make build abi
-make test                 # 46 contract tests + 64 Python tests
+make test                 # 46 contract tests + 70 Python tests
 make demo                 # local chain with demo bounties at http://127.0.0.1:8080
 ```
 
@@ -83,7 +107,7 @@ make pdf                                       # also re-render the whitepaper P
 
 | | |
 |---|---|
-| Tests | 46 Foundry tests (including an accounting invariant fuzz test, ~95% line coverage) and 64 Python tests (end to end on a local chain, real BitTorrent probing, privacy layer, relayer, browser) |
+| Tests | 46 Foundry tests (including an accounting invariant fuzz test, ~95% line coverage) and 70 Python tests (end to end on a local chain, real BitTorrent probing, privacy layer, relayer, private inference, MCP server, browser) |
 | Static analysis | Slither, every finding triaged in [`docs/audits/slither.md`](docs/audits/slither.md) |
 | CI | Formatting, build, tests, gas snapshot, Slither and a check that generated pages are committed ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) |
 | Audit | Not yet. Required before mainnet. |

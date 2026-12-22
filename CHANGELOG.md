@@ -2,6 +2,14 @@
 
 All releases so far are testnet prototypes. The same history is published on the website at `/changelog/`.
 
+## [0.9] - Agents, the new Nym SDK, and fuller evidence
+
+- mix-fetch 3 (smolmix) in the browser; MCP server for agents (`api mcp`); routing report gains raw TCP/UDP bypass checks and an end-to-end private inference section; deploy/private_api.sh; privacy docs mapped to BNB Chain's five exposure areas.
+
+## [0.8] - The private access layer for open AI
+
+- New positioning led by private inference; browser try page (/try/) with proof-of-work trial tokens, in-browser blind signatures and ML-KEM sealing over mixFetch; anonymous trial tokens in the issuer; node keys served at /v1/key; private-inference stats on the network page.
+
 ## [0.7] - Privacy for the people who use the models
 
 - Private inference (CreditVault, InferenceRegistry, issuer, node, client, OpenAI-compatible proxy), private download, bypass tripwire, browser request guard and CSP, routing report and /routing/ page, `tools/go_live.py`, Greenfield `gnfd://` support, BscScan verification. Fix: sealed seeder no longer stays paused.

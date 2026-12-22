@@ -7,6 +7,26 @@ lead: "All releases so far are prototypes for testnets. Version numbers follow t
 toc: "no"
 ---
 
+## 0.9 · Agents, the new Nym SDK, and fuller evidence
+
+- The browser now uses @nymproject/mix-fetch 3 (smolmix), the SDK Nym released at Devcon 8.
+- MCP server for agents (`api mcp`): private_ask, token_balance, get_trial_tokens, list_private_nodes; refuses to start without a Nym proxy.
+- Routing report: raw TCP and UDP bypass attempts, and an end-to-end private inference section with zero direct connections.
+- deploy/private_api.sh runs the issuer (with anonymous trials) and an inference node on a server.
+- Privacy docs mapped against the five exposure areas of BNB Chain's privacy whitepaper.
+- Inference node: backend given as a base URL (…/v1) works, the backend's own model name can be set (`--backend-model`, e.g. Ollama's qwen2.5:0.5b), and only a backend on the same machine is accepted unless `--allow-remote-backend`.
+- A token is kept if the request never reaches the node (CLI and browser).
+- Try page: status read out to screen readers, a retry when Nym cannot be reached, and a note that the Nym client is a one-time download.
+- Chinese names throughout the routing page; docs introduction, quick start and FAQ rewritten for private access.
+
+## 0.8 · The private access layer for open AI
+
+- New positioning: private access to open AI, led by private inference; seeding is the layer that keeps models available.
+- Try it in the browser (/try/): proof-of-work trial tokens, blind signatures and ML-KEM-768 sealing in the browser, sent through mixFetch, with a panel showing who saw what.
+- Anonymous trial tokens: the issuer gives a few tokens for a proof of work, paid from a sponsor deposit; no wallet or identity.
+- Nodes publish their ML-KEM key at /v1/key, checked against the on-chain hash (no event-log scans).
+- Network page shows credit deposited, redeemed, and live inference nodes.
+
 ## 0.7 · Privacy for the people who use the models
 
 - Private inference: CreditVault (deposit, issuer keys, on-chain redemption of Chaum RSA blind-signature tokens with the modexp precompile), InferenceRegistry, token issuer, inference node, client, and an OpenAI-compatible local proxy. Prompts sealed with ML-KEM-768 and sent through Nym.

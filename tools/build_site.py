@@ -33,7 +33,10 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 SITE = ROOT / "site"
 
-SUMMARY = ("Seedstake pays stablecoin (USDT) bounties on BNB Chain to people who keep seeding open-weight AI models "
+SUMMARY = ("Seedstake is the private access layer for open AI: call open models through an OpenAI-compatible API, download "
+           "them, and keep them available, with every request routed through the Nym mixnet and paid with blind-signed "
+           "anonymous tokens, so nobody can connect what you use to who you are. On the supply side it pays stablecoin "
+           "(USDT) bounties on BNB Chain to people who keep seeding open-weight AI models "
            "over BitTorrent. Each epoch a random committee of five staked verifiers probes every copy (64 random 16 KiB "
            "blocks with BitTorrent v2 Merkle proofs, plus a timing test against relays) and only passing copies are paid. "
            "Miner addresses never go on chain: they are sealed each epoch with ML-KEM-768 to that epoch's committee, and "
@@ -167,7 +170,7 @@ def build_pages(site: Site) -> list[str]:
     from seedstake.flows import as_dicts
     (WEB / "routing").mkdir(exist_ok=True)
     (WEB / "routing" / "flows.json").write_text(json.dumps(as_dicts(), ensure_ascii=False, indent=1) + "\n")
-    targets = {"index.html": ("index.html", ""), "404.html": ("404.html", "/"), "routing.html": ("routing/index.html", "../"),
+    targets = {"index.html": ("index.html", ""), "404.html": ("404.html", "/"), "routing.html": ("routing/index.html", "../"), "try.html": ("try/index.html", "../"),
                "network.html": ("network/index.html", "../"), "brand.html": ("brand/index.html", "../")}
     for src, (dst, root) in targets.items():
         f = SITE / "pages" / src
@@ -276,7 +279,7 @@ def build_llms(base: str):
     (WEB / "robots.txt").write_text("\n".join(robots) + "\n")
 
 
-CSP_PAGES = ("app.html", "index.html", "network/index.html")
+CSP_PAGES = ("app.html", "index.html", "network/index.html", "try/index.html")
 
 
 def csp_for(cfg: dict) -> str:
@@ -284,11 +287,14 @@ def csp_for(cfg: dict) -> str:
     the Nym network for mixFetch (its directory API and gateway WebSockets)."""
     from urllib.parse import urlparse
     origins = []
-    for k in ("rpc", "relayer", "issuer"):
-        u = urlparse(cfg.get(k) or "")
+    for k in ["rpc", "relayer", "issuer", *[f"inference:{i}" for i in range(len(cfg.get("inferenceOrigins", [])))]]:
+        u = urlparse(cfg["inferenceOrigins"][int(k.split(":")[1])] if k.startswith("inference:") else (cfg.get(k) or ""))
         if u.scheme in ("http", "https") and u.netloc:
             origins.append(f"{u.scheme}://{u.netloc}")
-    connect = " ".join(["'self'", *dict.fromkeys(origins), "https://validator.nymtech.net", "https://*.nymtech.net", "wss:"])
+    # Nym (mix-fetch 3 / smolmix): the directory API, its domain-fronted fallbacks, and gateway WebSockets
+    nym = ["https://validator.nymtech.net", "https://*.nymtech.net", "https://nym-frontdoor.global.ssl.fastly.net",
+           "https://nym-frontdoor.vercel.app", "https://nymvpn-frontdoor.global.ssl.fastly.net", "wss:"]
+    connect = " ".join(["'self'", *dict.fromkeys(origins), *nym])
     return ("default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; "
             "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; "
             f"form-action 'none'; connect-src {connect}")
@@ -327,6 +333,9 @@ def main(argv=None):
     base = a.base_url.rstrip("/")
     site = Site(base)
     written = build_pages(site)
+    cfgf = WEB / "config.json"
+    if cfgf.exists():  # every page that talks to the chain gets this deployment's Content Security Policy
+        apply_csp(WEB, json.loads(cfgf.read_text()))
     build_llms(base)
     if a.pdf:
         build_pdfs()

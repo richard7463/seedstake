@@ -7,6 +7,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -85,6 +86,9 @@ def test_dapp_create_and_join():
         (site / "config.json").write_text(json.dumps({"name": "Local anvil", "chainId": 31337, "rpc": rpc, "hub": hub_addr,
                                                       "testnet": True, "nymModule": "./mock-mixfetch.js",
                                                       "forwarder": dep["forwarder"], "relayer": relayer_url}))
+        sys.path.insert(0, str(ROOT / "tools"))
+        from build_site import apply_csp
+        apply_csp(site, json.loads((site / "config.json").read_text()))  # the local chain instead of the deployment's
         class Quiet(SimpleHTTPRequestHandler):
             def log_message(self, *a):
                 pass

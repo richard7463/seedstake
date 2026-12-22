@@ -81,8 +81,9 @@ def world(tmp_path_factory):
     api.send(pw3, node_acct, registry.functions.register(api.model_id("Demo-0.5B"), f"http://127.0.0.1:{nsrv.server_port}",
                                                          kem.ek, b"\x00" * 32))
     client = api.Client(pw3, vault, registry, str(tmp / "credits.json"))
-    yield dict(w3=pw3, d=d, user=user, node_acct=node_acct, usd=usd, vault=vault, issuer=issuer, node=node,
-               client=client, issuer_url=f"http://127.0.0.1:{isrv.server_port}", tmp=tmp)
+    yield dict(w3=pw3, d=d, user=user, node_acct=node_acct, usd=usd, vault=vault, issuer=issuer, node=node, admin=admin, key=key,
+               client=client, issuer_url=f"http://127.0.0.1:{isrv.server_port}", tmp=tmp,
+               node_url=f"http://127.0.0.1:{nsrv.server_port}")
     net.disarm_tripwire()
     net.configure(None)
     for s in (isrv, nsrv):
@@ -152,3 +153,209 @@ def test_openai_compatible_proxy(world):
 def test_nothing_went_around_the_proxy(world):
     s = net.summary()
     assert s["blocked"] == 0 and s["direct"] == 0 and s["via_nym"] > 10
+
+
+def test_anonymous_trial_with_proof_of_work(world, tmp_path):
+    """No wallet, no identity: solve a small proof of work, get trial tokens paid from a sponsor deposit."""
+    admin, w3, vault = world["admin"], world["w3"], world["vault"]
+    api.send(w3, admin, world["usd"].functions.mint(admin.address, E18))
+    api.send(w3, admin, world["usd"].functions.approve(vault.address, E18))
+    api.send(w3, admin, vault.functions.deposit(E18 // 25))  # budget: 4 tokens of 0.01
+    iss = api.Issuer(w3, vault, [world["key"]], str(tmp_path / "trial-ledger.json"), trial_account=admin.address,
+                     trial_count=3, trial_bits=8)
+    srv = iss.serve("127.0.0.1", 0)
+    url = f"http://127.0.0.1:{srv.server_port}"
+    try:
+        anon = api.Client(w3, vault, world["client"].registry, str(tmp_path / "anon.json"))
+        assert anon.trial(url) == 3
+        out = anon.ask("Demo-0.5B", {"messages": [{"role": "user", "content": "trial"}]})
+        assert out["choices"][0]["message"]["content"] == "echo: trial"
+        # a solved challenge cannot be replayed
+        s_ = net.session()
+        c = s_.get(url + "/trial", timeout=30).json()
+        ch, i = bytes.fromhex(c["challenge"]), 0
+        while not api.pow_ok(ch, i.to_bytes(8, "big"), c["bits"]):
+            i += 1
+        p = blind.blind(1, world["key"].n, bytes(vault.functions.domain().call()), w3.eth.chain_id)
+        body = {"challenge": c["challenge"], "solution": i.to_bytes(8, "big").hex(), "key_id": 1, "blinded": [hex(p.blinded)]}
+        assert s_.post(url + "/trial", json=body, timeout=30).status_code == 200
+        assert s_.post(url + "/trial", json=body, timeout=30).status_code == 401
+        # the sponsor budget (4 tokens) is now used up
+        with pytest.raises(api.ApiError, match="budget"):
+            anon.trial(url)
+        # a wrong proof of work is refused
+        c = s_.get(url + "/trial", timeout=30).json()
+        bad = {**body, "challenge": c["challenge"], "solution": "00" * 8}
+        r = s_.post(url + "/trial", json=bad, timeout=30)
+        assert r.status_code in (401, 402)
+    finally:
+        srv.shutdown()
+
+
+def test_try_page_in_a_browser(world, tmp_path):
+    """The web page does the whole thing in the browser: proof of work, blind tokens, ML-KEM sealing, answer."""
+    import functools
+    import http.server
+    import threading
+    admin, w3, vault = world["admin"], world["w3"], world["vault"]
+    api.send(w3, admin, world["usd"].functions.mint(admin.address, E18))
+    api.send(w3, admin, world["usd"].functions.approve(vault.address, E18))
+    api.send(w3, admin, vault.functions.deposit(E18 // 10))
+    iss = api.Issuer(w3, vault, [world["key"]], str(tmp_path / "web-ledger.json"), trial_account=admin.address,
+                     trial_count=3, trial_bits=10)
+    isrv = iss.serve("127.0.0.1", 0)
+    web = ROOT_WEB = os.path.join(os.path.dirname(__file__), "..", "..", "web")
+    site = tmp_path / "site"
+    shutil.copytree(web, site, ignore=shutil.ignore_patterns("node_modules", "tests"))
+    shutil.copy(os.path.join(web, "tests", "mock-mixfetch.js"), site / "mock-mixfetch.js")
+    rpc = world["w3"].provider.endpoint_uri
+    (site / "config.json").write_text(json.dumps({"rpc": rpc, "chainId": 31337, "hub": world["d"]["hub"], "vault": vault.address,
+                                                 "registry": world["d"]["registry"], "issuer": f"http://127.0.0.1:{isrv.server_port}",
+                                                 "models": ["Demo-0.5B"], "nymModule": "../mock-mixfetch.js",
+                                                 "inferenceOrigins": [world["node_url"], f"http://127.0.0.1:{isrv.server_port}"]}))
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
+    from build_site import apply_csp
+    apply_csp(site, json.loads((site / "config.json").read_text()))
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
+    h.log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        r = subprocess.run(["node", os.path.join(web, "tests", "try.mjs"), f"http://127.0.0.1:{srv.server_port}/try/"],
+                           capture_output=True, text=True, timeout=180)
+        out = json.loads(r.stdout.strip().splitlines()[-1])
+        assert out["errs"] == [], out
+        assert out["before"] == "0" and out["tokens"] == "3" and out["left"] == "2"
+        assert out["answer"] == "echo: hello from the browser"
+        assert "Nym connected" in out["net"] and "Nym mixnet" in out["tech"]
+        assert out["blocked"] == 0
+    finally:
+        srv.shutdown()
+        isrv.shutdown()
+
+
+def test_routing_report_private_inference_section(world, tmp_path):
+    """tools/nym_evidence.py evidences the private flow: trial tokens, verified node key, one sealed answer, no
+    direct connection (here the proxy is a local SOCKS5 stand-in for Nym)."""
+    import types
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
+    import nym_evidence
+    admin, w3, vault = world["admin"], world["w3"], world["vault"]
+    api.send(w3, admin, world["usd"].functions.mint(admin.address, E18))
+    api.send(w3, admin, world["usd"].functions.approve(vault.address, E18))
+    api.send(w3, admin, vault.functions.deposit(E18 // 10))
+    iss = api.Issuer(w3, vault, [world["key"]], str(tmp_path / "ev-ledger.json"), trial_account=admin.address,
+                     trial_count=2, trial_bits=8)
+    isrv = iss.serve("127.0.0.1", 0)
+    socks = net._proxy
+    a = types.SimpleNamespace(socks=socks, rpc=world["w3"].provider.endpoint_uri, issuer=f"http://127.0.0.1:{isrv.server_port}",
+                              vault=vault.address, registry=world["d"]["registry"], model="Demo-0.5B",
+                              prompt="hello report", runs=1)
+    lat = []
+    res = nym_evidence.private_inference(a, lat)
+    net.configure(socks)
+    assert res["trial_tokens"] == 2 and res["nodes_with_verified_key"] == 1, res
+    assert res["answer_preview"] == "echo: hello report" and res["tokens_left"] == 1
+    assert res["tripwire"]["direct"] == 0 and res["tripwire"]["blocked"] == 0 and res["tripwire"]["through_nym"] > 0
+    assert res["ok"] and net.tripwire_armed()
+    assert [x["flow"] for x in lat] == ["Issuer: token key (GET /keys)", "Inference node: ML-KEM key (GET /v1/key)"]
+    md = nym_evidence.render({"generated_at": "now", "chain_id": 31337, "rpc_host": "x", "socks": socks, "flows": [],
+                              "observed": {"by_kind": {}, "ledgers": []}, "echo": [], "bypass": [], "latency": lat,
+                              "transactions": [], "inference": res})
+    assert "## 6. Private inference, end to end through Nym" in md and "**PASS**" in md
+
+
+def test_mcp_server_for_agents(world, tmp_path):
+    """An agent talks MCP over stdio to `seedstake api mcp`: it lists the tools, gets trial tokens on demand and gets
+    a private answer. The server process routes through the SOCKS5 stand-in with its own tripwire armed and refuses
+    to start without a proxy."""
+    admin, w3, vault = world["admin"], world["w3"], world["vault"]
+    api.send(w3, admin, world["usd"].functions.mint(admin.address, E18))
+    api.send(w3, admin, world["usd"].functions.approve(vault.address, E18))
+    api.send(w3, admin, vault.functions.deposit(E18 // 10))
+    iss = api.Issuer(w3, vault, [world["key"]], str(tmp_path / "mcp-ledger.json"), trial_account=admin.address,
+                     trial_count=2, trial_bits=8)
+    isrv = iss.serve("127.0.0.1", 0)
+    rpc = world["w3"].provider.endpoint_uri
+    base = [sys.executable, "-m", "seedstake", "--rpc", rpc]
+    tail = ["api", "mcp", "--vault", vault.address, "--registry", world["d"]["registry"], "--model", "Demo-0.5B",
+            "--issuer", f"http://127.0.0.1:{isrv.server_port}", "--wallet", str(tmp_path / "agent-credits.json")]
+    env = {**os.environ, "SEEDSTAKE_SOCKS": ""}
+    env.pop("SEEDSTAKE_SOCKS")
+    cwd = os.path.join(os.path.dirname(__file__), "..")
+    no_proxy = subprocess.run(base + tail, input="", capture_output=True, text=True, timeout=60, cwd=cwd, env=env)
+    assert no_proxy.returncode != 0 and "needs --nym" in no_proxy.stderr
+    msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                                                                           "clientInfo": {"name": "test-agent", "version": "1"}}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "private_ask", "arguments": {"prompt": "hello agent"}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "token_balance", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "nope"}]
+    led = tmp_path / "mcp-run-ledger.json"
+    r = subprocess.run(base[:3] + ["--nym", net._proxy, "--ledger", str(led)] + base[3:] + tail,
+                       input="\n".join(json.dumps(m) for m in msgs) + "\n", capture_output=True, text=True, timeout=180, cwd=cwd, env=env)
+    out = [json.loads(x) for x in r.stdout.splitlines() if x.strip()]
+    assert [m["id"] for m in out] == [1, 2, 3, 4, 5], r.stderr[-2000:]
+    assert out[0]["result"]["serverInfo"]["name"] == "seedstake-private-inference"
+    assert {t["name"] for t in out[1]["result"]["tools"]} == {"private_ask", "token_balance", "get_trial_tokens", "list_private_nodes"}
+    assert out[2]["result"] == {"content": [{"type": "text", "text": "echo: hello agent"}], "isError": False}
+    assert out[3]["result"]["content"][0]["text"] == "1 anonymous tokens left"
+    assert out[4]["error"]["code"] == -32601
+    s = json.loads(led.read_text())["summary"]
+    assert s["direct"] == 0 and s["blocked"] == 0 and s["via_nym"] > 0
+
+
+def test_node_backend_url_model_name_and_loopback_rule(world, tmp_path):
+    """A node pointed at an Ollama-style base URL posts to .../chat/completions with the backend's own model name,
+    and refuses a backend on another host unless told otherwise."""
+    import http.server
+    import threading
+    assert api.normalize_backend("http://127.0.0.1:11434/v1") == "http://127.0.0.1:11434/v1/chat/completions"
+    assert api.normalize_backend("http://localhost:8000/v1/chat/completions/") == "http://localhost:8000/v1/chat/completions"
+    assert api.normalize_backend("echo") == "echo"
+    with pytest.raises(ValueError, match="on this machine"):
+        api.normalize_backend("https://api.example.com/v1")
+    assert api.normalize_backend("https://api.example.com/v1", allow_remote=True).endswith("/v1/chat/completions")
+    with pytest.raises(ValueError):
+        api.normalize_backend("ftp://127.0.0.1/x")
+    seen = {}
+
+    class B(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            seen["path"] = self.path
+            seen["body"] = json.loads(self.rfile.read(int(self.headers["content-length"])))
+            out = json.dumps({"choices": [{"message": {"role": "assistant", "content": "real backend"}}]}).encode()
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), B)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    kem = pq.KemKeys.load_or_create(str(tmp_path / "k.json"))
+    n = api.Node(world["w3"], world["vault"], kem, world["node_acct"].address, f"http://127.0.0.1:{srv.server_port}/v1",
+                 str(tmp_path / "spent.json"), "Qwen2.5-0.5B-Instruct", backend_model="qwen2.5:0.5b")
+    out = n._infer({"model": "Qwen2.5-0.5B-Instruct", "messages": [{"role": "user", "content": "hi"}], "stream": True})
+    srv.shutdown()
+    assert out["choices"][0]["message"]["content"] == "real backend"
+    assert seen["path"] == "/v1/chat/completions"
+    assert seen["body"]["model"] == "qwen2.5:0.5b" and seen["body"]["stream"] is False
+
+
+def test_token_kept_when_the_request_never_reaches_the_node(world, tmp_path):
+    """If the connection to the node fails, the token goes back into the wallet instead of being lost."""
+    import requests
+    c = api.Client(world["w3"], world["vault"], api.contracts(world["w3"], world["vault"].address, world["d"]["registry"])[1],
+                   str(tmp_path / "w.json"))
+    c.wallet["tokens"] = [{"serial": "0x01", "key_id": 1, "sig": "0x02"}]
+    kem = pq.KemKeys.load_or_create(str(tmp_path / "k2.json"))
+    dead = _port()
+    c.nodes = lambda model, require_tee=False: [{"address": world["node_acct"].address, "endpoint": f"http://127.0.0.1:{dead}", "kem": kem.ek}]
+    with pytest.raises(requests.ConnectionError):
+        c.ask("Demo-0.5B", {"messages": [{"role": "user", "content": "x"}]})
+    assert c.balance == 1

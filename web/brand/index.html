@@ -25,7 +25,7 @@
 .bhead p{color:var(--slate);margin-top:10px;font-size:16px}
 @media(max-width:900px){.bhead{grid-template-columns:1fr}}
 .logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.lg{border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:#fff}
+.lg{border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
 .lg .show{height:200px;display:grid;place-items:center;padding:24px}
 .lg .show img{max-width:80%;height:auto}
 .lg.dk .show{background:var(--ink)}
@@ -34,23 +34,23 @@
 .lg .bar a{font-weight:650;color:var(--seed-ink);text-underline-offset:3px}
 @media(max-width:700px){.logos{grid-template-columns:1fr}}
 .sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.s{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff}
+.s{border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
 .s i{display:block;height:96px}
 .s div{padding:12px 14px;display:grid;gap:2px;font-size:13.5px}
 .s b{font-size:15px}
 .s code{font-family:var(--mono);font-size:12.5px;color:var(--slate);cursor:pointer}
 .s span{color:var(--slate)}
 @media(max-width:900px){.sw{grid-template-columns:1fr 1fr}}
-.type{display:grid;gap:0;border:1px solid var(--rule);border-radius:14px;background:#fff;overflow:hidden}
+.type{display:grid;gap:0;border:1px solid var(--rule);border-radius:6px;background:#fff;overflow:hidden}
 .type div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 24px;border-top:1px solid var(--rule2);align-items:baseline}
 .type div:first-child{border-top:0}
 .type small{color:var(--slate);font-size:13px}
 .grid-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
-.grid-demo .box{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:28px;display:grid;place-items:center}
+.grid-demo .box{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:28px;display:grid;place-items:center}
 .grid-demo ul{margin:0;padding-left:20px;color:#24384C;display:grid;gap:8px}
 @media(max-width:900px){.grid-demo{grid-template-columns:1fr}}
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.rules div{border-radius:12px;padding:20px 22px;background:#fff;border:1px solid var(--rule)}
+.rules div{border-radius:6px;padding:20px 22px;background:#fff;border:1px solid var(--rule)}
 .rules h3{font-size:16px;margin-bottom:10px}
 .rules ul{margin:0;padding-left:20px;color:#24384C;display:grid;gap:6px;font-size:15.5px}
 .rules .no h3{color:#B3164A}.rules .yes h3{color:#1C7A4D}
@@ -61,7 +61,7 @@
 <a class="skip" href="#main" style="position:absolute;left:-9999px">Skip to content</a>
 <header class="sh" id="sh"><div class="sh-in">
   <a class="sh-brand" href="../" aria-label="Seedstake home">
-    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0C2036"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#000"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>
     Seedstake
   </a>
   <nav class="sh-nav" id="shNav" aria-label="Main">
@@ -69,6 +69,7 @@
       <div class="dd-p">
         <a href="../app.html"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><b><span data-l="en">App</span><span data-l="zh">应用</span></b><small><span data-l="en">Post bounties, take slots, run a verifier</span><span data-l="zh">挂悬赏、接单、跑验证节点</span></small></a>
         <a href="../network/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></i><b><span data-l="en">Network</span><span data-l="zh">网络概况</span></b><small><span data-l="en">Live bounties, copies and settlements on chain</span><span data-l="zh">链上实时的悬赏、副本和结算</span></small></a>
+        <a href="../try/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></b><small><span data-l="en">Ask an open model privately, no wallet needed</span><span data-l="zh">私密地问开源模型，不用钱包</span></small></a>
         <a href="../docs/#/private-api"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></i><b><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></b><small><span data-l="en">Use open models; nobody can tie a prompt to you</span><span data-l="zh">用开源模型，没人能把提问和你连起来</span></small></a>
         <a href="../docs/#/private-download"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><b><span data-l="en">Private download</span><span data-l="zh">私密下载</span></b><small><span data-l="en">Get a model without revealing which one</span><span data-l="zh">下载模型，不暴露你下了哪个</span></small></a>
         <a href="../app.html#index"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></i><b><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></b><small><span data-l="en">Independent copies of each open model</span><span data-l="zh">每个开源模型还有几份独立副本</span></small></a>
@@ -100,7 +101,7 @@
   <div class="sh-r">
     
     <button class="sh-lang" type="button" data-lang-toggle><span data-l="en">中文</span><span data-l="zh">EN</span></button>
-    <a class="btn sh-cta" href="../app.html"><span data-l="en">Open app</span><span data-l="zh">打开应用</span></a>
+    <a class="btn sh-cta" href="../try/"><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></a>
     <button class="sh-menu" id="shMenu" type="button" aria-label="Menu" aria-controls="shNav" aria-expanded="false"><span></span></button>
   </div>
 </div></header>
@@ -146,7 +147,7 @@
       <div class="type">
         <div><small data-zh="标题 · 640 字重">Headline · weight 640</small><span style="font-size:40px;font-weight:640;line-height:1.1;letter-spacing:-.01em">Keep open models alive</span></div>
         <div><small data-zh="数字 · 300 字重，118% 字宽">Figures · weight 300, width 118%</small><span style="font-size:44px;font-weight:300;font-stretch:118%;line-height:1">32,700 USDT</span></div>
-        <div><small data-zh="正文 · 400 字重">Body · weight 400</small><span style="font-size:17px;color:#24384C">Each epoch a random committee checks every copy, and only real copies get paid.</span></div>
+        <div><small data-zh="正文 · 400 字重">Body · weight 400</small><span style="font-size:17px;color:#24384C" data-zh="每次提问都经 Nym 发出，没有人能把它和你连起来。">Every question goes out through Nym, and nobody can tie it to you.</span></div>
         <div><small data-zh="代码 · 系统等宽">Code · system mono</small><span class="mono" style="font-size:15px">python -m seedstake miner join 3</span></div>
       </div>
     </div>
@@ -190,13 +191,14 @@
   <div class="sf-top">
     <div class="sf-brand">
       <a class="sh-brand" href="../"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#16314F"/><g fill="#2E8BD8"><rect x="5" y="5" width="4" height="4"/><rect x="10" y="5" width="4" height="4"/><rect x="15" y="5" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="5" y="15" width="4" height="4"/></g><rect x="15" y="10" width="4" height="4" fill="#E2336B"/><rect x="10.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/><rect x="15.5" y="15.5" width="3" height="3" fill="none" stroke="#5A7A99"/></svg>Seedstake</a>
-      <p><span data-l="en">Stablecoin bounties that keep open AI models seeded, verified every epoch, with seeders kept off the record.</span><span data-l="zh">用稳定币悬赏让开源大模型一直有人做种，每期验证，做种人不留记录。</span></p>
+      <p><span data-l="en">The private access layer for open AI. Use, get and keep open models without leaving a trace of you.</span><span data-l="zh">开源 AI 的隐私访问层。用、取、存开源模型，不留下"是你"的痕迹。</span></p>
       <a class="sf-status" href="../security/"><i></i><span data-l="en">Testnet · contracts unaudited</span><span data-l="zh">测试网 · 合约未审计</span></a>
       
     </div>
     <div><h4><span data-l="en">Product</span><span data-l="zh">产品</span></h4><ul>
       <li><a href="../app.html"><span data-l="en">App</span><span data-l="zh">应用</span></a></li>
       <li><a href="../network/"><span data-l="en">Network</span><span data-l="zh">网络概况</span></a></li>
+      <li><a href="../try/"><span data-l="en">Try it now</span><span data-l="zh">现在就试</span></a></li>
       <li><a href="../docs/#/private-api"><span data-l="en">Private inference</span><span data-l="zh">私密调用</span></a></li>
       <li><a href="../docs/#/private-download"><span data-l="en">Private download</span><span data-l="zh">私密下载</span></a></li>
       <li><a href="../app.html#index"><span data-l="en">Availability index</span><span data-l="zh">可用性指数</span></a></li>

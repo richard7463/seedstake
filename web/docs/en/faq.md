@@ -1,5 +1,17 @@
 # FAQ
 
+**Can the answering node read my question?**
+Yes, it has to in order to answer it. What it cannot learn is who sent it: the request arrives from a Nym exit, the token is blind-signed and cannot be linked to its purchase, and each question goes to a freshly chosen node. Nodes running in confidential-computing hardware, which could not read it either, are on the roadmap. Don't put your name in the prompt.
+
+**Do I need a wallet to try it?**
+No. Trial tokens cost a proof of work of a few seconds in your browser. Buying more tokens takes a deposit into the credit vault on BSC.
+
+**Can my agent use it?**
+Yes: `seedstake api mcp` is an MCP server with a `private_ask` tool, and `seedstake api proxy` is an OpenAI-compatible endpoint for LangChain, the OpenAI SDK or n8n. Both refuse to run without Nym. See [For AI agents](#/agents).
+
+**How do I know traffic really goes through Nym?**
+Read the [routing report](../routing/): every flow and its route, exit IPs with and without the mixnet, bypass attempts that were stopped, latency, and a private question answered with zero direct connections. Run `tools/nym_evidence.py` to produce your own.
+
 **Is this a token?**
 No. Bounties and payouts are in a stablecoin (USDT on BNB Chain). There is no Seedstake token.
 

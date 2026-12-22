@@ -1,6 +1,6 @@
 # Seedstake
 
-> Seedstake pays stablecoin (USDT) bounties on BNB Chain to people who keep seeding open-weight AI models over BitTorrent. Each epoch a random committee of five staked verifiers probes every copy (64 random 16 KiB blocks with BitTorrent v2 Merkle proofs, plus a timing test against relays) and only passing copies are paid. Miner addresses never go on chain: they are sealed each epoch with ML-KEM-768 to that epoch's committee, and miners, verifiers and the web app can send every request, transactions included, through the Nym mixnet.
+> Seedstake is the private access layer for open AI: call open models through an OpenAI-compatible API, download them, and keep them available, with every request routed through the Nym mixnet and paid with blind-signed anonymous tokens, so nobody can connect what you use to who you are. On the supply side it pays stablecoin (USDT) bounties on BNB Chain to people who keep seeding open-weight AI models over BitTorrent. Each epoch a random committee of five staked verifiers probes every copy (64 random 16 KiB blocks with BitTorrent v2 Merkle proofs, plus a timing test against relays) and only passing copies are paid. Miner addresses never go on chain: they are sealed each epoch with ML-KEM-768 to that epoch's committee, and miners, verifiers and the web app can send every request, transactions included, through the Nym mixnet.
 
 Key facts:
 
@@ -18,8 +18,8 @@ Key facts:
 
 ## Start
 
-- [What is Seedstake](docs/en/introduction.md): what Seedstake is, why open models need paid and private seeding, who does what, current status
-- [Quick start](docs/en/quickstart.md): run the local demo in 5 minutes, use the testnet app, run a miner or verifier, deploy your own
+- [What is Seedstake](docs/en/introduction.md): what Seedstake is: private access to open AI (use, get, keep), who does what, what is different, current status
+- [Quick start](docs/en/quickstart.md): ask a model privately in one minute, run the seeding demo locally, use the testnet app, run a miner or verifier, deploy your own
 
 ## Guides
 
@@ -28,6 +28,7 @@ Key facts:
 - [For verifiers](docs/en/verifiers.md): staking, the verifier daemon, rewards and penalties, options such as --probe-via-nym
 - [Running with Nym](docs/en/nym.md): Setting up the Nym SOCKS5 client for miners and verifiers, the web app's Nym switch, relayed transactions, and how to produce routing evidence.
 - [Private inference](docs/en/private-api.md): Use open models through an API so nobody can tie a prompt to you: Nym routing, anonymous blind-signed tokens, ML-KEM sealed requests, running a node or an issuer.
+- [For AI agents (MCP)](docs/en/agents.md): give an agent private access to open models: MCP server for Claude and other MCP clients, OpenAI-compatible local endpoint for LangChain, the OpenAI SDK and n8n
 - [Private download](docs/en/private-download.md): Download a model without revealing which one: tracker, .torrent and peer connections through Nym, leaky features off, fail-closed.
 
 ## Protocol

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "seedstake": {
+      "command": "python",
+      "args": ["-m", "seedstake", "--nym", "socks5h://127.0.0.1:1080",
+               "--rpc", "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+               "api", "mcp", "--model", "Qwen2.5-0.5B-Instruct",
+               "--vault", "0xfa13202a0e5912ed2E97aA808795509426c8cb9f",
+               "--registry", "0x3A7E48175AAB78e1Bc003c51b96461328aB46C75",
+               "--issuer", "https://YOUR-ISSUER"],
+      "env": {"PYTHONPATH": "/path/to/seedstake/py"}
+    }
+  }
+}

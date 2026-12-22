@@ -198,6 +198,8 @@ def main(argv=None):
         args += ["--tx", t if t.startswith("0x") else "0x" + t]
     for e in a.echo:
         args += ["--echo", e]
+    if a.issuer_url and d.get("vault") and d.get("registry"):  # a public issuer with trial tokens: evidence section 6
+        args += ["--issuer", a.issuer_url, "--vault", d["vault"], "--registry", d["registry"], "--model", a.model]
     nym_evidence.main(args)
     rep = json.loads((out / "report" / "routing-report.json").read_text())
     rep["deployment"] = {k: d[k] for k in ("hub", "forwarder", "vault", "registry", "token") if k in d}

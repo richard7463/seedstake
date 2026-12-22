@@ -333,6 +333,13 @@ def cmd_api(a):
     need = lambda: acct or sys.exit("this command needs --key-file or SEEDSTAKE_KEY")  # noqa: E731
     if vault is None:
         sys.exit("missing --vault (or SEEDSTAKE_VAULT)")
+    if a.cmd == "mcp":
+        from . import mcp
+        mcp.require_private_network(a.allow_clearnet)
+        c = api.Client(w3, vault, registry, a.wallet)
+        print(f"MCP server for {a.model} on stdio; {c.balance} tokens in {a.wallet}", file=sys.stderr)
+        mcp.Server(c, a.model, a.issuer).serve()
+        return
     if a.cmd == "issuer-init":
         need()
         kid = a.key_id if a.key_id is not None else int(time.time())
@@ -348,7 +355,8 @@ def cmd_api(a):
         print(f"key {kid}: tokens worth {a.value} USD, issued for {a.days} days; private key in {a.keys}")
     elif a.cmd == "issuer":
         keys = [blind.IssuerKey.from_json(j) for j in json.load(open(a.keys))]
-        api.Issuer(w3, vault, keys, a.ledger).serve(a.host, a.port)
+        api.Issuer(w3, vault, keys, a.ledger, trial_account=a.trial_account, trial_count=a.trial_count,
+                   trial_bits=a.trial_bits).serve(a.host, a.port)
         print(f"issuer on {a.host}:{a.port}; reach it through Nym")
         _forever()
     elif a.cmd == "register":
@@ -361,7 +369,11 @@ def cmd_api(a):
         print(f"registered {acct.address} for {a.model} at {a.endpoint}")
     elif a.cmd == "node":
         need()
-        node = api.Node(w3, vault, pq.KemKeys.load(a.kem_file), acct.address, a.backend, a.spent, a.model)
+        try:
+            node = api.Node(w3, vault, pq.KemKeys.load(a.kem_file), acct.address, a.backend, a.spent, a.model,
+                            backend_model=a.backend_model, allow_remote_backend=a.allow_remote_backend)
+        except ValueError as e:
+            sys.exit(str(e))
         node.serve(a.host, a.port)
         print(f"node for {a.model} on {a.host}:{a.port} (backend: {a.backend})")
         last = time.time()
@@ -379,8 +391,13 @@ def cmd_api(a):
         c = api.Client(w3, vault, registry, a.wallet)
         if a.cmd == "deposit":
             need()
+            if a.mint:  # testnet only: the test token lets anyone mint
+                tok = w3.eth.contract(address=vault.functions.token().call(), abi=load_artifact("MockUSD")["abi"])
+                api.send(w3, acct, tok.functions.mint(acct.address, _usd(a.amount)))
             rc = c.deposit(acct, _usd(a.amount))
             print(f"deposited {a.amount} USD in {rc.transactionHash.hex()}")
+        elif a.cmd == "trial":
+            print(f"got {c.trial(a.issuer)} free trial tokens; {c.balance} in {a.wallet}")
         elif a.cmd == "buy":
             need()
             print(f"bought {c.buy(acct, a.issuer, a.count)} tokens; {c.balance} in {a.wallet}")
@@ -691,7 +708,7 @@ def main(argv=None):
 
     ap = g.add_parser("api", help="private inference on open models").add_subparsers(dest="cmd", required=True)
     home = os.path.expanduser("~/.seedstake")
-    for name in ("issuer-init", "issuer", "register", "node", "redeem", "deposit", "buy", "ask", "proxy"):
+    for name in ("issuer-init", "issuer", "register", "node", "redeem", "deposit", "buy", "trial", "ask", "proxy", "mcp"):
         x = ap.add_parser(name)
         x.add_argument("--vault", default=os.environ.get("SEEDSTAKE_VAULT"))
         x.add_argument("--registry", default=os.environ.get("SEEDSTAKE_REGISTRY"))
@@ -704,11 +721,14 @@ def main(argv=None):
             x.add_argument("--key-id", type=int)
         if name == "issuer":
             x.add_argument("--ledger", default=f"{home}/issuer-ledger.json")
+            x.add_argument("--trial-account", help="sponsor account whose vault deposit pays for anonymous trial tokens")
+            x.add_argument("--trial-count", type=int, default=3)
+            x.add_argument("--trial-bits", type=int, default=22, help="proof-of-work difficulty for a trial (22 = a few seconds in a browser)")
         if name in ("issuer", "node", "proxy"):
             x.add_argument("--host", default="127.0.0.1")
         if name in ("register", "node", "redeem"):
             x.add_argument("--kem-file", default=f"{home}/node-kem.json")
-        if name in ("register", "node", "ask", "proxy"):
+        if name in ("register", "node", "ask", "proxy", "mcp"):
             x.add_argument("--model", required=True, help="model name, e.g. Qwen2.5-0.5B-Instruct")
         if name == "register":
             x.add_argument("--endpoint", required=True, help="URL clients reach this node at")
@@ -716,14 +736,23 @@ def main(argv=None):
         if name in ("node", "redeem"):
             x.add_argument("--spent", default=f"{home}/node-spent.json")
         if name == "node":
-            x.add_argument("--backend", default="echo", help="OpenAI-compatible URL of a local model server, or 'echo'")
+            x.add_argument("--backend", default="echo", help="OpenAI-compatible URL of a local model server "
+                           "(e.g. http://127.0.0.1:11434/v1 for Ollama), or 'echo'")
+            x.add_argument("--backend-model", help="the backend's own name for the model (Ollama: qwen2.5:0.5b)")
+            x.add_argument("--allow-remote-backend", action="store_true",
+                           help="allow a backend on another host (decrypted prompts then cross the network)")
             x.add_argument("--redeem-every", type=float, default=3600)
-        if name in ("deposit", "buy", "ask", "proxy"):
+        if name == "mcp":
+            x.add_argument("--issuer", help="issuer URL, for free trial tokens when the wallet runs out")
+            x.add_argument("--allow-clearnet", action="store_true", help="run without a Nym proxy (not private)")
+        if name in ("deposit", "buy", "trial", "ask", "proxy", "mcp"):
             x.add_argument("--wallet", default=f"{home}/credits.json")
         if name == "deposit":
             x.add_argument("amount")
-        if name == "buy":
+            x.add_argument("--mint", action="store_true", help="testnet: mint the test USD first")
+        if name in ("buy", "trial"):
             x.add_argument("--issuer", required=True)
+        if name == "buy":
             x.add_argument("--count", type=int, default=100)
         if name == "ask":
             x.add_argument("prompt")

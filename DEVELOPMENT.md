@@ -1,4 +1,14 @@
-# Seedstake 开发交接文档（2026-12-21）
+# Seedstake 开发交接文档（2026-12-22 更新）
+
+> **12-22 第二次更新（v0.9）：**
+> - 浏览器端 Nym SDK 换成新版 `@nymproject/mix-fetch` 3.1.2（smolmix，Nym 11 月 Devcon 8 发布的那套），打包在 `web/vendor/mix-fetch/`，CSP 已放行它的备用域名。
+> - 路由报告（`tools/nym_evidence.py`）新增：直连原始 TCP、UDP 两项绕过测试；第 6 节"私密调用全程经 Nym"（领试用券 → 核对节点公钥 → 一次加密问答，期间直连和被拦次数必须为 0）。`go_live.py --issuer-url` 会自动带上。
+> - 智能体接入：`python -m seedstake --nym ... api mcp ...` 是 MCP 服务（工具 private_ask / token_balance / get_trial_tokens / list_private_nodes），没有代理拒绝启动；`api proxy` 是兼容 OpenAI 的本地接口。文档 `docs/#/agents`，示例在 `examples/`。
+> - 推理节点后端：`--backend http://127.0.0.1:11434/v1 --backend-model qwen2.5:0.5b`（Ollama）。地址可以写到 `/v1`，会自动补成 `/v1/chat/completions`；默认只允许本机后端，因为节点会把解开的问题交给它（`--allow-remote-backend` 可放开）。
+> - 部署签发服务和推理节点：`deploy/private_api.sh`（需要两个测试网私钥文件；`api deposit --mint` 会先铸测试 USD）。
+> - 隐私文档加了对照 BNB 隐私白皮书五类暴露面的表格。
+>
+> **12-22 定位更新：** 项目定位改为"开源 AI 的隐私访问层"，私密调用打头，私密下载其次，保种悬赏是"模型一直可用"的底层。新增浏览器"现在就试"页面（`/try/`）和工作量证明匿名试用券。上线前要在 `web/config.json` 加上 `issuer`（公网签发服务地址）和 `models`（如 `["Qwen2.5-0.5B-Instruct"]`），签发服务用 `--trial-account` 指定一个已向 CreditVault 充值的赞助账户。
 
 这份文档写给接手本地开发的人：项目现在有什么、怎么跑、怎么上线、还差什么。英文说明见 `README.md`，协议设计见 `web/whitepaper/`（白皮书）和 `docs/ARCHITECTURE.md`。
 
@@ -143,11 +153,12 @@ python tools/go_live.py ... --deployment deploy/deployments/97.json --issuer-url
 - [ ] 网站上线、重拍视频、X 帖、HackQuest 提交
 
 ### P1（功能补全）
-- [ ] 网页"私密调用"页：浏览器里用 `@noble/post-quantum` 做 ML-KEM，用 BigInt 做盲签名，经 mixFetch 发出（方案见开发文档"私密调用"一节）
+- [x] 网页"私密调用"页（`/try/`）：浏览器 ML-KEM + BigInt 盲签名 + 工作量证明试用券 + mixFetch，已有浏览器端到端测试
+- [ ] 浏览器里用钱包买券（经中继充值 + 签名请求签发）
 - [ ] 网页应用里显示充值合约和推理节点；私密下载在网页上的入口（目前只有命令行 + 文档）
 - [ ] 暗桩抽查推理节点（目前只有方案；`InferenceRegistry` 还没有罚没）
 - [ ] Greenfield 上传：用官方 `gnfd-cmd` 把 `.torrent`、目录和验证报告传到公开 bucket，悬赏用 `gnfd://` 地址；写进文档
-- [ ] `Client.nodes()` 扫描 `NodeRegistered` 事件是从区块 0 开始的，测试网上要改成从部署区块开始（配置里有 `fromBlock`）
+- [x] 节点公钥改为节点自己在 `/v1/key` 公布、客户端对照链上哈希核对，不再扫描事件日志
 - [ ] 白皮书改过内容后要 `make pdf` 重新生成 PDF（本次打包前已重新生成）
 
 ### P2（上主网前）

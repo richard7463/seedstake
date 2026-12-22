@@ -9,13 +9,13 @@
         "slug": "introduction",
         "en": "What is Seedstake",
         "zh": "Seedstake 是什么",
-        "desc": "what Seedstake is, why open models need paid and private seeding, who does what, current status"
+        "desc": "what Seedstake is: private access to open AI (use, get, keep), who does what, what is different, current status"
       },
       {
         "slug": "quickstart",
         "en": "Quick start",
         "zh": "快速开始",
-        "desc": "run the local demo in 5 minutes, use the testnet app, run a miner or verifier, deploy your own"
+        "desc": "ask a model privately in one minute, run the seeding demo locally, use the testnet app, run a miner or verifier, deploy your own"
       }
     ]
   },
@@ -54,6 +54,12 @@
         "en": "Private inference",
         "zh": "私密调用",
         "desc": "Use open models through an API so nobody can tie a prompt to you: Nym routing, anonymous blind-signed tokens, ML-KEM sealed requests, running a node or an issuer."
+      },
+      {
+        "slug": "agents",
+        "en": "For AI agents (MCP)",
+        "zh": "给 AI 智能体用（MCP）",
+        "desc": "give an agent private access to open models: MCP server for Claude and other MCP clients, OpenAI-compatible local endpoint for LangChain, the OpenAI SDK and n8n"
       },
       {
         "slug": "private-download",
