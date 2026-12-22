@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22 02:51 UTC",
+ "generated_at": "2026-12-22 11:46 UTC",
  "socks": "socks5h://127.0.0.1:1080",
  "rpc_host": "data-seed-prebsc-1-s1.bnbchain.org:8545",
  "chain_id": 97,
@@ -11,7 +11,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "SOCKS5 + tripwire"
+   "enforced": "SOCKS5 + tripwire",
+   "component_zh": "\u77ff\u5de5",
+   "flow_zh": "\u94fe\u4e0a\u8bfb\u53d6\u548c\u4ea4\u6613\uff08JSON-RPC\uff09",
+   "destination_zh": "RPC \u670d\u52a1\u5546"
   },
   {
    "component": "miner",
@@ -20,7 +23,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "SOCKS5 + tripwire"
+   "enforced": "SOCKS5 + tripwire",
+   "component_zh": "\u77ff\u5de5",
+   "flow_zh": "\u4e0b\u8f7d .torrent \u6587\u4ef6",
+   "destination_zh": "\u79cd\u5b50\u6258\u7ba1\u65b9\u6216 BNB Greenfield"
   },
   {
    "component": "miner",
@@ -29,7 +35,10 @@
    "route": "nym",
    "reason_en": "Sealed miners do not announce at all.",
    "reason_zh": "\u52a0\u5bc6\u505a\u79cd\u7684\u77ff\u5de5\u6839\u672c\u4e0d\u516c\u544a\u3002",
-   "enforced": "SOCKS5 + tripwire"
+   "enforced": "SOCKS5 + tripwire",
+   "component_zh": "\u77ff\u5de5",
+   "flow_zh": "HTTP tracker \u901a\u544a",
+   "destination_zh": "Tracker"
   },
   {
    "component": "miner",
@@ -38,7 +47,10 @@
    "route": "off",
    "reason_en": "SOCKS5 through the mixnet carries TCP only, so these are skipped or switched off instead of leaking.",
    "reason_zh": "\u6df7\u6dc6\u7f51\u7edc\u7684 SOCKS5 \u53ea\u8d70 TCP\uff0c\u6240\u4ee5\u8fd9\u4e9b\u76f4\u63a5\u8df3\u8fc7\u6216\u5173\u95ed\uff0c\u800c\u4e0d\u662f\u6f0f\u5230\u660e\u7f51\u3002",
-   "enforced": "Skipped in code; libtorrent settings"
+   "enforced": "Skipped in code; libtorrent settings",
+   "component_zh": "\u77ff\u5de5",
+   "flow_zh": "UDP tracker\u3001DHT\u3001LSD\u3001UPnP",
+   "destination_zh": "Tracker\u3001DHT \u8282\u70b9\u3001\u8def\u7531\u5668"
   },
   {
    "component": "miner",
@@ -47,7 +59,10 @@
    "route": "inbound",
    "reason_en": "Bulk data plane: hundreds of GB. Only the five verifiers who can open the sealed address ever connect.",
    "reason_zh": "\u6570\u636e\u9762\uff1a\u51e0\u767e GB\u3002\u53ea\u6709\u80fd\u89e3\u5f00\u52a0\u5bc6\u5730\u5740\u7684 5 \u4e2a\u9a8c\u8bc1\u8282\u70b9\u4f1a\u8fde\u8fdb\u6765\u3002",
-   "enforced": "Sealed endpoint"
+   "enforced": "Sealed endpoint",
+   "component_zh": "\u77ff\u5de5",
+   "flow_zh": "\u5411\u5f53\u671f\u9a8c\u8bc1\u8282\u70b9\u63d0\u4f9b\u6a21\u578b\u6570\u636e",
+   "destination_zh": "5 \u4e2a\u59d4\u5458\u4f1a\u9a8c\u8bc1\u8282\u70b9\uff08\u5bf9\u65b9\u8fde\u8fdb\u6765\uff09"
   },
   {
    "component": "verifier",
@@ -56,7 +71,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "SOCKS5 + tripwire"
+   "enforced": "SOCKS5 + tripwire",
+   "component_zh": "\u9a8c\u8bc1\u8282\u70b9",
+   "flow_zh": "\u94fe\u4e0a\u8bfb\u53d6\u3001\u63d0\u4ea4\u3001\u63ed\u793a\u3001\u7ed3\u7b97",
+   "destination_zh": "RPC \u670d\u52a1\u5546"
   },
   {
    "component": "verifier",
@@ -65,7 +83,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "SOCKS5 + tripwire"
+   "enforced": "SOCKS5 + tripwire",
+   "component_zh": "\u9a8c\u8bc1\u8282\u70b9",
+   "flow_zh": "\u4e0b\u8f7d .torrent \u6587\u4ef6",
+   "destination_zh": "\u79cd\u5b50\u6258\u7ba1\u65b9\u6216 BNB Greenfield"
   },
   {
    "component": "verifier",
@@ -74,7 +95,10 @@
    "route": "clearnet",
    "reason_en": "The timing test against relaying measures real latency, which a mixnet hides on purpose. The probe reaches only an address the verifier already holds. --probe-via-nym routes it too, without the timing test.",
    "reason_zh": "\u9632\u8f6c\u53d6\u7684\u8ba1\u65f6\u6d4b\u8bd5\u8981\u6d4b\u771f\u5b9e\u5ef6\u8fdf\uff0c\u800c\u6df7\u6dc6\u7f51\u7edc\u4f1a\u6545\u610f\u6253\u4e71\u5ef6\u8fdf\u3002\u62bd\u67e5\u53ea\u8fde\u9a8c\u8bc1\u8282\u70b9\u672c\u6765\u5c31\u77e5\u9053\u7684\u5730\u5740\u3002\u52a0 --probe-via-nym \u4e5f\u53ef\u4ee5\u8d70 Nym\uff0c\u4f46\u4e0d\u505a\u8ba1\u65f6\u3002",
-   "enforced": "Declared exception (allow_direct), logged"
+   "enforced": "Declared exception (allow_direct), logged",
+   "component_zh": "\u9a8c\u8bc1\u8282\u70b9",
+   "flow_zh": "\u5bf9\u77ff\u5de5\u7684\u8ba1\u65f6\u62bd\u67e5\uff08BitTorrent \u534f\u8bae\uff09",
+   "destination_zh": "\u88ab\u62bd\u67e5\u7684\u77ff\u5de5"
   },
   {
    "component": "verifier",
@@ -83,7 +107,10 @@
    "route": "inbound",
    "reason_en": "Reports name sealed slots only by commitment.",
    "reason_zh": "\u62a5\u544a\u91cc\u52a0\u5bc6\u5e2d\u4f4d\u53ea\u5199\u627f\u8bfa\u3002",
-   "enforced": "Report format, tested"
+   "enforced": "Report format, tested",
+   "component_zh": "\u9a8c\u8bc1\u8282\u70b9",
+   "flow_zh": "\u516c\u5f00\u62a5\u544a\u670d\u52a1",
+   "destination_zh": "\u8bfb\u8005\uff08\u5bf9\u65b9\u8fde\u8fdb\u6765\uff09"
   },
   {
    "component": "relayer",
@@ -92,7 +119,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "SOCKS5 + tripwire (run with --nym)"
+   "enforced": "SOCKS5 + tripwire (run with --nym)",
+   "component_zh": "\u4e2d\u7ee7",
+   "flow_zh": "\u63d0\u4ea4\u7528\u6237\u7b7e\u597d\u7684\u8bf7\u6c42",
+   "destination_zh": "RPC \u670d\u52a1\u5546"
   },
   {
    "component": "downloader",
@@ -101,7 +131,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "SOCKS5 + tripwire"
+   "enforced": "SOCKS5 + tripwire",
+   "component_zh": "\u4e0b\u8f7d\u5668",
+   "flow_zh": "\u67e5\u627e\u60ac\u8d4f\u548c\u6a21\u578b",
+   "destination_zh": "RPC \u670d\u52a1\u5546"
   },
   {
    "component": "downloader",
@@ -110,7 +143,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "SOCKS5 + tripwire"
+   "enforced": "SOCKS5 + tripwire",
+   "component_zh": "\u4e0b\u8f7d\u5668",
+   "flow_zh": "\u4e0b\u8f7d .torrent \u548c tracker \u901a\u544a",
+   "destination_zh": "\u79cd\u5b50\u6258\u7ba1\u65b9\u3001Greenfield\u3001tracker"
   },
   {
    "component": "downloader",
@@ -119,7 +155,10 @@
    "route": "nym",
    "reason_en": "Slow for large models over the 5-hop mixnet; run inside NymVPN's fast mode to trade some anonymity for speed.",
    "reason_zh": "\u5927\u6a21\u578b\u8d70 5 \u8df3\u6df7\u6dc6\u7f51\u7edc\u4f1a\u5f88\u6162\uff1b\u60f3\u5feb\u53ef\u4ee5\u5728 NymVPN \u5feb\u901f\u6a21\u5f0f\u91cc\u8fd0\u884c\uff0c\u7528\u4e00\u90e8\u5206\u533f\u540d\u6027\u6362\u901f\u5ea6\u3002",
-   "enforced": "libtorrent SOCKS5 proxy, proxy_peer_connections, anonymous mode, DHT off"
+   "enforced": "libtorrent SOCKS5 proxy, proxy_peer_connections, anonymous mode, DHT off",
+   "component_zh": "\u4e0b\u8f7d\u5668",
+   "flow_zh": "\u4ece\u8282\u70b9\u4e0b\u8f7d\u6a21\u578b\u6570\u636e",
+   "destination_zh": "\u516c\u5f00\u505a\u79cd\u8005"
   },
   {
    "component": "web app",
@@ -128,7 +167,10 @@
    "route": "clearnet",
    "reason_en": "A page has to come from somewhere. No third-party CDN, fonts or analytics; open it from IPFS or a local copy if the host must not see you.",
    "reason_zh": "\u9875\u9762\u603b\u5f97\u4ece\u67d0\u5904\u52a0\u8f7d\u3002\u6ca1\u6709\u7b2c\u4e09\u65b9 CDN\u3001\u5b57\u4f53\u6216\u7edf\u8ba1\uff1b\u5982\u679c\u4e0d\u60f3\u8ba9\u6258\u7ba1\u65b9\u770b\u5230\u4f60\uff0c\u4ece IPFS \u6216\u672c\u5730\u526f\u672c\u6253\u5f00\u3002",
-   "enforced": "CSP: same-origin only"
+   "enforced": "CSP: same-origin only",
+   "component_zh": "\u7f51\u9875\u5e94\u7528",
+   "flow_zh": "\u9875\u9762\u52a0\u8f7d\uff08HTML\u3001JS\u3001\u5b57\u4f53\uff09",
+   "destination_zh": "\u7f51\u7ad9\u6258\u7ba1\u65b9"
   },
   {
    "component": "web app",
@@ -137,7 +179,10 @@
    "route": "clearnet",
    "reason_en": "This is how a browser enters the mixnet. It reveals only that you use Nym.",
    "reason_zh": "\u8fd9\u662f\u6d4f\u89c8\u5668\u8fdb\u5165\u6df7\u6dc6\u7f51\u7edc\u7684\u65b9\u5f0f\uff0c\u53ea\u66b4\u9732\u4f60\u5728\u7528 Nym\u3002",
-   "enforced": "By design"
+   "enforced": "By design",
+   "component_zh": "\u7f51\u9875\u5e94\u7528",
+   "flow_zh": "\u8fdb\u5165 Nym\uff08\u76ee\u5f55\u548c\u5165\u53e3\u7f51\u5173\uff09",
+   "destination_zh": "Nym \u57fa\u7840\u8bbe\u65bd"
   },
   {
    "component": "web app",
@@ -146,7 +191,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "mixFetch; CSP blocks direct RPC; JS tripwire"
+   "enforced": "mix-fetch 3; CSP blocks direct RPC; JS request guard",
+   "component_zh": "\u7f51\u9875\u5e94\u7528",
+   "flow_zh": "\u94fe\u4e0a\u8bfb\u53d6",
+   "destination_zh": "RPC \u670d\u52a1\u5546"
   },
   {
    "component": "web app",
@@ -155,7 +203,10 @@
    "route": "nym",
    "reason_en": "The wallet signs offline; the relayer pays gas, so your address sends no transaction.",
    "reason_zh": "\u94b1\u5305\u79bb\u7ebf\u7b7e\u540d\uff1b\u4e2d\u7ee7\u4ed8 gas\uff0c\u4f60\u7684\u5730\u5740\u4e0d\u53d1\u4ea4\u6613\u3002",
-   "enforced": "mixFetch; CSP; JS tripwire"
+   "enforced": "mix-fetch 3; CSP; JS request guard",
+   "component_zh": "\u7f51\u9875\u5e94\u7528",
+   "flow_zh": "\u5199\u5165\uff08EIP-712 \u7b7e\u540d\u8bf7\u6c42\uff09",
+   "destination_zh": "\u4e2d\u7ee7"
   },
   {
    "component": "web app",
@@ -164,7 +215,10 @@
    "route": "clearnet",
    "reason_en": "Outside any page's control. The app only asks the wallet for offline signatures; run the browser in NymVPN to cover the extension too.",
    "reason_zh": "\u4efb\u4f55\u7f51\u9875\u90fd\u7ba1\u4e0d\u5230\u3002\u5e94\u7528\u53ea\u8bf7\u6c42\u94b1\u5305\u79bb\u7ebf\u7b7e\u540d\uff1b\u60f3\u8fde\u94b1\u5305\u63d2\u4ef6\u4e00\u8d77\u4fdd\u62a4\uff0c\u5c31\u5728 NymVPN \u91cc\u8fd0\u884c\u6d4f\u89c8\u5668\u3002",
-   "enforced": "Documented"
+   "enforced": "Documented",
+   "component_zh": "\u7f51\u9875\u5e94\u7528",
+   "flow_zh": "\u94b1\u5305\u63d2\u4ef6\u81ea\u5df1\u7684\u6d41\u91cf",
+   "destination_zh": "\u94b1\u5305\u670d\u52a1\u5546"
   },
   {
    "component": "web app",
@@ -173,7 +227,94 @@
    "route": "both",
    "reason_en": "Asks once directly and once through Nym, to show the difference.",
    "reason_zh": "\u76f4\u8fde\u95ee\u4e00\u6b21\u3001\u7ecf Nym \u95ee\u4e00\u6b21\uff0c\u7528\u6765\u5bf9\u6bd4\u3002",
-   "enforced": "On request only"
+   "enforced": "On request only",
+   "component_zh": "\u7f51\u9875\u5e94\u7528",
+   "flow_zh": "Nym \u9762\u677f\u91cc\u7684\u51fa\u53e3 IP \u68c0\u67e5",
+   "destination_zh": "IP \u56de\u663e\u670d\u52a1"
+  },
+  {
+   "component": "private API client",
+   "flow": "Token key and trial challenge (issuer GET /keys, GET /trial)",
+   "destination": "Token issuer",
+   "route": "nym",
+   "reason_en": "",
+   "reason_zh": "",
+   "enforced": "SOCKS5 + tripwire (run with --nym)",
+   "component_zh": "\u79c1\u5bc6\u8c03\u7528\u5ba2\u6237\u7aef",
+   "flow_zh": "\u5238\u516c\u94a5\u548c\u8bd5\u7528\u9898\u76ee\uff08\u7b7e\u53d1\u65b9 GET /keys\u3001GET /trial\uff09",
+   "destination_zh": "\u5238\u7b7e\u53d1\u65b9"
+  },
+  {
+   "component": "private API client",
+   "flow": "Blinded tokens: trial (proof of work) or purchase (POST /trial, /issue)",
+   "destination": "Token issuer",
+   "route": "nym",
+   "reason_en": "The issuer signs blinded serials, so it cannot link a token to the request it later pays for.",
+   "reason_zh": "\u7b7e\u53d1\u65b9\u7b7e\u7684\u662f\u76f2\u5316\u5e8f\u5217\u53f7\uff0c\u4e4b\u540e\u8ba4\u4e0d\u51fa\u54ea\u5f20\u5238\u4ed8\u4e86\u54ea\u6b21\u8bf7\u6c42\u3002",
+   "enforced": "SOCKS5 + tripwire (run with --nym)",
+   "component_zh": "\u79c1\u5bc6\u8c03\u7528\u5ba2\u6237\u7aef",
+   "flow_zh": "\u76f2\u5316\u5238\uff1a\u8bd5\u7528\uff08\u5de5\u4f5c\u91cf\u8bc1\u660e\uff09\u6216\u8d2d\u4e70\uff08POST /trial\u3001/issue\uff09",
+   "destination_zh": "\u5238\u7b7e\u53d1\u65b9"
+  },
+  {
+   "component": "private API client",
+   "flow": "Node list and key hashes (registry reads)",
+   "destination": "RPC provider",
+   "route": "nym",
+   "reason_en": "",
+   "reason_zh": "",
+   "enforced": "SOCKS5 + tripwire (run with --nym)",
+   "component_zh": "\u79c1\u5bc6\u8c03\u7528\u5ba2\u6237\u7aef",
+   "flow_zh": "\u8282\u70b9\u5217\u8868\u548c\u516c\u94a5\u54c8\u5e0c\uff08\u8bfb\u53d6\u767b\u8bb0\u5408\u7ea6\uff09",
+   "destination_zh": "RPC \u670d\u52a1\u5546"
+  },
+  {
+   "component": "private API client",
+   "flow": "Node ML-KEM key (GET /v1/key), checked against the on-chain hash",
+   "destination": "Inference node",
+   "route": "nym",
+   "reason_en": "",
+   "reason_zh": "",
+   "enforced": "SOCKS5 + tripwire (run with --nym)",
+   "component_zh": "\u79c1\u5bc6\u8c03\u7528\u5ba2\u6237\u7aef",
+   "flow_zh": "\u8282\u70b9 ML-KEM \u516c\u94a5\uff08GET /v1/key\uff09\uff0c\u5bf9\u7167\u94fe\u4e0a\u54c8\u5e0c\u6838\u5bf9",
+   "destination_zh": "\u63a8\u7406\u8282\u70b9"
+  },
+  {
+   "component": "private API client",
+   "flow": "Sealed request and reply (POST /v1/private)",
+   "destination": "Inference node",
+   "route": "nym",
+   "reason_en": "Sealed to the node with ML-KEM-768; the reply comes back under a one-time key.",
+   "reason_zh": "\u7528 ML-KEM-768 \u53ea\u52a0\u5bc6\u7ed9\u8fd9\u4e2a\u8282\u70b9\uff1b\u56de\u7b54\u7528\u4e00\u6b21\u6027\u5bc6\u94a5\u8fd4\u56de\u3002",
+   "enforced": "SOCKS5 + tripwire (run with --nym)",
+   "component_zh": "\u79c1\u5bc6\u8c03\u7528\u5ba2\u6237\u7aef",
+   "flow_zh": "\u52a0\u5bc6\u8bf7\u6c42\u548c\u56de\u7b54\uff08POST /v1/private\uff09",
+   "destination_zh": "\u63a8\u7406\u8282\u70b9"
+  },
+  {
+   "component": "try page",
+   "flow": "Trial tokens, node keys and sealed requests",
+   "destination": "Issuer, RPC, inference node",
+   "route": "nym",
+   "reason_en": "",
+   "reason_zh": "",
+   "enforced": "mix-fetch 3 (smolmix); CSP; JS request guard",
+   "component_zh": "\u8bd5\u7528\u9875",
+   "flow_zh": "\u8bd5\u7528\u5238\u3001\u8282\u70b9\u516c\u94a5\u548c\u52a0\u5bc6\u8bf7\u6c42",
+   "destination_zh": "\u7b7e\u53d1\u65b9\u3001RPC\u3001\u63a8\u7406\u8282\u70b9"
+  },
+  {
+   "component": "inference node",
+   "flow": "Local model backend",
+   "destination": "127.0.0.1 model server",
+   "route": "local",
+   "reason_en": "Loopback only: the prompt is opened on the node and handed to a model on the same machine.",
+   "reason_zh": "\u53ea\u8d70\u672c\u673a\u56de\u73af\uff1a\u95ee\u9898\u5728\u8282\u70b9\u4e0a\u89e3\u5f00\uff0c\u4ea4\u7ed9\u540c\u4e00\u53f0\u673a\u5668\u4e0a\u7684\u6a21\u578b\u3002",
+   "enforced": "Backend URL must be loopback in production",
+   "component_zh": "\u63a8\u7406\u8282\u70b9",
+   "flow_zh": "\u672c\u673a\u6a21\u578b\u540e\u7aef",
+   "destination_zh": "127.0.0.1 \u4e0a\u7684\u6a21\u578b\u670d\u52a1"
   },
   {
    "component": "index",
@@ -182,7 +323,10 @@
    "route": "nym",
    "reason_en": "",
    "reason_zh": "",
-   "enforced": "SOCKS5 + tripwire (run with --nym)"
+   "enforced": "SOCKS5 + tripwire (run with --nym)",
+   "component_zh": "\u53ef\u7528\u6027\u6307\u6570",
+   "flow_zh": "\u63a2\u6d4b\u516c\u5f00\u79cd\u5b50\u7fa4",
+   "destination_zh": "\u516c\u5f00\u8282\u70b9\u3001tracker"
   },
   {
    "component": "all CLI",
@@ -191,7 +335,10 @@
    "route": "clearnet",
    "reason_en": "The client's own connection into the mixnet.",
    "reason_zh": "\u5ba2\u6237\u7aef\u81ea\u5df1\u8fdb\u5165\u6df7\u6dc6\u7f51\u7edc\u7684\u8fde\u63a5\u3002",
-   "enforced": "By design"
+   "enforced": "By design",
+   "component_zh": "\u6240\u6709\u547d\u4ee4\u884c",
+   "flow_zh": "Nym SOCKS5 \u5ba2\u6237\u7aef\u8fdb\u5165\u6df7\u6dc6\u7f51\u7edc",
+   "destination_zh": "Nym \u5165\u53e3\u7f51\u5173"
   }
  ],
  "observed": {
@@ -200,10 +347,10 @@
   ],
   "by_kind": {
    "rpc": {
-    "nym": 80
+    "nym": 82
    },
    "http": {
-    "nym": 1
+    "nym": 3
    }
   }
  },
@@ -231,12 +378,20 @@
    "result": "CAUGHT"
   },
   {
+   "check": "Raw TCP connect to 1.1.1.1:443",
+   "result": "CAUGHT"
+  },
+  {
+   "check": "UDP datagram to 8.8.8.8:53",
+   "result": "CAUGHT"
+  },
+  {
    "check": "The same request through the proxy",
    "result": "PASS"
   },
   {
    "check": "Tripwire ledger: blocked attempts / direct connections",
-   "result": "2 / 0"
+   "result": "4 / 0"
   },
   {
    "check": "Proxy down: RPC call fails instead of going direct",
@@ -249,92 +404,145 @@
    "direct": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 336,
-    "p90_ms": 383,
+    "median_ms": 330,
+    "p90_ms": 349,
     "errors": 0
    },
    "via_nym": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 3024,
-    "p90_ms": 3643,
+    "median_ms": 4597,
+    "p90_ms": 5149,
     "errors": 0
    },
-   "overhead_x": 9.0
+   "overhead_x": 13.9
   },
   {
    "flow": "eth_getBlockByNumber latest (RPC)",
    "direct": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 330,
-    "p90_ms": 354,
+    "median_ms": 335,
+    "p90_ms": 388,
     "errors": 0
    },
    "via_nym": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 3295,
-    "p90_ms": 4649,
+    "median_ms": 3852,
+    "p90_ms": 4251,
     "errors": 0
    },
-   "overhead_x": 10.0
+   "overhead_x": 11.5
   },
   {
    "flow": "Hub read: nextBountyId (eth_call)",
    "direct": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 327,
-    "p90_ms": 360,
+    "median_ms": 337,
+    "p90_ms": 363,
     "errors": 0
    },
    "via_nym": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 3001,
-    "p90_ms": 3223,
+    "median_ms": 4039,
+    "p90_ms": 6294,
     "errors": 0
    },
-   "overhead_x": 9.2
+   "overhead_x": 12.0
   },
   {
    "flow": "IP echo (HTTPS)",
    "direct": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 69,
-    "p90_ms": 71,
+    "median_ms": 84,
+    "p90_ms": 90,
     "errors": 0
    },
    "via_nym": {
     "runs": 3,
     "ok": 3,
-    "median_ms": 1829,
-    "p90_ms": 1951,
+    "median_ms": 1862,
+    "p90_ms": 2023,
     "errors": 0
    },
-   "overhead_x": 26.5
+   "overhead_x": 22.2
+  },
+  {
+   "flow": "Issuer: token key (GET /keys)",
+   "direct": {
+    "runs": 3,
+    "ok": 3,
+    "median_ms": 310,
+    "p90_ms": 547,
+    "errors": 0
+   },
+   "via_nym": {
+    "runs": 3,
+    "ok": 3,
+    "median_ms": 4746,
+    "p90_ms": 4803,
+    "errors": 0
+   },
+   "overhead_x": 15.3
+  },
+  {
+   "flow": "Inference node: ML-KEM key (GET /v1/key)",
+   "direct": {
+    "runs": 3,
+    "ok": 3,
+    "median_ms": 4,
+    "p90_ms": 7,
+    "errors": 0
+   },
+   "via_nym": {
+    "runs": 3,
+    "ok": 3,
+    "median_ms": 1622,
+    "p90_ms": 3528,
+    "errors": 0
+   },
+   "overhead_x": 405.5
   }
  ],
  "transactions": [
   {
-   "hash": "0x9f8293e776a3e98a94eea2de7b9c378c3d233f265620f1fd5ea34f003c8a9db1",
-   "url": "https://testnet.bscscan.com/tx/0x9f8293e776a3e98a94eea2de7b9c378c3d233f265620f1fd5ea34f003c8a9db1"
+   "hash": "0x7e34098c717a8309bff5708abcb798cec5a0e5e74d2fe192e937354841e30d3f",
+   "url": "https://testnet.bscscan.com/tx/0x7e34098c717a8309bff5708abcb798cec5a0e5e74d2fe192e937354841e30d3f"
   },
   {
-   "hash": "0x7b99dc80d84d5c6d6a4ab092823d1b1935daacb7d8c2fcf1fa4926df7260d23d",
-   "url": "https://testnet.bscscan.com/tx/0x7b99dc80d84d5c6d6a4ab092823d1b1935daacb7d8c2fcf1fa4926df7260d23d"
+   "hash": "0x3c10990884e5e67d2a2cd84aa45b4fa3e42a1f0ada411ef81391fb8f6756fd93",
+   "url": "https://testnet.bscscan.com/tx/0x3c10990884e5e67d2a2cd84aa45b4fa3e42a1f0ada411ef81391fb8f6756fd93"
   },
   {
-   "hash": "0x13faa7e70b5ceb3dca7cae2854156d2a8350202042ba9562ce67d48346151b9f",
-   "url": "https://testnet.bscscan.com/tx/0x13faa7e70b5ceb3dca7cae2854156d2a8350202042ba9562ce67d48346151b9f"
+   "hash": "0xec5503ee4964aceed3c1bbce16f2926928a55343025f01e58a627a845d0059df",
+   "url": "https://testnet.bscscan.com/tx/0xec5503ee4964aceed3c1bbce16f2926928a55343025f01e58a627a845d0059df"
   },
   {
-   "hash": "0x90b4fac68e522c78f0e3d8c6d90ea2aff54d174d4d409ac96d42f8fff6aa1116",
-   "url": "https://testnet.bscscan.com/tx/0x90b4fac68e522c78f0e3d8c6d90ea2aff54d174d4d409ac96d42f8fff6aa1116"
+   "hash": "0x795eb8c2c11090efa38755875c9c207d84fa59d62f8b8d837d028f46d4d55e02",
+   "url": "https://testnet.bscscan.com/tx/0x795eb8c2c11090efa38755875c9c207d84fa59d62f8b8d837d028f46d4d55e02"
   }
  ],
+ "inference": {
+  "issuer_host": "issuer.43.133.140.70.nip.io",
+  "model": "Qwen2.5-0.5B-Instruct",
+  "trial_tokens": 3,
+  "trial_ms": 10471,
+  "nodes_with_verified_key": 1,
+  "ask_ms": 32232,
+  "answer_chars": 204,
+  "answer_preview": "A mixnet is a complex architecture with many interconnected layers, which can hide its design and functionality behind a series of layers, making it difficult t",
+  "tokens_left": 2,
+  "tripwire": {
+   "through_nym": 30,
+   "direct": 0,
+   "blocked": 0
+  },
+  "ok": true
+ },
  "deployment": {
   "hub": "0x6eCFE83E0543c7EE201B0EB1482776F51C242109",
   "forwarder": "0xC150c39273CecCa643ABb582EC1897358760c166",
