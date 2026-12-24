@@ -8,8 +8,8 @@
 |---|---|---|
 | 代码仓库 | https://github.com/richard7463/seedstake | 已公开推送（`main` 分支；`gh-pages` 分支发布静态站） |
 | 网站 | https://richard7463.github.io/seedstake/ | GitHub Pages 已上线；备用 http://43.133.140.70:8080 |
-| 介绍产品的 X 帖 | 待发布，文案见下 | 未发布 |
-| 视频 | https://raw.githubusercontent.com/richard7463/seedstake/main/media/demo.mp4 | 28 秒演示，已随仓库公开 |
+| 介绍产品的 X 帖 | https://x.com/Richard_buildai/status/2135971032888676830 | 已发布 |
+| 视频 | https://raw.githubusercontent.com/richard7463/seedstake/main/media/demo.mp4 | 72.7 秒（真实 Nym + Ollama + 路由报告第 6 节），已随仓库公开 |
 
 ## X 帖文案（可直接用）
 
@@ -51,11 +51,11 @@ Seedstake is the private access layer for open AI on BNB Chain. Using open model
 
 ## 提交前仍需确认
 
-- [ ] 代码仓库公开可访问（README / MIT / 测试用例齐全）
-- [ ] 视频上传到公开平台并把链接贴进 X 帖或提交表单
+- [x] 代码仓库公开可访问（README / MIT / 测试用例齐全）
+- [x] 视频已公开并作为 Release 附件 / raw 链接
 - [x] BscScan 5 个合约源码验证完成（Etherscan V2，全部 Verified）
 - [x] 路由报告 `ROUTING_REPORT.md` 已用第三方 Nym 出口重跑：两行出口 IP 均为 `yes`，4 条延迟流量全部成功
 - [x] CI workflow 已停用并清除失败记录（GitHub 账号计费锁定，非代码问题）
-- [ ] 在服务器上跑 `deploy/private_api.sh`，把打印出的 issuer / models 写进 `web/config.json`，让"现在就试"真的能用（最好套 HTTPS）
-- [ ] 签发服务上线后重跑 `tools/go_live.py --issuer-url ...`，路由报告会多出第 6 节"私密调用全程经 Nym"
+- [x] 已在服务器跑 `deploy/private_api.sh`，Ollama Qwen2.5-0.5B 真实模型 + HTTPS 反代，issuer/models/inferenceOrigins 已写入 config.json
+- [x] 已重跑 `go_live.py`，路由报告第 6 节 PASS（30 次全经 Nym / 0 直连）
 - [ ] Greenfield 测试网上传种子（需要 GNFD 测试币和 bucket 凭据）
